@@ -43,9 +43,28 @@ class WorktreeError(RuntimeError):
     """A git state the parallel dispatcher cannot work with, named."""
 
 
-def git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True,
+def git_bytes(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    """Run git in `cwd`; `stdout` and `stderr` are the bytes it printed. For a caller that hashes or stores them."""
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True,
                           env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+
+
+def _text(data: bytes, errors: str) -> str:
+    """As `subprocess`'s text mode reads a pipe (UTF-8, every line end a newline), but with `errors` of our own."""
+    return data.decode("utf-8", errors).replace("\r\n", "\n").replace("\r", "\n")
+
+
+def git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    """Run git in `cwd`; `stdout` and `stderr` are text, whatever bytes git printed.
+
+    SEL-349 (arnold's filing 78169979): git prints the bytes of the files and paths it reads, and a repository may hold
+    text that is not UTF-8. Read strictly, one such file raised out of whatever step asked. In `stdout`, which callers
+    parse, a byte that is not UTF-8 is carried as itself (`surrogateescape`, as `completion_gate.PATCH_TEXT`, SEL-273),
+    so two outputs that differ in one still differ and a path still opens. `stderr` is a message, and callers record it
+    in the event store, which is strict UTF-8: there the byte is spelled out (`\\xf6`)."""
+    r = git_bytes(cwd, *args)
+    return subprocess.CompletedProcess(r.args, r.returncode, _text(r.stdout, "surrogateescape"),
+                                       _text(r.stderr, "backslashreplace"))
 
 
 def primary_checkout(path: Path) -> Path:

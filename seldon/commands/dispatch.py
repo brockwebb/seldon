@@ -2252,7 +2252,8 @@ def dispatch_regate(task):
     if rec["outcome"] != "pass":
         raise click.ClickException(f"{task_id[:8]} stays blocked ({rec['reason']}): "
                                    + ("; ".join(f"`{f['command']}` {f['outcome']} exit {f['exit']}"
-                                                for f in rec["failed"]) or ", ".join(rec.get("files") or [])))
+                                                for f in rec["failed"]) or ", ".join(rec.get("files") or [])
+                                      or rec.get("error") or ""))
     click.echo(f"regated {task_id[:8]}: {len(rec['checks'])} check(s) pass; handed to the merge path")
 
 

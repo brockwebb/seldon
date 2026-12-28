@@ -5058,6 +5058,9 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
 #: One regate attempt: the checks run, their outcome, and what the next pass compares to decide whether to try again.
 EVENT_REGATED = "dispatch_regated"
 
+#: SEL-349: the `reason` of an `EVENT_REGATED` whose candidate could not be read; `error` says why, `error_type` its kind.
+REGATE_UNREADABLE = "candidate_unreadable"
+
 
 class RegateRefused(Exception):
     """The task is not a regate candidate (not blocked `stop_gate_unpassed` with a kept tree and a committed RESULT)."""
@@ -5122,11 +5125,22 @@ def run_task_checks(project_dir: Path, cfg: dict, tree: Path, branch: str | None
 
 def _branch_diff_key(wt: Path, main: str) -> str:
     """What the branch changed, independent of where it is based: a regate that failed is not re-run while this and
-    main's non-housekeeping files stay the same (`_regate_unchanged`)."""
+    main's non-housekeeping files stay the same (`_regate_unchanged`).
+
+    SEL-349 (arnold's filing 78169979): the hash is of the bytes git printed, never decoded. A diff of UTF-8 text with
+    no carriage return keeps the key an earlier release recorded; one with a carriage return, which text mode had
+    turned into a newline, gets a new key, and its branch is re-gated once more. A git that fails raises: the hash of
+    its empty output would be one key for every branch it failed on."""
     import hashlib
-    fork = WT.git(wt, "merge-base", "HEAD", main).stdout.strip()
-    return hashlib.sha256(WT.git(wt, "diff", "--binary", fork, "HEAD").stdout.encode("utf-8", "surrogateescape")
-                          ).hexdigest()
+
+    def printed(*args: str) -> bytes:
+        r = WT.git_bytes(wt, *args)
+        if r.returncode != 0:
+            raise WT.WorktreeError(f"git {args[0]} failed in {wt}: {r.stderr.decode('utf-8', 'replace').strip()[-300:]}")
+        return r.stdout
+
+    fork = printed("merge-base", "HEAD", main).decode("ascii").strip()
+    return hashlib.sha256(printed("diff", "--binary", fork, "HEAD")).hexdigest()
 
 
 def _regate_unchanged(project_dir: Path, cfg: dict, wt: Path, last: dict | None, key: str) -> bool:
@@ -5139,29 +5153,52 @@ def _regate_unchanged(project_dir: Path, cfg: dict, wt: Path, last: dict | None,
     return MR.housekeeping_only(arrived, WT.union_files(wt, arrived), cfg["shared_paths"])
 
 
-def _last_regates(project_dir: Path) -> dict:
-    """task id -> the payload of its newest `dispatch_regated`."""
-    from seldon.core.events import read_events
-    return {(e.get("payload") or {}).get("task_id"): e["payload"] for e in read_events(project_dir)
-            if e.get("event_type") == EVENT_REGATED}
+def _last_regates(events: list) -> dict:
+    """task id -> the payload of its newest `dispatch_regated` that read its branch. One that could not
+    (`REGATE_UNREADABLE`) says nothing of the branch, so the failed reading before it still stands."""
+    return {(e.get("payload") or {}).get("task_id"): e["payload"] for e in events
+            if e.get("event_type") == EVENT_REGATED and e["payload"].get("reason") != REGATE_UNREADABLE}
+
+
+def _unread_records(events: list, fin: dict) -> tuple[bool, set]:
+    """SEL-349: `(newest, kinds)` for one kept finish: whether its newest `dispatch_regated` could not read the
+    candidate, and the `error_type`s already recorded for it, each of which the pass writes once."""
+    mine = [e["payload"] for e in events if e.get("event_type") == EVENT_REGATED
+            and (e.get("payload") or {}).get("task_id") == fin["task_id"]
+            and e["payload"].get("finish_answered") == fin.get("child_session_id")]
+    return (bool(mine) and mine[-1].get("reason") == REGATE_UNREADABLE,
+            {p.get("error_type") for p in mine if p.get("reason") == REGATE_UNREADABLE})
+
+
+def _error_text(exc: Exception) -> str:
+    """`Type: message` as the strict UTF-8 event store can hold it: a carried byte (`WT.git`) is spelled out."""
+    return f"{type(exc).__name__}: {exc}".encode("utf-8", "backslashreplace").decode("utf-8")
 
 
 def regates_awaited(project_dir, cfg, driver, database) -> set:
     """SEL-276: the tasks whose kept branch this pass's `regate` will read anew: a candidate with a clean tree whose
-    last failed reading does not still stand. The automatic redrive leaves them to it."""
+    last failed reading does not still stand. The automatic redrive leaves them to it.
+
+    SEL-349: a candidate that cannot be read is named and is not in the set, nor is one whose newest re-gate could not
+    read it: a task left to a re-gate that will not come would be held by nothing anyone sees. The redrive then
+    answers its stop by its own rules, as it does after a re-gate whose checks failed."""
     project_dir = Path(project_dir)
     from seldon.core.events import read_events
     cands = regate_candidates(project_dir, driver, database)
-    last = _last_regates(project_dir) if cands else {}
     events = read_events(project_dir) if cands else []
+    last = _last_regates(events)
     out = set()
     for fin in cands:
-        if RD.held_by_hand(events, fin["task_id"]):
+        if RD.held_by_hand(events, fin["task_id"]) or _unread_records(events, fin)[0]:
             continue
         wt = project_dir / fin["worktree"]
-        if not WT.dirty_paths(wt, exclude=fin.get("linked") or []) and not _regate_unchanged(
-                project_dir, cfg, wt, last.get(fin["task_id"]), _branch_diff_key(wt, cfg["branch"])):
-            out.add(fin["task_id"])
+        try:
+            if not WT.dirty_paths(wt, exclude=fin.get("linked") or []) and not _regate_unchanged(
+                    project_dir, cfg, wt, last.get(fin["task_id"]), _branch_diff_key(wt, cfg["branch"])):
+                out.add(fin["task_id"])
+        except Exception as exc:                                        # noqa: BLE001
+            click.echo(f"redrive: {fin['task_id'][:8]} is not left to the regate, its kept branch cannot be read: "
+                       f"{_error_text(exc)}", err=True)
     return out
 
 
@@ -5177,6 +5214,10 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
     the same reading again (`_regate_unchanged`); an explicit `task_id` always runs, also over a hold a person set, which
     the pass leaves alone (`redrive.held_by_hand`). Called with the pass lease held and no session in flight. Returns the `dispatch_regated` payloads.
 
+    SEL-349: an error in reading one candidate (its tree, its diff, its rebase, its task file, its checks) is that
+    candidate's own `fail`, reason `REGATE_UNREADABLE`, and the others are still read. The pass says it each time and
+    writes it once per finish and kind of error, so a lasting fault is not an event a minute.
+
     `run_record` (AD-034-R18): True from a caller that holds no filing lock, `seldon dispatch regate` and, since SEL-276,
     the pass (`dispatch._land_kept_work`): the checks here and the round's gate can each run for many minutes. False
     leaves a project's declared gate command to the pass's record step.
@@ -5189,7 +5230,7 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
         if not cands:
             raise RegateRefused(f"{task_id[:8]} is not a regate candidate: it must be blocked, its last finish "
                                 f"stop_gate_unpassed, its worktree kept and its RESULT committed on its branch")
-    last_regate = _last_regates(project_dir)
+    last_regate = _last_regates(read_events(project_dir))
     out = []
     for fin in cands:
         tid, wt, branch = fin["task_id"], project_dir / fin["worktree"], fin["branch"]
@@ -5199,35 +5240,43 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
         main = cfg["branch"]
         record = {"task_id": tid, "regate_id": str(uuid.uuid4()), "worktree": fin["worktree"], "branch": branch,
                   "finish_answered": fin.get("child_session_id"), "by": "explicit" if task_id else "pass"}
-        dirt = WT.dirty_paths(wt, exclude=fin.get("linked") or [])
-        if dirt:
-            record.update(outcome="fail", reason="uncommitted_changes", files=dirt[:20], checks=[], failed=[])
-        else:
-            key = _branch_diff_key(wt, main)
-            if task_id is None and _regate_unchanged(project_dir, cfg, wt, last_regate.get(tid), key):
-                continue
-            main_sha = WT.rev(project_dir, main)
-            rb = WT.rebase(wt, main_sha)
-            record.update(diff_key=key, main=main_sha)
-            if not rb["ok"]:
-                record.update(outcome="fail", reason="rebase_conflict",
-                              files=rb["conflicts"] or WT.files_named(rb["stderr"]),
-                              stderr=rb["stderr"][-500:], checks=[], failed=[])
+        try:
+            dirt = WT.dirty_paths(wt, exclude=fin.get("linked") or [])
+            if dirt:
+                record.update(outcome="fail", reason="uncommitted_changes", files=dirt[:20], checks=[], failed=[])
             else:
-                text = (wt / fin["source_file"]).read_text(encoding="utf-8", errors="surrogateescape")
-                res = run_task_checks(project_dir, cfg, wt, branch, text, run=run,
-                                      emit=lambda t, p: S._emit(project_dir, session_id, t, p), task_id=tid)
-                record.update(outcome="pass" if res["passed"] else "fail", checks=res["checks"],
-                              failed=[{"command": r["command"], "part": r["part"], "outcome": r["outcome"],
-                                       "exit": r.get("exit"), "tail": (r.get("tail") or "")[-300:]}
-                                      for r in res["failed"]],
-                              reason=None if res["passed"] else ("no_checks" if not res["checks"] else "check_failed"))
+                key = _branch_diff_key(wt, main)
+                if task_id is None and _regate_unchanged(project_dir, cfg, wt, last_regate.get(tid), key):
+                    continue
+                main_sha = WT.rev(project_dir, main)
+                rb = WT.rebase(wt, main_sha)
+                record.update(diff_key=key, main=main_sha)
+                if not rb["ok"]:
+                    record.update(outcome="fail", reason="rebase_conflict",
+                                  files=rb["conflicts"] or WT.files_named(rb["stderr"]),
+                                  stderr=rb["stderr"][-500:], checks=[], failed=[])
+                else:
+                    text = (wt / fin["source_file"]).read_text(encoding="utf-8", errors="surrogateescape")
+                    res = run_task_checks(project_dir, cfg, wt, branch, text, run=run,
+                                          emit=lambda t, p: S._emit(project_dir, session_id, t, p), task_id=tid)
+                    record.update(outcome="pass" if res["passed"] else "fail", checks=res["checks"],
+                                  failed=[{"command": r["command"], "part": r["part"], "outcome": r["outcome"],
+                                           "exit": r.get("exit"), "tail": (r.get("tail") or "")[-300:]}
+                                          for r in res["failed"]],
+                                  reason=None if res["passed"] else ("no_checks" if not res["checks"] else "check_failed"))
+        except Exception as exc:                                        # noqa: BLE001
+            error = _error_text(exc)
+            record.update(outcome="fail", reason=REGATE_UNREADABLE, error=error, error_type=type(exc).__name__,
+                          checks=[], failed=[])
+            if task_id is None and record["error_type"] in _unread_records(read_events(project_dir), fin)[1]:
+                click.echo(f"regate: {tid[:8]} stays blocked ({REGATE_UNREADABLE}): {error}", err=True)
+                continue
         S._emit(project_dir, session_id, EVENT_REGATED, record)
         out.append(record)
         if record["outcome"] != "pass":
             click.echo(f"regate: {tid[:8]} stays blocked ({record['reason']}): "
                        + ("; ".join(f"`{f['command']}` {f['outcome']} exit {f['exit']}" for f in record["failed"])
-                          or ", ".join(record.get("files") or []) or "-"), err=True)
+                          or ", ".join(record.get("files") or []) or record.get("error") or "-"), err=True)
             continue
         if not run_record and not record_ready_under_lock(project_dir, cfg, wt, tid, session_id, by="regate"):
             continue
