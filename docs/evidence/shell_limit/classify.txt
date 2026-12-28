@@ -1,0 +1,12 @@
+calls 277
+   134  unknown
+    56  detached
+    46  waits
+    40  finished
+     1  again
+  waits: 46, median 110 s; ended within 120 s 37, 180 s 37, 240 s 45, 300 s 46, 400 s 46, 600 s 46
+  finished: 40, median 68 s; ended within 120 s 35, 180 s 38, 240 s 39, 300 s 39, 400 s 40, 600 s 40
+  detached: 56, median 117 s; ended within 120 s 31, 180 s 40, 240 s 47, 300 s 51, 400 s 53, 600 s 53
+  waits+finished+detached: 142, median 109 s; ended within 120 s 103, 180 s 115, 240 s 131, 300 s 136, 400 s 139, 600 s 139
+  needed at most, of 142: 180 s 69, 240 s 111, 300 s 124, 400 s 134, 600 s 139
+  before-the-shell time of the stopped calls themselves (their time less 120 s): median 4 s, 90th percentile 79 s

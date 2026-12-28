@@ -1186,6 +1186,13 @@ SESSION_ENV_WITHHOLD_KEY = "session_env_withhold"
 #: DD-007 runs on. The model lock's `ANTHROPIC_DEFAULT_*_MODEL` ids and `ANTHROPIC_BASE_URL` do not match.
 SESSION_ENV_WITHHOLD_DEFAULT = (r"anthropic.*(key|token|secret)",)
 _ENV_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+#: SEL-353 (`docs/evidence/shell_limit/decision.md`): how long a session's shell call that names no limit of its own may
+#: run, in seconds. Optional: absent, a session keeps the CLI's default (two minutes) or the operator's own setting.
+SESSION_SHELL_TIMEOUT_KEY = "session_shell_timeout_s"
+#: The CLI's name for it, in milliseconds (code.claude.com/docs/en/headless; tried on CLI 2.1.358, same decision).
+SHELL_TIMEOUT_ENV = "BASH_DEFAULT_TIMEOUT_MS"
+#: The longest limit the CLI lets a call ask for. The key raises the default only, so it may not pass this.
+SHELL_TIMEOUT_MAX_S = 600
 
 
 def compile_withhold(patterns) -> list:
@@ -1194,8 +1201,8 @@ def compile_withhold(patterns) -> list:
 
 
 def _load_session_env_config(block: dict) -> None:
-    """SEL-254: validate `session_env_keep` and `session_env_withhold` at load, so a list that cannot be honoured
-    refuses here and not at the first launch. A keep list may not name `API_KEY_VARS`: DD-007 has no opt-out."""
+    """SEL-254, SEL-353: validate what the block says of a session's environment at load, so a value that cannot be
+    honoured refuses here and not at the first launch. A keep list may not name `API_KEY_VARS`: DD-007 has no opt-out."""
     keep = block.get(SESSION_ENV_KEEP_KEY, [])
     if not isinstance(keep, list) or not all(isinstance(n, str) and _ENV_NAME_RE.match(n) for n in keep):
         raise DispatchConfigError(f"dispatch.{SESSION_ENV_KEEP_KEY} must be a list of environment variable names, "
@@ -1215,6 +1222,10 @@ def _load_session_env_config(block: dict) -> None:
         raise DispatchConfigError(f"dispatch.{SESSION_ENV_WITHHOLD_KEY} holds a pattern that does not compile: "
                                   f"{exc}") from exc
     block[SESSION_ENV_WITHHOLD_KEY] = list(patterns)
+    limit = block.get(SESSION_SHELL_TIMEOUT_KEY)
+    if limit is not None and (type(limit) is not int or not 0 < limit <= SHELL_TIMEOUT_MAX_S):
+        raise DispatchConfigError(f"dispatch.{SESSION_SHELL_TIMEOUT_KEY} must be a whole number of seconds from 1 to "
+                                  f"{SHELL_TIMEOUT_MAX_S} (the CLI's own maximum), got {limit!r}")
 
 
 def session_env_withheld(environ, project_dir: Path, keep, withhold) -> dict:

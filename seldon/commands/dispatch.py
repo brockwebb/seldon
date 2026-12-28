@@ -3241,13 +3241,17 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
 def _worktree_env(project_dir: Path, spec: dict, cfg: dict) -> dict:
     """What a worktree session's environment adds: the model lock's ids (AD-035 R3), where the primary checkout
     is (AD-034-R8) and, when the project declares one, its interpreter's `bin` first on `PATH` with `VIRTUAL_ENV`
-    (AD-037-R15), so a bare `pytest` or `python` the session types is the project's and not the launchd job's. No
-    Stop-hook block cap: LOOP-001 (AD-034 ADDENDUM 04) withdrew FRICTION-002's, so the gate's no-progress rule lets
-    a stuck session go and the CLI's own default cap is only the backstop."""
+    (AD-037-R15), so a bare `pytest` or `python` the session types is the project's and not the launchd job's; and the
+    default time limit of its shell calls, when the project declares one (SEL-353). No Stop-hook block cap: LOOP-001
+    (AD-034 ADDENDUM 04) withdrew FRICTION-002's, so the gate's no-progress rule lets a stuck session go and the CLI's
+    own default cap is only the backstop."""
     env = {**spec["env"], WT.PRIMARY_CHECKOUT_ENV: str(project_dir)}
     interpreter = QS.load_stations_config(cfg)["interpreter"]
     if interpreter:
         env.update(QS.interpreter_env(interpreter, dict(os.environ)))
+    # SEL-353: laid over whatever the operator's environment says, and only when the project declares it.
+    if limit := cfg.get(D.SESSION_SHELL_TIMEOUT_KEY):
+        env[D.SHELL_TIMEOUT_ENV] = str(limit * 1000)
     return env
 
 

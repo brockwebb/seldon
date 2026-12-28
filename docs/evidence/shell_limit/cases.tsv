@@ -1,0 +1,278 @@
+n	repo	version	reading	seconds
+0	arnold	2.1.357	unknown	
+1	arnold	2.1.357	detached	229.1
+2	arnold	2.1.357	unknown	
+3	arnold	2.1.357	unknown	
+4	arnold	2.1.358	finished	100.6
+5	arnold	2.1.358	unknown	
+6	arnold	2.1.358	unknown	
+7	arnold	2.1.358	unknown	
+8	arnold	2.1.358	finished	95.4
+9	arnold	2.1.358	finished	112.2
+10	arnold	2.1.358	finished	79.8
+11	arnold	2.1.358	finished	146.4
+12	arnold	2.1.358	unknown	
+13	arnold	2.1.358	detached	116.9
+14	arnold	2.1.358	finished	105.3
+15	arnold	2.1.358	detached	6.6
+16	arnold	2.1.358	detached	11.0
+17	arnold	2.1.358	unknown	
+18	arnold	2.1.358	unknown	
+19	arnold	2.1.358	finished	32.3
+20	arnold	2.1.358	detached	19.3
+21	arnold	2.1.358	unknown	
+22	arnold	2.1.358	unknown	
+23	arnold	2.1.358	unknown	
+24	arnold	2.1.358	unknown	
+25	arnold	2.1.358	detached	806.0
+26	arnold	2.1.358	unknown	
+27	arnold	2.1.358	detached	377.3
+28	arnold	2.1.358	detached	278.8
+29	critical-thinking-ai	2.1.352	waits	240.0
+30	critical-thinking-ai	2.1.352	unknown	
+31	critical-thinking-ai	2.1.352	waits	240.0
+32	critical-thinking-ai	2.1.353	waits	240.0
+33	critical-thinking-ai	2.1.353	detached	114.2
+34	critical-thinking-ai	2.1.354	unknown	
+35	critical-thinking-ai	2.1.354	unknown	
+36	critical-thinking-ai	2.1.354	unknown	
+37	critical-thinking-ai	2.1.357	unknown	
+38	critical-thinking-ai	2.1.357	unknown	
+39	critical-thinking-ai	2.1.357	detached	57.6
+40	critical-thinking-ai	2.1.357	waits	110.0
+41	critical-thinking-ai	2.1.357	unknown	
+42	critical-thinking-ai	2.1.357	detached	293.0
+43	critical-thinking-ai	2.1.357	detached	335.5
+44	critical-thinking-ai	2.1.357	unknown	
+45	critical-thinking-ai	2.1.357	unknown	
+46	critical-thinking-ai	2.1.357	unknown	
+47	critical-thinking-ai	2.1.357	finished	15.2
+48	critical-thinking-ai	2.1.357	detached	215.0
+49	critical-thinking-ai	2.1.357	finished	137.3
+50	critical-thinking-ai	2.1.357	waits	190.0
+51	critical-thinking-ai	2.1.357	unknown	
+52	critical-thinking-ai	2.1.357	unknown	
+53	critical-thinking-ai	2.1.357	waits	105.0
+54	critical-thinking-ai	2.1.357	finished	6.4
+55	critical-thinking-ai	2.1.358	detached	96.9
+56	critical-thinking-ai	2.1.358	finished	339.5
+57	critical-thinking-ai	2.1.358	finished	67.6
+58	critical-thinking-ai	2.1.358	finished	67.6
+59	critical-thinking-ai	2.1.358	finished	67.6
+60	critical-thinking-ai	2.1.358	unknown	
+61	critical-thinking-ai	2.1.358	finished	13.1
+62	critical-thinking-ai	2.1.358	finished	16.0
+63	critical-thinking-ai	2.1.358	unknown	
+64	critical-thinking-ai	2.1.358	unknown	
+65	critical-thinking-ai	2.1.358	unknown	
+66	factory	2.1.346	unknown	
+67	factory	2.1.346	unknown	
+68	factory	2.1.347	waits	120.0
+69	factory	2.1.348	unknown	
+70	factory	2.1.352	unknown	
+71	factory	2.1.353	waits	120.0
+72	factory	2.1.353	waits	240.0
+73	factory	2.1.353	unknown	
+74	factory	2.1.353	unknown	
+75	factory	2.1.353	detached	68.2
+76	factory	2.1.353	waits	120.0
+77	factory	2.1.353	detached	140.2
+78	factory	2.1.354	unknown	
+79	factory	2.1.354	finished	47.6
+80	factory	2.1.354	unknown	
+81	factory	2.1.354	detached	69.5
+82	factory	2.1.354	unknown	
+83	factory	2.1.354	unknown	
+84	factory	2.1.354	unknown	
+85	factory	2.1.354	unknown	
+86	factory	2.1.354	unknown	
+87	factory	2.1.357	unknown	
+88	factory	2.1.357	unknown	
+89	factory	2.1.357	unknown	
+90	factory	2.1.357	finished	55.3
+91	factory	2.1.357	unknown	
+92	factory	2.1.357	unknown	
+93	factory	2.1.357	finished	22.2
+94	factory	2.1.357	detached	51.1
+95	factory	2.1.357	waits	110.0
+96	factory	2.1.357	unknown	
+97	factory	2.1.357	detached	119.4
+98	factory	2.1.357	detached	94.5
+99	factory	2.1.357	unknown	
+100	factory	2.1.357	finished	8.5
+101	factory	2.1.357	unknown	
+102	factory	2.1.357	detached	120.2
+103	factory	2.1.357	unknown	
+104	factory	2.1.357	detached	112.4
+105	factory	2.1.357	unknown	
+106	factory	2.1.357	unknown	
+107	factory	2.1.357	unknown	
+108	factory	2.1.357	waits	110.0
+109	factory	2.1.357	detached	152.4
+110	factory	2.1.357	finished	74.4
+111	factory	2.1.357	finished	42.9
+112	factory	2.1.357	detached	219.4
+113	factory	2.1.357	detached	46.2
+114	factory	2.1.357	unknown	
+115	factory	2.1.357	unknown	
+116	factory	2.1.357	detached	155.9
+117	factory	2.1.357	waits	105.0
+118	factory	2.1.357	waits	100.0
+119	factory	2.1.357	waits	105.0
+120	factory	2.1.357	waits	105.0
+121	factory	2.1.357	unknown	
+122	factory	2.1.357	finished	133.3
+123	factory	2.1.357	unknown	
+124	factory	2.1.357	waits	105.0
+125	factory	2.1.357	unknown	
+126	factory	2.1.357	waits	96.0
+127	factory	2.1.358	waits	90.0
+128	factory	2.1.358	finished	23.6
+129	factory	2.1.358	finished	30.1
+130	factory	2.1.358	detached	106.8
+131	factory	2.1.358	unknown	
+132	factory	2.1.358	unknown	
+133	factory	2.1.358	waits	110.0
+134	factory	2.1.358	waits	110.0
+135	factory	2.1.358	detached	125.0
+136	factory	2.1.358	finished	85.0
+137	factory	2.1.358	waits	110.0
+138	factory	2.1.358	waits	100.0
+139	factory	2.1.358	waits	100.0
+140	factory	2.1.358	unknown	
+141	factory	2.1.358	unknown	
+142	factory	2.1.358	unknown	
+143	factory	2.1.358	waits	110.0
+144	factory	2.1.358	unknown	
+145	factory	2.1.358	unknown	
+146	factory	2.1.358	waits	110.0
+147	factory	2.1.358	waits	110.0
+148	factory	2.1.358	waits	110.0
+149	factory	2.1.358	waits	90.0
+150	factory	2.1.358	unknown	
+151	factory	2.1.358	unknown	
+152	factory	2.1.358	unknown	
+153	factory	2.1.358	unknown	
+154	factory	2.1.358	unknown	
+155	factory	2.1.358	unknown	
+156	factory	2.1.358	detached	21.8
+157	factory	2.1.358	detached	112.8
+158	factory	2.1.358	unknown	
+159	factory	2.1.358	waits	110.0
+160	factory	2.1.358	unknown	
+161	factory	2.1.358	waits	100.0
+162	factory	2.1.358	waits	100.0
+163	factory	2.1.358	waits	100.0
+164	factory	2.1.358	unknown	
+165	factory	2.1.358	detached	112.4
+166	factory	2.1.358	unknown	
+167	factory	2.1.358	waits	110.0
+168	factory	2.1.358	unknown	
+169	factory	2.1.358	finished	21.6
+170	factory	2.1.358	finished	20.0
+171	factory	2.1.358	unknown	
+172	factory	2.1.358	unknown	
+173	factory	2.1.358	detached	288.0
+174	factory	2.1.358	unknown	
+175	factory	2.1.358	unknown	
+176	factory	2.1.358	detached	117.3
+177	factory	2.1.358	finished	48.7
+178	factory	2.1.358	waits	100.0
+179	factory	2.1.358	waits	100.0
+180	factory	2.1.358	unknown	
+181	factory	2.1.358	finished	4.8
+182	icsp_notebook	2.1.358	unknown	
+183	icsp_notebook	2.1.358	waits	118.0
+184	icsp_notebook	2.1.358	waits	110.0
+185	icsp_notebook	2.1.358	detached	42.9
+186	icsp_notebook	2.1.358	unknown	
+187	icsp_notebook	2.1.358	finished	67.4
+188	icsp_notebook	2.1.358	detached	25.0
+189	red-green-button	2.1.358	unknown	
+190	red-green-button	2.1.358	unknown	
+191	red-green-button	2.1.358	detached	122.1
+192	red-green-button	2.1.358	waits	100.0
+193	red-green-button	2.1.358	unknown	
+194	red-green-button	2.1.358	detached	76.3
+195	seldon	2.1.354	unknown	
+196	seldon	2.1.354	unknown	
+197	seldon	2.1.354	waits	200.0
+198	seldon	2.1.357	unknown	
+199	seldon	2.1.357	unknown	
+200	seldon	2.1.357	unknown	
+201	seldon	2.1.357	unknown	
+202	seldon	2.1.357	unknown	
+203	seldon	2.1.357	detached	94.8
+204	seldon	2.1.357	detached	118.5
+205	seldon	2.1.357	detached	122.2
+206	seldon	2.1.357	unknown	
+207	seldon	2.1.357	finished	234.2
+208	seldon	2.1.357	waits	200.0
+209	seldon	2.1.357	unknown	
+210	seldon	2.1.357	unknown	
+211	seldon	2.1.358	finished	95.8
+212	seldon	2.1.358	unknown	
+213	seldon	2.1.358	finished	95.8
+214	seldon	2.1.358	detached	68.7
+215	seldon	2.1.358	unknown	
+216	seldon	2.1.358	unknown	
+217	seldon	2.1.358	unknown	
+218	seldon	2.1.358	detached	116.4
+219	seldon	2.1.358	unknown	
+220	seldon	2.1.358	waits	110.0
+221	seldon	2.1.358	detached	109.2
+222	seldon	2.1.358	unknown	
+223	seldon	2.1.358	unknown	
+224	seldon	2.1.358	unknown	
+225	seldon	2.1.358	unknown	
+226	seldon	2.1.358	unknown	
+227	seldon	2.1.358	unknown	
+228	seldon	2.1.358	finished	49.0
+229	seldon	2.1.358	unknown	
+230	seldon	2.1.358	detached	258.2
+231	seldon	2.1.358	unknown	
+232	seldon	2.1.358	detached	712.9
+233	seldon	2.1.358	finished	9.3
+234	seldon	2.1.358	finished	115.0
+235	seldon	2.1.358	detached	17.1
+236	seldon	2.1.358	waits	210.0
+237	seldon	2.1.358	unknown	
+238	seldon	2.1.358	unknown	
+239	slosh-pipe	2.1.358	finished	67.6
+240	slosh-pipe	2.1.358	detached	34.2
+241	slosh-pipe	2.1.358	waits	250.0
+242	slosh-pipe	2.1.358	unknown	
+243	slosh-pipe	2.1.358	waits	120.0
+244	squiddy	2.1.348	finished	92.4
+245	squiddy	2.1.353	waits	120.0
+246	squiddy	2.1.353	unknown	
+247	squiddy	2.1.353	detached	238.6
+248	squiddy	2.1.353	detached	2228.5
+249	squiddy	2.1.354	unknown	
+250	squiddy	2.1.357	unknown	
+251	squiddy	2.1.357	unknown	
+252	squiddy	2.1.357	unknown	
+253	squiddy	2.1.357	unknown	
+254	squiddy	2.1.357	unknown	
+255	squiddy	2.1.357	unknown	
+256	squiddy	2.1.357	unknown	
+257	squiddy	2.1.357	unknown	
+258	squiddy	2.1.357	unknown	
+259	squiddy	2.1.357	unknown	
+260	squiddy	2.1.358	unknown	
+261	squiddy	2.1.358	unknown	
+262	squiddy	2.1.358	detached	208.9
+263	squiddy	2.1.358	detached	208.9
+264	squiddy	2.1.358	detached	59.5
+265	squiddy	2.1.358	detached	162.9
+266	squiddy	2.1.358	unknown	
+267	squiddy	2.1.358	detached	210.2
+268	squiddy	2.1.358	again	
+269	squiddy	2.1.358	unknown	
+270	squiddy	2.1.358	unknown	
+271	squiddy	2.1.358	finished	4.3
+272	squiddy	2.1.358	unknown	
+273	squiddy	2.1.358	detached	123.5
+274	squiddy	2.1.358	unknown	
+275	squiddy	2.1.358	unknown	
+276	squiddy	2.1.358	detached	17.3

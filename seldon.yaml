@@ -611,6 +611,10 @@ dispatch:
   session_env_keep: [NEO4J_USERNAME, NEO4J_PASSWORD]
   # The default, written out: an Anthropic credential under any name that says so (re.search, case-insensitive).
   session_env_withhold: ['anthropic.*(key|token|secret)']
+  # SEL-353 (docs/evidence/shell_limit/decision.md): a shell call that names no time limit may run five minutes, not
+  # the CLI's two. Of 277 calls stopped at two minutes in 14 days, 142 are shown to end by themselves and one is not
+  # (134 cannot be told); five minutes covers 124 of the 142. From 1 to 600; absent, the CLI's default stands.
+  session_shell_timeout_s: 300
   # `worktree_links` is left at its default (`.env`) ON PURPOSE (SEL-037 Part A). graphs/seldon-biblio's release cannot
   # be carried out of a worktree build by links: exports/ holds tracked reports, so a checkout creates it and
   # `worktree.link` skips it; the served FILE can be linked (hazbrief HB-73's form), but the versioned export a
