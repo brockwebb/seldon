@@ -45,13 +45,13 @@ A task's branch can land in another task's merge. SEL-292's 5 tests are explaine
 - A test that stays and checks less: a weaker assertion, a dropped `parametrize` case, a wider tolerance.
 - Tests left out by configuration (`addopts`, `testpaths`), and tests that are not Python (57 merges touch such files).
 - Work that reached main by hand and not by the dispatcher.
-- 40 of the 224 conditional skips on new tests are named in neither text. I read 6; each is a missing database, browser or data file.
+- 38 of the 224 conditional skips on new tests are named in neither text. I read 6; each is a missing database, browser or data file.
 
 ## Checked by hand
 
 - **Five counted**, drawn at random: three were right. Two, both CTAI-157's, were moves out of the suite that the script calls removed. So the 438 is too high by about 202, all in that one merge.
 - **Five not counted** (squiddy `d13703a557`, factory `4a3a45ae48`, `ffe09d41b1`, `9465dd4f83`, seldon `555de5c9fb`): no test removed and no skip added in any.
-- **Another way to count** (`crosscheck.py`, plain diff lines and not parsed code): the same 555 names both ways, none only in one.
+- **Another way to count** (`crosscheck.py`, plain diff lines and not parsed code): the same 557 names both ways, none only in one.
 - **What a merge brought:** main's own log where it still reaches (2,345 merges), else the commits between two merges (156). On 2,339 of them both ways agree but for one arnold commit.
 
 ## Run it again
