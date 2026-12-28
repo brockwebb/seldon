@@ -1,0 +1,20 @@
+E       AssertionError: assert ('no', 'docs/evidence/sq042/') == ('no', 'docs/...orpus/*.yaml')
+E         
+E         At index 1 diff: 'docs/evidence/sq042/' != 'docs/evidence/sq042/, graphs/evidence/, corpus/*.yaml'
+E         Use -v to get more diff
+E       TypeError: _with_default_touches() takes 2 positional arguments but 3 were given
+E       AssertionError: assert 'would write /Users/brock/.seldon/tmp/SEL-347-f2bf6ee2/seldon-pytest-4nnb4pp2/basetemp/test_a_section_or_an_exclusive0...already does, under a `## Filed` heading in the RESULT. A finding le
+E        +  where 'would write /Users/brock/.seldon/tmp/SEL-347-f2bf6ee2/seldon-pytest-4nnb4pp2/basetemp/test_a_section_or_an_exclusive0...already does, under a `## Filed` heading in the RESULT. A finding left only in a 
+E        +  and   'would write /Users/brock/.seldon/tmp/SEL-347-f2bf6ee2/seldon-pytest-4nnb4pp2/basetemp/test_a_section_or_an_exclusive0...already does, under a `## Filed` heading in the RESULT. A finding left only in a 
+E           AssertionError: ('graphs/', {'consumer': 'consumer', 'outcome': 'pass'})
+E           assert 'pass' == 'fail'
+E             
+E             - fail
+E             + pass
+E       AttributeError: module 'seldon.core.returns' has no attribute 'received_touches'
+FAILED tests/test_a_repository_says_what_its_returns_write.py::test_the_consumers_paths_reach_the_return_and_hold_it_apart
+FAILED tests/test_a_repository_says_what_its_returns_write.py::test_the_paths_are_added_to_what_the_answering_repository_sets_for_all_its_returns
+FAILED tests/test_a_repository_says_what_its_returns_write.py::test_a_section_or_an_exclusive_return_is_unchanged_and_no_key_changes_nothing
+FAILED tests/test_a_repository_says_what_its_returns_write.py::test_a_malformed_value_is_refused_in_words_by_the_gate_and_the_dry_run
+FAILED tests/test_a_repository_says_what_its_returns_write.py::test_a_resource_the_consumer_declares_may_be_named
+5 failed in 29.02s

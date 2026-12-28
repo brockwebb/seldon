@@ -119,7 +119,10 @@ huddle (QC-002 Part A, the first one recorded).
     served (DN-005 §5 rule 1)` (written so, to replace the default line), `Found in`, `Dispatch`, and any other the
     consumer requires. Each goes into the return as written. Before the session ends, the consumer's own registration
     checks and settings judge the return, and a refusal names the header, the reason code and the consumer's words.
-    `Touches` is a list of paths and never a sentence; leave it out and the return names its own evidence directory.
+    `Touches` is a list of paths and never a sentence. Leave it out and the return names its own evidence directory,
+    and beside it the paths the consumer names in its own `seldon.yaml` as what the returns it receives write
+    (`returns.received_touches`, a list; AD-036 ADDENDUM 37). The return then waits for every task that writes those
+    paths. When this return writes none of them, or only some, set `Touches` to what it does write.
   - **Headers it may not set:** `Status`, `Author`, `Returns`, `Answers`, `Kind`. The writer sets the first four, and a
     return is always a task, never a filing.
   - `seldon cc return <task> --dry-run` gives the same judgment at any time and writes nothing.

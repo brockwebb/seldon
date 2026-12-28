@@ -1,0 +1,17 @@
+# Does each built release load critical-thinking-ai's seldon.yaml with `returns.received_touches` added? 2026-12-27, one line a release.
+# The two refusals are of a key the file has today; critical-thinking-ai runs neither. Script: older_releases.py
+01179261520e refuses the block as it is today, key or no key: seldon.core.dispatch.DispatchConfigError: dispatch.gate has unknown key(s) ['red_alone']; the keys are ['budget', 'coverage_map', 'full_every_s', 'full_overdue_s', 'ful
+code 138454fc0007 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code 23e6204aadc1 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code 2546d9860255 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code 3ee4f748841b | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code 40c79a23e548 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code 4d7e2d03c8b7 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code 8b460012ec91 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code 9572b6a84820 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code 9624b20fef20 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code ac6d4b5fe97f | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code bb502fba2b99 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code d5d9d17fd61f | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+code d64d559a2c75 | project config loads: {'received_touches': ['graphs/critical-thinking-evidence/']} | dispatch block loads: yes | its return writer reads the key: False
+eb7cccf25c15 refuses the block as it is today, key or no key: seldon.core.dispatch.DispatchConfigError: dispatch.gate has unknown key(s) ['red_alone']; the keys are ['budget', 'coverage_map', 'full_every_s', 'full_overdue_s', 'ful

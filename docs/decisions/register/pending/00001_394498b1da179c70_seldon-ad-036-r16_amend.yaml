@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-036-R16
+date: '2026-12-27'
+decided_by: cc:SEL-347
+operator_stated: false
+receipts:
+- docs/design/AD-036_ADDENDUM_37_a_repository_says_what_the_returns_it_receives_write.md
+- tests/test_a_repository_says_what_its_returns_write.py
+- docs/evidence/what_a_return_writes/replay.md
+reason: 'SEL-347 answering critical-thinking-ai filing e75d03c7: ten of its thirteen default returns since 2026-12-18 wrote its graph with a Touches that did not say so, and it runs two tasks at once.'
+amendment:
+  clause: 'seldon cc return writes the return: what its Touches names when the answer''s section sets none'
+  text: A repository may name, in returns.received_touches of its own seldon.yaml, the paths that the returns it receives write. A return written there names them in its Touches, beside its own evidence directory, when the answer's section sets no Touches. A Touches the section sets stays as written; a return that is exclusive or has nothing to build, and every return to a repository without the key, is unchanged. A value that does not read is refused in words by the Stop gate, the dry run and the finish (AD-036 ADDENDUM 37, amendment 37.1).
+written_by: seldon decision 0.1.0
+provisional_id: 394498b1da179c70018b6cd9780b705212b37c73ffe4f63f98ce1e36e864376d

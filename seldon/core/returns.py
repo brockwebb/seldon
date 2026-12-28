@@ -106,23 +106,73 @@ def default_touches(token: str) -> str:
     return f"docs/evidence/{str(token).lower().replace('-', '')}/"
 
 
-def _with_default_touches(headers: dict, token: str) -> dict:
-    """`headers` with `Touches` placed right after `Exclusive`, when nothing set Touches and Exclusive reads `no`.
+#: SEL-347 (AD-036 ADDENDUM 37, filing e75d03c7): the key under `returns:` in the RECEIVING repository's seldon.yaml
+#: naming what the returns filed there write. (`returns.headers`, beside it, is the ANSWERING repository's, read there.)
+RECEIVED_TOUCHES = "received_touches"
 
-    An `Exclusive: yes` (a section or `returns.headers`) runs alone and is left naming no write set; a Touches set by
-    either is kept as written."""
+
+def received_touches(config: Optional[dict]) -> list:
+    """The paths a repository says the returns it receives write (:data:`RECEIVED_TOUCHES` in its `config`); [] when it
+    says none.
+
+    Each entry is one item of a Touches line, read by that line's own grammar (`dispatch.parse_concurrency`), so what
+    passes here cannot make the return's line unreadable. A resource the repository declares may be named.
+
+    Raises:
+        ValueError: naming the key and the entry that does not read.
+    """
+    from seldon.core.dispatch import parse_concurrency
+    config = config or {}
+    block = config.get("returns")
+    if block is None:
+        return []
+    if not isinstance(block, dict):
+        raise ValueError(f"`returns` must be a mapping, got {block!r}")
+    value = block.get(RECEIVED_TOUCHES)
+    if value is None:
+        return []
+    key = f"`returns.{RECEIVED_TOUCHES}`"
+    if not isinstance(value, list):
+        raise ValueError(f"{key} must be a list of repository-relative paths, got {value!r}")
+    resources = (config.get("dispatch") or {}).get("resources") or {}
+    for item in value:
+        read = parse_concurrency("no", item, resources) if isinstance(item, str) else {"error": "not a string"}
+        if read["error"] or read["paths"] + read["resources"] != [item.removeprefix("./")]:
+            raise ValueError(f"{key} entry {item!r} is not one repository-relative path"
+                             + (f" ({read['error']})" if read["error"] else ""))
+    return list(value)
+
+
+def _not_exclusive(headers: dict) -> bool:
     from seldon.core.dispatch import _EXCLUSIVE_RE
-    if HEADER_TOUCHES in headers:
-        return headers
     m = _EXCLUSIVE_RE.match(str(headers.get("Exclusive", "")))
-    if not m or m.group("v").lower() != "no":
+    return bool(m) and m.group("v").lower() == "no"
+
+
+def _with_default_touches(headers: dict, token: str, received: Optional[list] = None) -> dict:
+    """`headers` with the Touches of a return whose section sets none and whose Exclusive reads `no`: the answering
+    repository's own (`returns.headers`), else the return's evidence directory placed right after `Exclusive`, then
+    `received`, what the consumer says its returns write (SEL-347).
+
+    An `Exclusive: yes` (a section or `returns.headers`) runs alone and is left naming no write set. The caller passes
+    no `received` for a section that sets Touches, which is kept as written."""
+    from seldon.core.dispatch import _TOUCHES_NONE_RE
+    if not _not_exclusive(headers) or (HEADER_TOUCHES in headers and not received):
         return headers
+    own = str(headers.get(HEADER_TOUCHES, default_touches(token))).strip()
+    if received:
+        # A sentence-ending period closes a Touches line, not an item in the middle of one.
+        named = [] if _TOUCHES_NONE_RE.match(own) else [own.removesuffix(".")]
+        own = ", ".join(named + received)
+    if HEADER_TOUCHES in headers:
+        return {**headers, HEADER_TOUCHES: own}
     out = {}
     for k, v in headers.items():
         out[k] = v
         if k == "Exclusive":
-            out[HEADER_TOUCHES] = default_touches(token)
+            out[HEADER_TOUCHES] = own
     return out
+
 
 #: SEL-052: a `For <consumer>` section header saying the consumer has nothing to build, with the reason. The return
 #: is still written and registered (it is the record that the answer reached the consumer), then walked to
@@ -957,7 +1007,8 @@ def judge_return(project_dir: Path, config: Optional[dict], every: list, section
     the next free one, and a reading does not take it.
 
     Returns:
-        `{refusal, rel_path, token, text, nothing}`; on a `refusal` of the section itself the rest is None.
+        `{refusal, rel_path, token, text, nothing}`; on a `refusal` of the section itself, or of what the consumer says
+        its returns write (`received_touches`), the rest is None.
 
     Raises:
         ReturnError: the return cannot be rendered or judged (no prefix, a name too long, an unreadable configuration).
@@ -999,6 +1050,18 @@ def judge_return(project_dir: Path, config: Optional[dict], every: list, section
 
     producer = producer_name(project_dir)
     ccfg = load_project_config(answered.root)
+    # SEL-347 (AD-036 ADDENDUM 37): what the consumer says its returns write, unless the section says it, or the return
+    # writes nothing or runs alone. A value that does not read is refused, not passed over: the return would run beside
+    # what the consumer meant to keep it from. The session has a way on that needs nobody: the section's own line.
+    received = []
+    if not nothing and HEADER_TOUCHES not in chosen and _not_exclusive(headers):
+        try:
+            received = received_touches(ccfg)
+        except ValueError as exc:
+            out["refusal"] = (f"has a `For {answered.project}` section that sets no `**{HEADER_TOUCHES}:**`, and what "
+                              f"{answered.project}'s seldon.yaml says its returns write cannot be used: {exc}. Set "
+                              f"`**{HEADER_TOUCHES}:**` in the section to the paths this return writes there")
+            return out
     driver = get_neo4j_driver(ccfg)
     try:
         database = ccfg["neo4j"]["database"]
@@ -1006,7 +1069,7 @@ def judge_return(project_dir: Path, config: Optional[dict], every: list, section
     finally:
         driver.close()
     # SEL-126: the token is known only now, so the default Touches (its own evidence directory) is added here.
-    headers = _with_default_touches(headers, token)
+    headers = _with_default_touches(headers, token, received)
     date = datetime.now(timezone.utc).date().isoformat()
     rel = f"cc_tasks/{date}_{token}_{slug(title)}.md"
     # A return closed at filing waits on nothing.
