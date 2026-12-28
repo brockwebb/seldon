@@ -32,6 +32,7 @@ The reasoning, the costs and the commands to repeat the count are in `docs/evide
 
 - The new tests failed first (10 of 14), then all 14 passed.
 - Ten neighbouring test files on the launch, its environment, the configuration and the release step passed, 173 tests. The whole suite was not run.
+- The first stop gate was red, 1 of 220: the new test reads the launchers' source as text and was not declared in `gate.coverage_map.source_readers`. It is declared now, as SEL-254's test of the same launchers is.
 - The release now running (`3a026776`) loads `seldon.yaml` with the new key, so merging it does not stop the dispatcher.
 
 ## Files outside Touches
