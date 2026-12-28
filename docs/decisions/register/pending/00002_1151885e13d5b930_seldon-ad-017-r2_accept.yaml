@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-017-R2
+date: '2026-12-27'
+decided_by: cc:SEL-348
+operator_stated: false
+receipts:
+- docs/evidence/ontology_source_one_place/folders.md
+reason: 'SEL-348 answers squiddy filing 2aa30e8a on SEL-105''s ruling: two readers resolved a relative shared_ontology.source two ways'
+kind: decision
+status: accepted
+statement: 'When the named folder does not exist, a check reads no other vocabulary: `seldon verify` warns and `seldon paper glossary` stops, and each names the missing folder. `seldon ontology ingest` reads the vocabulary shipped with seldon, and says which folder was missing and which it read.'
+source:
+  path: docs/design/AD-017_ADDENDUM_01_a_relative_ontology_source_means_one_place.md
+  lines:
+  - 42
+  - 42
+  sha256: b96e331dd2aa99ed2260b37b42d027c1b8433a37c67e7b7c65697b8db47b7d7b
+  text: '**AD-017-R2.** When the named folder does not exist, a check reads no other vocabulary: `seldon verify` warns and `seldon paper glossary` stops, and each names the missing folder. `seldon ontology ingest` reads the vocabulary shipped with seldon, and says which folder was missing and which it read.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-017_ADDENDUM_01_a_relative_ontology_source_means_one_place.md
+  anchor: The rulings
+consumer:
+- seldon/paths.py
+- seldon/config.py
+- seldon/commands/verify.py
+- seldon/commands/paper.py
+- seldon/commands/ontology.py
+- tests/test_an_ontology_path_means_one_place.py
+written_by: seldon decision 0.1.0
+provisional_id: 1151885e13d5b9301bbb5831ee03734c052259fb44737980346d128ac464ba46

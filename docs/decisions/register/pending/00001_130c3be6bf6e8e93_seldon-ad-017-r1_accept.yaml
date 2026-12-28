@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-017-R1
+date: '2026-12-27'
+decided_by: cc:SEL-348
+operator_stated: false
+receipts:
+- docs/evidence/ontology_source_one_place/folders.md
+reason: 'SEL-348 answers squiddy filing 2aa30e8a on SEL-105''s ruling: two readers resolved a relative shared_ontology.source two ways'
+kind: decision
+status: accepted
+statement: 'A `shared_ontology.source` in `seldon.yaml` names one folder for every command. An absolute source is that folder. A relative one is counted from the folder that holds `seldon.yaml`, never from the folder the command was started in: if it stays inside the repository it is the running tree''s own folder, and if it leaves the repository it is counted from the primary checkout.'
+source:
+  path: docs/design/AD-017_ADDENDUM_01_a_relative_ontology_source_means_one_place.md
+  lines:
+  - 40
+  - 40
+  sha256: b96e331dd2aa99ed2260b37b42d027c1b8433a37c67e7b7c65697b8db47b7d7b
+  text: '**AD-017-R1.** A `shared_ontology.source` in `seldon.yaml` names one folder for every command. An absolute source is that folder. A relative one is counted from the folder that holds `seldon.yaml`, never from the folder the command was started in: if it stays inside the repository it is the running tree''s own folder, and if it leaves the repository it is counted from the primary checkout.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-017_ADDENDUM_01_a_relative_ontology_source_means_one_place.md
+  anchor: The rulings
+consumer:
+- seldon/paths.py
+- seldon/config.py
+- seldon/commands/verify.py
+- seldon/commands/paper.py
+- seldon/commands/ontology.py
+- tests/test_an_ontology_path_means_one_place.py
+written_by: seldon decision 0.1.0
+provisional_id: 130c3be6bf6e8e939625967bd85774d014c8eb1d8f64bc3d18e25016590fa81d
