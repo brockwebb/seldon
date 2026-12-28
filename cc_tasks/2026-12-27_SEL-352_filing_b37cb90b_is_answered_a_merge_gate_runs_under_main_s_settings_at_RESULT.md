@@ -76,6 +76,8 @@ gave no verdict.
   (`docs/evidence/gate_settings_at_start/red.txt`).
 - 28 files around the merge round: 461 passed, 1 failed. The failure was a planted control in `tests/test_sel114_promotion.py` that my first
   form of the sweep fix had disarmed. I moved the fix into the finishes. That file, the new one and
-  `tests/test_a_finish_gives_the_lock_back_before_it_removes_the_merged_tree.py` then passed, 35 tests. The other 25 were not run again
-  after that move.
+  `tests/test_a_finish_gives_the_lock_back_before_it_removes_the_merged_tree.py` then passed, 35 tests, and the other 25
+  files passed again on the final code, 427 tests.
+- `seldon decision check` had not finished in two minutes on the loaded machine, so I have no verdict from it. The register record was
+  written by `seldon decision accept`, which holds it to the addendum's own text.
 - By mistake I started the whole suite once, from an empty file list, and stopped it at about 2%.
