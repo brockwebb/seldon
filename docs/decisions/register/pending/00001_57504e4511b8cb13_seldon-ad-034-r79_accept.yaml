@@ -1,0 +1,29 @@
+event: accept
+id: seldon:AD-034-R79
+date: '2026-12-27'
+decided_by: cc:SEL-352
+operator_stated: false
+receipts:
+- docs/evidence/gate_settings_at_start/count.md
+reason: 'SEL-352 answers factory filing b37cb90b: a merge gate used the dispatch settings its supervisor loaded at launch, on a tree rebased onto a newer main'
+kind: decision
+status: accepted
+statement: A merge round's gate, its re-gate and its declared pass record run under the gate settings that `seldon.yaml` holds on the main the branch is rebased onto, read at each attempt and never from the branch. These are `gate_command`, `gate_timeout_s`, `dispatch.gate`, `dispatch.gate_record` and `stations.interpreter`. Every other dispatch setting stays as the process loaded it. When main's settings do not load, the gate runs under the copy the process loaded, and its own result decides. The gate's record names each setting that differs from that copy, with both values, or why main's did not load, and says nothing when none differs.
+source:
+  path: docs/design/AD-034_ADDENDUM_66_a_merge_gate_runs_under_mains_settings_now.md
+  lines:
+  - 48
+  - 48
+  sha256: 16f5a4cca55f3586288c0721b2ba900967636aa37579889def6a19f7c17c0636
+  text: '**AD-034-R79.** A merge round''s gate, its re-gate and its declared pass record run under the gate settings that `seldon.yaml` holds on the main the branch is rebased onto, read at each attempt and never from the branch. These are `gate_command`, `gate_timeout_s`, `dispatch.gate`, `dispatch.gate_record` and `stations.interpreter`. Every other dispatch setting stays as the process loaded it. When main''s settings do not load, the gate runs under the copy the process loaded, and its own result decides. The gate''s record names each setting that differs from that copy, with both values, or why main''s did not load, and says nothing when none differs.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_66_a_merge_gate_runs_under_mains_settings_now.md
+  anchor: 3. The ruling
+consumer:
+- seldon/commands/dispatch_worktree.py
+- seldon/core/gate_plan.py
+- tests/test_a_merge_gate_runs_under_mains_settings_now.py
+written_by: seldon decision 0.1.0
+provisional_id: 57504e4511b8cb13bdf97d3edae9396d421547dbec3410589db2933f6718dab4

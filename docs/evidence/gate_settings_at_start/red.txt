@@ -1,0 +1,11 @@
+SEL-352, the tests before the change (2026-12-27, seldon main at 3711ea62): 15 failed, 0 passed.
+
+tests/test_a_merge_gate_runs_under_mains_settings_now.py, run through `seldon dispatch once`. The two of ARN-008's shape, one with the
+merge made in the pass and one in a detached supervisor: the gate needs 3 s, the session started under gate_timeout_s 1, main gave 60
+while the session ran.
+
+    >       assert fin["outcome"] == "merged", fin.get("merge")
+    E       AssertionError: {'attempt': 1, 'base': 'a023b23e...', 'evidence_gate': True, 'files': [], ...}
+    E       assert 'merge_blocked' == 'merged'
+
+The tests that call `gate_settings_at` or read `gate_plan.SETTINGS_KEY` failed because neither existed.

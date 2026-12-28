@@ -2440,7 +2440,7 @@ def _mark(project_dir: Path, cfg: dict, phase: str, **fields) -> str | None:
 
 
 def gate_settings_at(project_dir: Path, session_cfg: dict, main_sha: str) -> dict:
-    """SEL-352 (AD-034-R81, factory filing b37cb90b): the settings a merge round's gate runs under: the session's loaded
+    """SEL-352 (AD-034-R79, factory filing b37cb90b): the settings a merge round's gate runs under: the session's loaded
     block with the gate's own settings (`gate_plan.GATE_SETTINGS`) as `seldon.yaml` has them at `main_sha`, the main the
     branch is rebased onto. A session runs for hours, and its gate used to keep the limits read when it started.
 
@@ -2462,12 +2462,12 @@ def gate_settings_at(project_dir: Path, session_cfg: dict, main_sha: str) -> dic
     except (D.DispatchConfigError, yaml.YAMLError, UnicodeDecodeError) as exc:
         why = f"{type(exc).__name__}: {exc}"[:500]
         click.echo(f"gate settings: main's at {main_sha[:12]} do not load, so the gate runs under those its session "
-                   f"started with (AD-034-R81): {why}", err=True)
+                   f"started with (AD-034-R79): {why}", err=True)
         return {**cfg, GP.SETTINGS_KEY: {"read_from": GP.SETTINGS_FROM_SESSION, "main": main_sha, "why": why}}
     cfg, moved = GP.with_gate_settings(cfg, main)
     if moved:
         click.echo(f"gate settings: main changed {', '.join(moved)} since the session started; the gate runs under "
-                   f"main's at {main_sha[:12]} (AD-034-R81)")
+                   f"main's at {main_sha[:12]} (AD-034-R79)")
         cfg[GP.SETTINGS_KEY] = {"read_from": GP.SETTINGS_FROM_MAIN, "main": main_sha, "moved": moved}
     return cfg
 
@@ -2921,7 +2921,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             with STEPS.step("kept_hold_wait"):
                 hold.wait(WT.changed_files(wt, own_fork, "HEAD"))
         main_sha = WT.rev(project_dir, cfg["branch"])
-        # SEL-352 (AD-034-R81): each attempt's gates run under the settings of the main it rebases onto, read here so
+        # SEL-352 (AD-034-R79): each attempt's gates run under the settings of the main it rebases onto, read here so
         # the round decides, plans, runs and records with one copy; always against the copy this process loaded.
         cfg = gate_settings_at(project_dir, loaded_cfg, main_sha)
         red = closure()
@@ -3721,7 +3721,7 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
     S._notify(project_dir, session_id, cfg, done, name,
               outcome=BREAKER_MERGED if finish.get("breaker") else "merged")
     # FRICTION-002 Part B: the merged task's worktree is removed by the sweep, which keeps the branch.
-    sweep_after_merge(project_dir, session_id, merge, finish=finish, removals=removals)
+    sweep_at_finish(project_dir, session_id, merge, finish, removals)
     S._record_and_push(project_dir, config, cfg)
 
 
@@ -3796,7 +3796,7 @@ def _finish_merged_parts_missing(project_dir, config, driver, database, domain_c
                f"Fix: `seldon dispatch redrive {task_id[:8]}`", err=True)
     S._notify(project_dir, session_id, cfg, {**done, "wall_clock_s": done.get("wall_clock_s") or 0}, name,
               outcome=PARTS_NOT_IN_MERGE)
-    sweep_after_merge(project_dir, session_id, merge, finish=finish, removals=removals)
+    sweep_at_finish(project_dir, session_id, merge, finish, removals)
     S._record_and_push(project_dir, config, cfg)
 
 
@@ -3828,7 +3828,6 @@ def sweep_after_merge(project_dir, session_id, merge: dict, finish: dict | None 
     claimed, so that a pass leaves them alone, and `remove_after_release` removes them once the pass lease is back: on
     2026-12-25 they were most of the median 147 s a finish held the lease every launch needs. A pass that merged (`removals`
     None) sweeps here as before: the lease is its own, and it holds it until it ends."""
-    import yaml
     moved = own_code_moved(project_dir, merge.get("writes"))
     if moved:
         click.echo(f"sweep: not run: this merge changed what this pass runs ({', '.join(moved[:5])}"
@@ -3838,20 +3837,25 @@ def sweep_after_merge(project_dir, session_id, merge: dict, finish: dict | None 
         try:
             removals.append(D.claim_removal(project_dir, D.load_dispatch_config(project_dir),
                                             finish["child_session_id"]))
-        except (OSError, D.LeaseHeld, D.DispatchConfigError, yaml.YAMLError) as exc:
+        except (OSError, D.LeaseHeld) as exc:
             click.echo(f"sweep: the merged tree is left to the next pass: its removal could not be claimed "
                        f"({type(exc).__name__}: {exc})", err=True)
         return []
+    swept = sweep(project_dir, session_id)
+    sweep_scratch(project_dir, session_id)          # SEL-283: the merged launch's folder goes with its tree
+    return swept
+
+
+def sweep_at_finish(project_dir, session_id, merge: dict, finish: dict, removals: list | None) -> None:
+    """`sweep_after_merge`, for a finish that still has its merge to push. SEL-352 (AD-034-R79): when main's settings do
+    not load the merge was gated under the session's; the sweep loads main's again, and its error is said here and
+    left to the next pass, where raised it would keep recorded work from being pushed."""
+    import yaml
     try:
-        swept = sweep(project_dir, session_id)
-        sweep_scratch(project_dir, session_id)      # SEL-283: the merged launch's folder goes with its tree
+        sweep_after_merge(project_dir, session_id, merge, finish=finish, removals=removals)
     except (D.DispatchConfigError, yaml.YAMLError) as exc:
-        # SEL-352: main's settings do not load (its gate ran under the session's). The merge is recorded; an error here
-        # would keep it from being pushed.
         click.echo(f"sweep: the merged tree is left to the next pass: main's settings do not load "
                    f"({type(exc).__name__}: {exc})", err=True)
-        return []
-    return swept
 
 
 @STEPS.timed("removals")
@@ -3975,7 +3979,7 @@ def _finish_merged_unreturned(project_dir, config, driver, database, domain_conf
                f"{finish['source_file']}` does at once", err=True)
     S._notify(project_dir, session_id, cfg, {**done, "wall_clock_s": done.get("wall_clock_s") or 0}, name,
               outcome="return_unfiled")
-    sweep_after_merge(project_dir, session_id, merge, finish=finish, removals=removals)
+    sweep_at_finish(project_dir, session_id, merge, finish, removals)
     S._record_and_push(project_dir, config, cfg)
 
 

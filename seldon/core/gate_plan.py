@@ -429,7 +429,7 @@ def _gate_conf(text: str | None) -> tuple:
     return d.get("gate_command"), d.get(CONFIG_KEY)
 
 
-#: SEL-352 (AD-034-R81): the settings a merge gate takes from main when it starts, by their path in the loaded
+#: SEL-352 (AD-034-R79): the settings a merge gate takes from main when it starts, by their path in the loaded
 #: `dispatch` block. They say what the gate runs, for how long and under which python, so they belong to the tree the
 #: gate runs on. Everything else in the block belongs to the session and stays as its process loaded it.
 GATE_SETTINGS = (("gate_command",), ("gate_timeout_s",), (CONFIG_KEY,), ("gate_record",), ("stations", "interpreter"))
