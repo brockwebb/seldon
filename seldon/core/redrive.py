@@ -149,11 +149,6 @@ def already_redriven(events: list, stop: dict | None) -> bool:
                for e in events)
 
 
-def _newest_finish(events: list, task_id: str) -> dict | None:
-    return next((e for e in reversed(events) if e.get("event_type") == "dispatch_finished"
-                 and (e.get("payload") or {}).get("task_id") == task_id), None)
-
-
 def _needs_work(merge: dict, full_tier: bool) -> str | None:
     """Why no new gate can answer this merge block with the branch as it is, or None when one can."""
     reason = merge.get("reason")
@@ -168,8 +163,12 @@ def _needs_work(merge: dict, full_tier: bool) -> str | None:
 
 
 def kept_route(project_dir: Path, events: list, task_id: str, *, main: str, full_tier: bool,
-               ask: str | None = None) -> dict | None:
-    """Where a redrive of this task goes when its newest finish is `merge_blocked` (SEL-344, AD-034 ADDENDUM 64).
+               ask: str | None = None, automatic: bool = False) -> dict | None:
+    """Where a redrive of this task goes when its current finish is `merge_blocked` (SEL-344, AD-034 ADDENDUM 64).
+
+    The current finish is the relaunch's (`interruption.redriven_finish`), so a launch that did no work, and its finish,
+    are passed over here too (REVIEW-025 F-05). A fresh start a person asked for since that finish stands until it is
+    made or another route is named.
 
     Args:
         project_dir: The primary checkout.
@@ -178,24 +177,29 @@ def kept_route(project_dir: Path, events: list, task_id: str, *, main: str, full
         main: The project's `dispatch.branch`.
         full_tier: Whether the project has a gate the merge round can run in full (`gate_record_rule.full_tier`).
         ask: What the person named, over what the block says: `ROUTE_MERGE` (`--regate`) or `ROUTE_FRESH` (`--fresh`).
+        automatic: The dispatcher redrives by itself. When a launch that did no work ended since the block, what stopped
+            is that launch, and it is what is made again: never a merge, which nobody asked for.
 
     Returns:
-        `{route, why, reason, addenda, answers, worktree, branch}`, or None when the newest finish is no merge block.
+        `{route, why, reason, addenda, answers, worktree, branch}`, or None when the current finish is no merge block.
         `addenda` are those on main that the last session was not given (`dispatch.addenda_not_given`, SEL-287).
 
     Raises:
         RedriveRefused: `--regate` with nothing kept to gate, or with an addendum nobody has read.
     """
     from seldon.core.dispatch import addenda_not_given
-    fin = _newest_finish(events, task_id)
-    if fin is None or fin["payload"].get("outcome") != INT.MERGE_BLOCKED:
+    at = INT.redriven_finish(events, task_id)
+    if at is None or at["finish"]["payload"].get("outcome") != INT.MERGE_BLOCKED:
         return None
+    fin = at["finish"]
     fp = fin["payload"]
     merge = fp.get("merge") or {}
     out = {"route": ROUTE_FRESH, "why": None, "reason": merge.get("reason"), "addenda": [],
            "answers": fin.get("event_id"), "worktree": fp.get("worktree"), "branch": fp.get("branch")}
     if ask == ROUTE_FRESH:
         return {**out, "why": "a fresh start was asked for"}
+    if at["fresh"] and not at["relaunched"] and ask is None:
+        return {**out, "why": "a fresh start was asked for, and no session has started since"}
     wt, gone = INT.kept_tree(project_dir, fp.get("worktree"), fp.get("branch"))
     if wt is None:
         if ask == ROUTE_MERGE:
@@ -212,15 +216,18 @@ def kept_route(project_dir: Path, events: list, task_id: str, *, main: str, full
         if work:
             raise RedriveRefused(f"not gated again: {work}; redrive it without --regate")
         return {**out, "route": ROUTE_MERGE, "why": "a new gate was asked for"}
-    work = work or _needs_work(merge, full_tier)
+    work = work or _needs_work(merge, full_tier) or (
+        "the launch that did no work is made again" if automatic and at["no_work_since"] else None)
     if work:
         return {**out, "route": ROUTE_SESSION, "why": work}
     return {**out, "route": ROUTE_MERGE, "why": f"nothing new to do, and a new gate can answer `{merge['reason']}`"}
 
 
-def route_of(project_dir: Path, events: list, task_id: str, ask: str | None = None) -> dict | None:
+def route_of(project_dir: Path, events: list, task_id: str, ask: str | None = None,
+             automatic: bool = False) -> dict | None:
     """:func:`kept_route` with the project's own branch and gate. The configuration is read only for a merge block."""
-    fin = _newest_finish(events, task_id)
+    at = INT.redriven_finish(events, task_id)
+    fin = at and at["finish"]
     if fin is None or fin["payload"].get("outcome") != INT.MERGE_BLOCKED:
         if ask is not None:
             raise RedriveRefused(f"--{'regate' if ask == ROUTE_MERGE else 'fresh'} is for a task whose merge was "
@@ -231,7 +238,7 @@ def route_of(project_dir: Path, events: list, task_id: str, ask: str | None = No
     from seldon.core.gate_record import CONFIG_KEY
     from seldon.core.gate_record_rule import full_tier
     cfg = load_dispatch_config(Path(project_dir))
-    return kept_route(project_dir, events, task_id, main=cfg["branch"], ask=ask,
+    return kept_route(project_dir, events, task_id, main=cfg["branch"], ask=ask, automatic=automatic,
                       full_tier=full_tier(cfg.get("gate_command"), cfg.get(CONFIG_KEY)) is not None)
 
 
@@ -341,7 +348,7 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
                              f"(AD-038-R2)")
     events = read_events(Path(project_dir)) if events is None else events
     stop = stop or answered_stop(events, task_id)
-    route = route_of(Path(project_dir), events, task_id, ask)
+    route = route_of(Path(project_dir), events, task_id, ask, automatic=actor == DISPATCHER)
     payload = {"task_id": task_id, "source_file": row["source_file"], "answers": stop and stop["event_id"],
                "stop_event_type": stop and stop["event_type"], "stop_reason": stop and stop["reason"],
                "cleared_claim": row["claimed_by"], "cleared_block_reason": row["block_reason"], "by": actor,

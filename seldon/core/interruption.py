@@ -372,9 +372,11 @@ def kept_tree(project_dir: Path, worktree: str | None, branch: str | None, git=N
     return wt, None
 
 
-def _redriven_finish(events: list, task_id: str) -> dict | None:
-    """`{finish, redriven, relaunched, fresh}`: the finish a relaunch of this task goes on from, whether a
-    `dispatch_redrive` came after it, whether a session ran since, and whether a redrive since asked for a fresh start.
+def redriven_finish(events: list, task_id: str) -> dict | None:
+    """`{finish, redriven, relaunched, fresh, no_work_since}`: the finish a relaunch of this task goes on from, whether a
+    `dispatch_redrive` came after it, whether a session ran since, whether a redrive since asked for a fresh start, and
+    whether a launch that did no work ended since. The one reading of which finish is current: the relaunch's
+    (`resume_plan`, `not_resumed`) and, since REVIEW-025 F-05, the redrive's route (`redrive.kept_route`, `route_of`).
 
     A launch the usage limit refused, and its finish, are passed over (SEL-155, AD-038-R53). SEL-344: so is a launch the
     CLI ended before its first model turn, when what it was to go on from is a merge block. None with no finish."""
@@ -396,7 +398,8 @@ def _redriven_finish(events: list, task_id: str) -> dict | None:
                if e["payload"].get("outcome") in passed_over} - {None}
     after = [e for e in mine if str(e.get("timestamp") or "") >= str(fin.get("timestamp") or "")]
     redrives = [e["payload"] for e in after if e.get("event_type") == "dispatch_redrive"]
-    return {"finish": fin, "redriven": bool(redrives), "fresh": any(r.get("route") == ROUTE_FRESH and r.get("asked") for r in redrives),
+    return {"finish": fin, "no_work_since": fin is not finishes[-1], "redriven": bool(redrives),
+            "fresh": any(r.get("route") == ROUTE_FRESH and r.get("asked") for r in redrives),
             "relaunched": any(e.get("event_type") == "dispatch_launched"
                               and e["payload"].get("child_session_id") not in no_work for e in after)}
 
@@ -406,7 +409,7 @@ def resume_plan(project_dir: Path, events: list, task_id: str, git=None) -> dict
 
     A plan exists when the task's newest finish is `interrupted`, or (SEL-344, AD-034 ADDENDUM 64) `merge_blocked`; a
     `dispatch_redrive` answered it and did not ask for a fresh start; no launch that did any work came after it
-    (`_redriven_finish`); and the finish's worktree is still on disk on its branch. Returns ``{worktree, name, branch,
+    (`redriven_finish`); and the finish's worktree is still on disk on its branch. Returns ``{worktree, name, branch,
     base, last_commit, last_subject, interrupted_at, evidence, prior_tokens, resumes, answers}``. ``prior_tokens`` is
     every interrupted session's tokens so far (AD-034-R22: they count toward the task's cap).
 
@@ -417,7 +420,7 @@ def resume_plan(project_dir: Path, events: list, task_id: str, git=None) -> dict
     """
     from seldon.core import worktree as WT
     git = git or WT.git
-    at = _redriven_finish(events, task_id)
+    at = redriven_finish(events, task_id)
     if at is None or not at["redriven"] or at["relaunched"] or at["fresh"]:
         return None
     fin = at["finish"]
@@ -449,7 +452,7 @@ def resume_plan(project_dir: Path, events: list, task_id: str, git=None) -> dict
 def not_resumed(project_dir: Path, events: list, task_id: str, git=None) -> dict | None:
     """SEL-344: why a relaunch of a merge-blocked task starts in a new tree, for its launch record: `{worktree, branch,
     answers, why}`. None when it does not: a resume, a first launch, or a task whose last work ended some other way."""
-    at = _redriven_finish(events, task_id)
+    at = redriven_finish(events, task_id)
     if at is None or at["relaunched"] or at["finish"]["payload"].get("outcome") != MERGE_BLOCKED:
         return None
     fp = at["finish"]["payload"]

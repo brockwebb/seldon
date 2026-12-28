@@ -840,7 +840,8 @@ def _green_reading(e: dict, block_at: datetime, base: str, is_ancestor, main: st
             return False
     else:
         return False
-    return bool(is_ancestor(base, commit) and is_ancestor(commit, main))
+    # Main first: a gated tip that never landed is in time dropped by git, and then only main's side can answer.
+    return bool(is_ancestor(commit, main) and is_ancestor(base, commit))
 
 
 #: pytest's exit codes for a run that reached its end: all passed, or some failed. Any other was cut short.
@@ -920,7 +921,7 @@ def main_reds(events: list, *, is_ancestor, main: str, passed) -> dict:
                 began = _ts({"timestamp": (gate.get("payload") or {}).get("started_at")})
                 if left - files and began is not None and began >= at:
                     files |= passed(gate)
-            if left & files and on and is_ancestor(commit, on) and is_ancestor(on, main):
+            if left & files and on and is_ancestor(on, main) and is_ancestor(commit, on):
                 left -= files
         for f in left:
             out.setdefault(f, []).append(red)
@@ -963,7 +964,8 @@ def r42_due(events: list, task_id: str, *, is_ancestor, main: str, passed=None) 
     `EVENT_MAIN_RED_REGATED` has answered any block of the task (the rule redrives once: red again stays a park, factory
     F-027 item 2), no red scheduled run holds R39's closure, and main is green: after the block, a passing full gate
     at any call site, or a landed finish on one, of a commit that holds the block's base and is an ancestor of `main`.
-    `is_ancestor(a, b)` is git's `merge-base --is-ancestor a b`. Returns `{due, why, block, green}`.
+    `is_ancestor(a, b)` is git's `merge-base --is-ancestor a b`; it raises when git gives no answer, and so does this.
+    Returns `{due, why, block, green}`.
 
     SEL-339 (Amendment 63.1): also due, with no green main, when the block's own gate ran and passed every test file
     main is recorded red on (`repairs`, with `passed` as it takes it); the result then has `repairs`, `{test file: the

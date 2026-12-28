@@ -5361,6 +5361,33 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
     return out
 
 
+class AncestryUnread(RuntimeError):
+    """Git gave no answer to whether one commit holds another, which is not the answer no."""
+
+
+def _ancestry(project_dir: Path):
+    """`is_ancestor(a, b)`, git's `merge-base --is-ancestor a b`, for `gate_plan`'s readings (REVIEW-025 F-03).
+
+    Git answers yes with exit 0 and no with exit 1. Any other exit is an error, and one of its causes never ends: a
+    commit that is gone from the repository. So after an error `b`'s history is listed. A list that was read to its end
+    answers for a commit that is gone as for any other (`b` holds `a` or it does not); one that could not be read raises
+    :class:`AncestryUnread`. A list is kept, so many gone commits cost one."""
+    held: dict = {}
+
+    def is_ancestor(a: str, b: str) -> bool:
+        r = WT.git(project_dir, "merge-base", "--is-ancestor", a, b)
+        if r.returncode in (0, 1):
+            return r.returncode == 0
+        if b not in held:
+            listed = WT.git(project_dir, "rev-list", b, "--")
+            if listed.returncode != 0:
+                raise AncestryUnread(f"whether {str(b)[:12]} holds {str(a)[:12]} could not be read: git merge-base "
+                                     f"--is-ancestor exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}")
+            held[b] = listed.stdout.split()
+        return any(commit.startswith(a) for commit in held[b])      # a record may hold a short id
+    return is_ancestor
+
+
 def regate_main_red(project_dir, config, driver, database, domain_config, session_id, cfg,
                     run_record: bool = False) -> list:
     """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): re-gate, once, the kept branch of each task blocked
@@ -5378,15 +5405,16 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
     one repair the second is judged after the first one landed. A block whose re-gate can never come (the kept worktree
     is gone, or main no longer holds its base) gets the same record once, with `refused`, and nothing is merged: until
     then it was passed over on every pass without a word. A task a person holds (`redrive.held_by_hand`) gets neither, so
-    its one re-gate is still there when the hold is lifted."""
+    its one re-gate is still there when the hold is lifted.
+
+    REVIEW-025 F-03: a task whose commits git could not read (`_ancestry`) gets no record either: it is said, the other
+    tasks are judged, and the next pass asks again. What ends a block whose base is gone from the repository is the same
+    `refused` record: main's whole history was then read, and it does not hold the base."""
     from seldon.core import gate_plan as GP
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
     main = WT.rev(project_dir, cfg["branch"])
-
-    def is_ancestor(a: str, b: str) -> bool:
-        return WT.git(project_dir, "merge-base", "--is-ancestor", a, b).returncode == 0
-
+    is_ancestor = _ancestry(project_dir)
     events = read_events(project_dir)
     tasks = []
     for e in events:
@@ -5403,7 +5431,11 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
 
     out = []
     for tid in tasks:
-        due = GP.r42_due(events, tid, is_ancestor=is_ancestor, main=main, passed=passed)
+        try:
+            due = GP.r42_due(events, tid, is_ancestor=is_ancestor, main=main, passed=passed)
+        except AncestryUnread as exc:
+            click.echo(f"regate: {tid[:8]} not judged in this pass, the next one asks again: {exc}", err=True)
+            continue
         refused, why = due.get("refused"), due["why"]
         if not (due["due"] or due.get("waiting") or refused):
             continue

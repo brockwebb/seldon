@@ -1527,7 +1527,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     block["stuck_after_passes"] = stuck
     by = block.get("stuck_after_passes_by_criterion", STUCK_AFTER_PASSES_BY_CRITERION_DEFAULT)
     if not isinstance(by, dict) or any(
-            k not in REFUSAL_REASONS + ("disk_short", "disk_unmeasured", SOURCE_FILE_MISSING, WAIT_IN_PLACE_CLAIM)
+            k not in (*REFUSAL_REASONS, *static_check_codes(), "disk_short", "disk_unmeasured", WAIT_IN_PLACE_CLAIM)
             or isinstance(v, bool) or not isinstance(v, int) or v < 1 for k, v in by.items()):
         raise DispatchConfigError(
             f"dispatch.stuck_after_passes_by_criterion must map refusal reasons to positive whole "
@@ -2229,6 +2229,26 @@ def above_band_message(tokens: int, band: int, band_ref: str) -> str:
             f"that each fit; the operator is asked only when it cannot be split under it")
 
 
+#: The codes only :func:`static_checks` writes. `no_header` and `header_repeated` carry their headers after a colon.
+NO_HEADER = "no_header"
+LAYER_UNNAMED = "framework_layer_names_no_layer"
+MODEL_LOCK_UNREADABLE = "model_lock_unreadable"
+MODEL_NOT_IN_LOCK = "model_not_in_lock"
+
+
+def static_check_codes() -> tuple:
+    """Every code :func:`static_checks` can return, without the headers some carry after a colon.
+
+    The stuck alarm counts a file that fails a check under its code (`commands.dispatch._stuck_refusals`, SEL-343), so
+    `dispatch.stuck_after_passes_by_criterion` takes each of these as a key (REVIEW-025 F-07). A code added to a check is
+    added here; `tests/test_sel355_a_reading_agrees_with_the_one_beside_it.py` reads the checks and is red without it."""
+    from seldon.core import stations as S
+    return (SOURCE_FILE_MISSING, HEADER_REPEATED, REPLY_UNPARSABLE, KIND_UNPARSABLE, DISPATCH_UNPARSABLE, NO_HEADER,
+            LAYER_UNNAMED, "spend_unreadable", "above_band", "network_undeclared", "concurrency_undeclared",
+            MODEL_LOCK_UNREADABLE, MODEL_NOT_IN_LOCK, PARTS_UNDECLARED, S.CHECK_NEEDS_SHELL, AFTER_UNRESOLVED,
+            ANSWERS_UNRESOLVED, RF.FOUND_IN_UNPARSABLE)
+
+
 def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = None,
                   config: dict | None = None, registration: bool = False, band: int | None = None) -> dict:
     """Every candidacy check that reads only the task file and the project's configuration (SEL-011, AD-038-R12).
@@ -2303,10 +2323,10 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
         out["headers"] = headers
         missing = [n for n in required if headers[n] is None]
         if missing:
-            failures.append({"code": f"no_header:{','.join(missing)}",
+            failures.append({"code": f"{NO_HEADER}:{','.join(missing)}",
                              "message": _no_header_message(missing, required)})
         if HEADER_LAYER in required and headers[HEADER_LAYER] is not None and not layer_named(headers[HEADER_LAYER]):
-            failures.append({"code": "framework_layer_names_no_layer",
+            failures.append({"code": LAYER_UNNAMED,
                              "message": (f"`**{HEADER_LAYER}:**` {headers[HEADER_LAYER]!r} names no layer; "
                                          f"expected {LAYER_GRAMMAR}")})
         if headers[HEADER_SPEND] is not None:
@@ -2339,11 +2359,11 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
         out["model"] = models.check_task_models(text)
     except models.ModelsError as exc:
         out["model"] = {"errors": [str(exc)]}
-        failures.append({"code": "model_lock_unreadable", "message": f"the model lock cannot be read ({exc})",
+        failures.append({"code": MODEL_LOCK_UNREADABLE, "message": f"the model lock cannot be read ({exc})",
                          "unreadable": True})
     else:
         if not out["model"]["ok"]:
-            failures.append({"code": "model_not_in_lock", "message": "; ".join(out["model"]["errors"])})
+            failures.append({"code": MODEL_NOT_IN_LOCK, "message": "; ".join(out["model"]["errors"])})
     # AD-037-R6 (c): the Parts gate, under the project's baseline exactly as registration has applied it since QC-002.
     if project_dir is not None:
         from seldon.core import stations as S

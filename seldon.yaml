@@ -483,6 +483,8 @@ dispatch:
         tests/test_a_key_under_another_name_is_not_inherited.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_ooda.py]
         # SEL-353: reads the three launchers' modules for the `_worktree_env` call that lays the shell limit.
         tests/test_a_session_is_given_its_default_shell_limit.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_ooda.py, seldon/commands/dispatch_worktree.py]
+        # SEL-355: reads the codes `static_checks` and `repeated_headers` write.
+        tests/test_sel355_a_reading_agrees_with_the_one_beside_it.py: [seldon/core/dispatch.py]
         # SEL-260: SEL-258's test reads both passes as text (`inspect.getsource`, its lines 144 and 147) and was not
         # declared; main's source-reader check was red from SEL-258's merge, the escape this task's must_run closes.
         tests/test_a_return_is_not_sequenced_after_a_dated_wait.py: [seldon/commands/dispatch.py, seldon/commands/dispatch_worktree.py]
