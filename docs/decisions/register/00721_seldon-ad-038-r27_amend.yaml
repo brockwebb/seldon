@@ -1,3 +1,4 @@
+seq: 721
 event: amend
 id: seldon:AD-038-R27
 date: '2026-12-28'
@@ -11,3 +12,5 @@ amendment:
   text: 'SEL-358 (AD-038 ADDENDUM 37, Amendment 37.1): A waiting launch premise is run again on every pass, also when its wait names a later date; the date is never read in place of the check. What a pass reads to keep the wait''s record (the open waits, the timeout streaks, the project''s configuration) it reads once for all waiting tasks while the source is unchanged, and again after any change to it. Nothing read this way is kept from one pass to the next.'
 written_by: seldon decision 0.1.0
 provisional_id: 8457e492ddbd751ceeb3a3175ae132f5021160e4a68e83b188ada7b0b548b7ab
+prev_hash: f8694adc5a44b5e13066efd4f974e3fba99e705d7992422149d2c979a9e677cc
+record_hash: 8d82ae0bce8ae77d55532ebb66aa6bfa7229317dd283ebfc4179611d9bd353b5
