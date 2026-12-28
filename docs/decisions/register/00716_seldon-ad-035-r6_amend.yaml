@@ -1,3 +1,4 @@
+seq: 716
 event: amend
 id: seldon:AD-035-R6
 date: '2026-12-27'
@@ -13,3 +14,5 @@ amendment:
   text: 'Where the call''s stream is held, as it is for every dispatched session, the served model is read from the session''s own turns: the `assistant` records with no `parent_tool_use_id`, leaving out those the CLI wrote itself under the name `<synthetic>`. If any own turn was served by a model other than the one requested, the session is `model_substituted` and the receipt names that model. A model that served only subagents or side calls is listed in `side_models` and decides nothing. A session whose own turns name no model, and a call of which only the envelope is held, are read from the envelope as before. A session with no result object still has no receipt.'
 written_by: seldon decision 0.1.0
 provisional_id: a6753af8d6187224ab80a0b85134d6d6249ce1c02d8e11662294dc7a93d6dc09
+prev_hash: de452247355e79e8048c96bdaa632cf2ff8815ff9695dac08421226b592332a7
+record_hash: 0a3541d9d523a1e02447672a50e86ee1b255fdd15de083a4d7cfc71969849a5f
