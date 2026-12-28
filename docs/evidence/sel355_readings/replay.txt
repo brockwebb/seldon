@@ -1,0 +1,3 @@
+block bases: 12; git's exits {0: 12} (128 is gone or unread); answers that differ: []
+gated commits: 300; git's exits {1: 148, 0: 152} (128 is gone or unread); answers that differ: []
+seconds: before 61.8, after 61.9

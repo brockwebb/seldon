@@ -23,7 +23,7 @@ from seldon.core import worktree as WT
 from seldon.core.events import append_event, make_event, read_events
 from tests.dispatch_scaffold import git, make_project, task_states, write_stub
 from tests.test_a_redriven_merge_block_goes_on_from_its_kept_branch import (  # noqa: F401  (fixtures)
-    _addendum, _ev, _flake, _gates, _kept, _no_api_key, _of, _once, _redrive, _route, blocked, dc,
+    _ev, _flake, _gates, _kept, _no_api_key, _of, _once, _redrive, _route, blocked, dc,
 )
 from tests.test_usage_limit_stop_is_redriven_at_its_reset import AT_RESET, BEFORE_RESET, REFUSED_SPEC, _clock
 

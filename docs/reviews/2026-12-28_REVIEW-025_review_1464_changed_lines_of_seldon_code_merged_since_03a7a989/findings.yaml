@@ -42,9 +42,9 @@ findings:
   - L2-2
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-28_SEL-355_a_failed_git_read_spends_no_regate_and_a_redrive_and_the_alarm_use_the_readings_their_neighbours_use
-  test: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f03_a_git_read_that_failed_does_not_spend_the_tasks_one_regate
+  test: tests/test_sel355_a_reading_agrees_with_the_one_beside_it.py::test_a_git_read_that_failed_does_not_spend_the_tasks_one_regate
 - id: F-04
   severity: minor
   verdict: CONFIRMED
@@ -68,9 +68,9 @@ findings:
   - L2-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-28_SEL-355_a_failed_git_read_spends_no_regate_and_a_redrive_and_the_alarm_use_the_readings_their_neighbours_use
-  test: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f05_a_person_can_name_the_route_after_a_launch_that_did_no_work
+  test: tests/test_sel355_a_reading_agrees_with_the_one_beside_it.py::test_a_person_can_name_the_route_after_a_launch_that_did_no_work
 - id: F-06
   severity: minor
   verdict: CONFIRMED
@@ -92,9 +92,9 @@ findings:
   sources:
   - L8-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-28_SEL-355_a_failed_git_read_spends_no_regate_and_a_redrive_and_the_alarm_use_the_readings_their_neighbours_use
-  test: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f07_a_criterion_the_stuck_alarm_names_can_be_given_its_own_threshold
+  test: tests/test_sel355_a_reading_agrees_with_the_one_beside_it.py::test_every_code_a_static_check_can_return_is_a_key_the_setting_takes
 - id: F-08
   severity: note
   verdict: CONFIRMED
