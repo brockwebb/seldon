@@ -1,0 +1,13 @@
+event: amend
+id: seldon:AD-038-R27
+date: '2026-12-28'
+decided_by: cc:SEL-358
+operator_stated: false
+receipts:
+- docs/design/AD-038_ADDENDUM_37_a_waiting_tasks_check_runs_every_pass_and_the_store_is_read_for_all_of_them_at_once.md#AD-038-R27-SEL-358
+reason: 'SEL-350 (docs/evidence/pass_slower_since_1223/finding.md): about 3.4 s a pass for each waiting task, 0.03 s of it the check; docs/evidence/dated_wait_cost/after.md'
+amendment:
+  clause: how often a waiting premise is run and what a pass reads to keep its record
+  text: 'SEL-358 (AD-038 ADDENDUM 37, Amendment 37.1): A waiting launch premise is run again on every pass, also when its wait names a later date; the date is never read in place of the check. What a pass reads to keep the wait''s record (the open waits, the timeout streaks, the project''s configuration) it reads once for all waiting tasks while the source is unchanged, and again after any change to it. Nothing read this way is kept from one pass to the next.'
+written_by: seldon decision 0.1.0
+provisional_id: 8457e492ddbd751ceeb3a3175ae132f5021160e4a68e83b188ada7b0b548b7ab
