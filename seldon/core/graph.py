@@ -388,7 +388,9 @@ ALLOWED_LOOKUP_PROPERTIES = {"name", "path", "description", "term_id"}
 #: it, because a twin that was retired must not keep its name unresolvable for ever. They are matched on the node's
 #: `state` whether or not the type's state machine declares them: ai-readiness-kg retired Figure and Script twins by
 #: setting `state=superseded` as a property (its RESULT section 7.7), and those nodes are what resolution has to skip.
-RETIRED_STATES = ("superseded", "withdrawn")
+#: `retired` (SEL-357): the source left. A governed document that moved leaves a retired node with the name its
+#: successor now holds.
+RETIRED_STATES = ("superseded", "withdrawn", "retired")
 
 
 def find_artifact_by_property(

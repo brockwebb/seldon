@@ -140,10 +140,13 @@ class LedgerView:
         nodes: `(class, id)` to merged payload, last write winning per key — the same semantics
             Squiddy's own projection applies.
         edges: `(class, subject, object)` to merged payload.
+        events: Events read. Zero is an absent or emptied ledger; a ledger that withdrew its last
+            document has none left and still holds the events that say so.
     """
 
     nodes: dict[tuple[str, str], dict] = field(default_factory=dict)
     edges: dict[tuple[str, str, str], dict] = field(default_factory=dict)
+    events: int = 0
 
     def documents(self) -> list[dict]:
         """Every Document payload, ordered by id."""
@@ -177,6 +180,7 @@ def read_ledger(path: Path) -> LedgerView:
                 event = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"corrupt governed ledger at {path}:{lineno}: {exc}") from exc
+            view.events += 1
             kind = event.get("kind")
             payload = event.get("payload") or {}
             etype = event.get("type")
@@ -383,13 +387,15 @@ def resolvable_targets(driver, database: str) -> tuple[dict[str, str], dict[str,
     Returns:
         `(by_name, by_task_prefix)` — artifact name to `artifact_id` for the types a `mentions`
         edge may target, and eight-hex id prefix to full `artifact_id` for ResearchTasks. A
-        prefix shared by two tasks is dropped from the map rather than guessed at.
+        prefix shared by two tasks is dropped from the map rather than guessed at. A retired
+        Document answers to no name: its file is gone, and one that moved left the name to the
+        document at the new path.
     """
     with driver.session(database=database) as session:
         named = session.run(
             "MATCH (a:Artifact) WHERE a.artifact_type IN "
             "['Document', 'ArchitecturalDecision', 'DesignNote', 'SRS_Requirement'] "
-            "AND a.name IS NOT NULL RETURN a.name AS name, a.artifact_id AS aid, "
+            "AND a.name IS NOT NULL AND coalesce(a.state, '') <> 'retired' RETURN a.name AS name, a.artifact_id AS aid, "
             "a.artifact_type AS type"
         ).data()
         tasks = session.run(
@@ -551,6 +557,11 @@ class SyncReport:
         edges_cleared: Relationships whose suspect flag was cleared after re-derivation.
         linked_legacy: Documents matched to an existing ArchitecturalDecision or DesignNote.
         nodes_retired: Child artifacts the ledger no longer holds, by type.
+        documents_retired: Paths of the documents the ledger dropped whose file is gone. A dry run
+            lists what a real one would retire.
+        documents_kept: Paths of the documents the ledger dropped whose file is still there. Not
+            retired: that would hide a file that is no longer governed.
+        documents_restored: Paths of the retired documents the ledger holds again.
         abstained: Identifier references that resolved to nothing, by identifier.
         retired_but_in_ledger: Children the ledger holds again whose graph record is `retired`,
             which is terminal. Reported, never revived.
@@ -569,6 +580,9 @@ class SyncReport:
     edges_cleared: int = 0
     linked_legacy: int = 0
     nodes_retired: dict[str, int] = field(default_factory=dict)
+    documents_retired: list[str] = field(default_factory=list)
+    documents_kept: list[str] = field(default_factory=list)
+    documents_restored: list[str] = field(default_factory=list)
     abstained: dict[str, int] = field(default_factory=dict)
     retired_but_in_ledger: dict[str, str] = field(default_factory=dict)
     violations: list[str] = field(default_factory=list)
@@ -588,7 +602,7 @@ class SyncReport:
 
 
 def out_of_date(project_dir: Path, config: dict, driver, database: str) -> list[str]:
-    """Governed documents whose ledger hash differs from what the graph holds.
+    """Governed documents whose ledger hash differs from what the graph holds, or that the graph holds as retired.
 
     Args:
         project_dir: Project root.
@@ -604,9 +618,34 @@ def out_of_date(project_dir: Path, config: dict, driver, database: str) -> list[
     stale = []
     for payload in view.documents():
         current = have.get(payload["id"])
-        if current is None or current["content_hash"] != payload.get("content_hash"):
+        if (current is None or current["state"] == "retired"
+                or current["content_hash"] != payload.get("content_hash")):
             stale.append(payload.get("path") or payload["id"])
     return sorted(stale)
+
+
+def dropped_documents(
+    project_dir: Path, view: LedgerView, have: dict[str, dict]
+) -> tuple[dict[str, dict], dict[str, dict]]:
+    """The graph's live documents the ledger no longer holds, split by whether the file is there.
+
+    Args:
+        project_dir: Project root.
+        view: The replayed ledger.
+        have: The graph's documents, as :func:`existing_documents` returns them.
+
+    Returns:
+        `(gone, still_there)`, each `governed_id` to its record.
+    """
+    live = {payload["id"] for payload in view.documents()}
+    gone: dict[str, dict] = {}
+    still_there: dict[str, dict] = {}
+    for governed_id, record in sorted(have.items()):
+        if governed_id in live or record["state"] == "retired":
+            continue
+        path = Path(project_dir) / (record["path"] or governed_id)
+        (still_there if path.exists() else gone)[governed_id] = record
+    return gone, still_there
 
 
 def children_fingerprint(children: Iterable[tuple[str, dict]]) -> str:
@@ -705,9 +744,10 @@ def sync(
         What the run did.
 
     Raises:
-        ValueError: If the ledger is corrupt, or if the AD-030-R5 admission invariant does not
-            hold. A content edge on a non-admitted document is not a warning: importing it would
-            make Seldon's graph assert something the governed graph refuses to.
+        ValueError: If the ledger is corrupt; if it is absent or empty while the graph holds
+            governed documents; or if the AD-030-R5 admission invariant does not hold. A content
+            edge on a non-admitted document is not a warning: importing it would make Seldon's
+            graph assert something the governed graph refuses to.
     """
     project_dir = Path(project_dir)
     view = read_ledger(ledger_path(project_dir, config))
@@ -730,6 +770,16 @@ def sync(
     report.documents_seen = len(documents)
 
     have_docs = existing_documents(driver, database)
+    live_docs = sum(1 for record in have_docs.values() if record["state"] != "retired")
+    if view.events == 0 and live_docs:
+        # A project that never ran the ingest has nothing in either place. A ledger with nothing in
+        # it beside a graph that was built from one is a lost file, and read as "every document was
+        # dropped" it would retire the whole corpus, sections and rulings for good.
+        raise ValueError(
+            f"the governed ledger {ledger_path(project_dir, config)} is missing or holds no events, and the graph "
+            f"holds {live_docs} governed document(s): nothing was synced, because it would retire them. "
+            f"Restore the ledger from git, or build it again, then sync."
+        )
     have_children = existing_children(driver, database)
     legacy = legacy_nodes_by_path(driver, database)
     # Names are assigned over EVERY document in the ledger, not over the subset being synced, so a
@@ -800,6 +850,7 @@ def sync(
         # come from the RECIPE, so a new ruling pattern moves them without moving either.
         unchanged = (
             existing is not None
+            and existing["state"] != "retired"
             and existing["content_hash"] == payload.get("content_hash")
             and existing.get("name") == name
             and existing.get("children_fingerprint") == fingerprint
@@ -821,9 +872,20 @@ def sync(
         if match:
             props["seldon_artifact_id"] = match["artifact_id"]
             report.linked_legacy += 1
-        artifact_id = write_node(
-            "Document", props, existing, payload.get("manifest_state") or "admitted"
-        )
+        ledger_state = payload.get("manifest_state") or "admitted"
+        artifact_id = write_node("Document", props, existing, ledger_state)
+        if existing and existing["state"] == "retired":
+            # The file came back, or the sync that retired it ran on a branch without it. The same
+            # node returns, so its edges and history do too. Its sections and rulings do not: see
+            # `retired_but_in_ledger` below.
+            report.documents_restored.append(rel_path)
+            if not dry_run:
+                transition_state(
+                    project_dir=project_dir, driver=driver, database=database,
+                    domain_config=domain_config, artifact_id=artifact_id,
+                    artifact_type="Document", current_state="retired", new_state=ledger_state,
+                    actor=ACTOR, authority="accepted", session_id=session_id,
+                )
         id_to_artifact[governed_id] = artifact_id
         type_of[governed_id] = "Document"
 
@@ -865,6 +927,22 @@ def sync(
             driver, database, changed_documents,
             "the governed document's content hash changed; this edge was re-derived (AD-030)",
         )
+
+    # A document the ledger dropped is retired when its file is gone too (SEL-357), as its children
+    # are below and for the same reason, and before the edges are written, so that a document that
+    # moved holds its name when they look for it.
+    if only is None:
+        gone, still_there = dropped_documents(project_dir, view, have_docs)
+        for governed_id, record in gone.items():
+            if not dry_run:
+                transition_state(
+                    project_dir=project_dir, driver=driver, database=database,
+                    domain_config=domain_config, artifact_id=record["artifact_id"],
+                    artifact_type="Document", current_state=record["state"], new_state="retired",
+                    actor=ACTOR, authority="accepted", session_id=session_id,
+                )
+            report.documents_retired.append(record["path"] or governed_id)
+        report.documents_kept = [r["path"] or gid for gid, r in still_there.items()]
 
     # ---- edges -----------------------------------------------------------
     by_name, by_prefix = resolvable_targets(driver, database)

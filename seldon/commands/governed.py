@@ -60,6 +60,18 @@ def render_report(report: governed.SyncReport) -> str:
     if report.nodes_retired:
         lines.append("  Nodes retired (no longer in the ledger): " + ", ".join(
             f"{t} {n}" for t, n in sorted(report.nodes_retired.items())))
+    if report.documents_retired:
+        lines.append(f"  Documents retired (dropped by the ledger, file gone): {len(report.documents_retired)}")
+        lines += [f"    {path}" for path in report.documents_retired]
+    if report.documents_restored:
+        lines.append(f"  Documents restored (retired, and in the ledger again): {len(report.documents_restored)}")
+        lines += [f"    {path}" for path in report.documents_restored]
+    if report.documents_kept:
+        lines.append(f"  {len(report.documents_kept)} document(s) the ledger dropped whose file is still there, "
+                     f"not retired:")
+        lines += [f"    {path}" for path in report.documents_kept]
+        lines.append("    To govern them again: `make -C governed catalog && make -C governed sweep`, then sync. "
+                     "To let one go, move or delete its file, then sync.")
     if report.linked_legacy:
         lines.append(f"  Matched to an existing ArchitecturalDecision or DesignNote: "
                      f"{report.linked_legacy}")
@@ -100,6 +112,7 @@ def governed_sync(path, sync_all, dry_run):
 
     Idempotent by content hash: a document whose sha256 has not moved produces no events at all.
     A document whose hash HAS moved is updated and every edge touching it is marked suspect.
+    A document the ledger dropped is retired when its file is gone, by a full sync only (SEL-357).
 
     PATH optionally names one governed document (repo-relative) instead of all of them.
     """
@@ -197,7 +210,9 @@ def governed_status():
 
     click.echo(f"Ledger:  {len(view.documents())} document(s), {len(view.nodes)} node(s), "
                f"{len(view.edges)} edge(s)")
-    click.echo(f"Graph:   {len(have)} Document artifact(s)")
+    retired = sum(1 for record in have.values() if record["state"] == "retired")
+    click.echo(f"Graph:   {len(have) - retired} Document artifact(s)"
+               + (f", and {retired} retired" if retired else ""))
     for artifact_type, n in sorted(counts["nodes"].items()):
         click.echo(f"           {artifact_type}: {n}")
     if counts["edges"]:

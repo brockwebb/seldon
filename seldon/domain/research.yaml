@@ -1468,13 +1468,18 @@ state_machines:
   # AD-030. A governed document's structure is derived from a file, so its states
   # track the file rather than a review process: `admitted` is the working state,
   # `stale` is what a content-hash change moves it to, and `declined` is terminal
-  # until a new decision supersedes it (AD-030-R5).
+  # for a file that is there, until a new decision supersedes it (AD-030-R5).
+  # `retired` (SEL-357): the governed ledger dropped the document and its file is gone.
+  # The node and its edges stay (AD-030-R24). It is not terminal, unlike a Section's: a
+  # file that is restored, or a sync run from a branch that lacks it, is an ordinary
+  # event, and the document returns to whatever state the ledger then gives it.
   Document:
-    cataloged: [held, admitted, declined]
-    held: [admitted, declined]
-    admitted: [stale, declined]
-    stale: [admitted]
-    declined: []
+    cataloged: [held, admitted, declined, retired]
+    held: [admitted, declined, retired]
+    admitted: [stale, declined, retired]
+    stale: [admitted, retired]
+    declined: [retired]
+    retired: [cataloged, held, admitted, declined]
 
   # A Section, Ruling or Passage exists because a Document says so. It goes stale
   # when its own span's hash changes and returns when the ingest re-derives it;

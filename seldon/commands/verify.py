@@ -855,6 +855,9 @@ def _snapshot_note(n: int) -> str:
 #: Said of a changed file whose recorded hash nothing in seldon writes again.
 NO_COMMAND = "no command updates the hash recorded for these"
 
+#: Said of a file that is gone, of a kind nothing in seldon retires.
+NO_COMMAND_MISSING = "no command clears a missing file"
+
 
 def _paper_sync_targets(driver, database: str, sections_dir: Path) -> dict[str, Path]:
     """The PaperSection each section file is synced to, as `seldon paper sync` pairs them.
@@ -911,8 +914,9 @@ def check_file_hashes(driver, database: str, project_dir: Path, config: dict | N
     """Compare on-disk SHA-256 against content_hash stored in graph, and name what updates each changed file (SEL-338).
 
     A changed file is listed beside the command that writes its kind of hash again, and only a file `seldon paper sync`
-    would write is offered to ``--fix``. A missing file is listed with no command: `paper sync` reads the files that
-    are there, and `governed sync` does not remove a Document whose file is gone.
+    would write is offered to ``--fix``. A missing file is listed with no command, because `paper sync` reads the files
+    that are there, except a governed document the ledger has dropped: `seldon governed sync` retires it (SEL-357), and
+    a retired Document is not compared.
 
     One drift is one report: a governed document the ledger has read again and the graph has not is what "Governed
     docs" compares and `seldon governed sync` fixes, so it is counted here and left to that check. A document edited
@@ -940,11 +944,12 @@ def check_file_hashes(driver, database: str, project_dir: Path, config: dict | N
         records = session.run(
             "MATCH (a:Artifact) "
             "WHERE a.content_hash IS NOT NULL AND (a.file_path IS NOT NULL OR a.path IS NOT NULL) "
+            "AND NOT (a:Document AND coalesce(a.state, '') = 'retired') "
             "RETURN a"
         ).data()
 
     changed: list[tuple[dict, Path, str]] = []
-    missing_files = []
+    missing: list[tuple[dict, str]] = []
     directories = []
     snapshots = 0
     total = 0
@@ -967,7 +972,7 @@ def check_file_hashes(driver, database: str, project_dir: Path, config: dict | N
         total += 1
 
         if not file_path.exists():
-            missing_files.append(file_path.name)
+            missing.append((node, file_path.name))
             continue
 
         if file_path.is_dir():
@@ -983,12 +988,21 @@ def check_file_hashes(driver, database: str, project_dir: Path, config: dict | N
     synced = (_paper_sync_targets(driver, database, get_sections_dir(config, project_dir))
               if "PaperSection" in kinds else {})
     ledger: dict[str, dict] | None = {}
-    if "Document" in kinds:
+    ledger_has_events = False   # without any, `governed sync` refuses and clears nothing
+    if "Document" in kinds | {node.get("artifact_type") for node, _ in missing}:
         try:
             view = governed.read_ledger(governed.ledger_path(project_dir, config))
             ledger = {payload["id"]: payload for payload in view.documents()}
+            ledger_has_events = view.events > 0
         except ValueError:
             ledger = None   # "Governed docs" reports the line that does not read
+
+    missing_by_remedy: dict[str, list[str]] = {}
+    for node, name in missing:
+        dropped = (node.get("artifact_type") == "Document" and node.get("governed_id")
+                   and ledger_has_events and node["governed_id"] not in ledger)
+        missing_by_remedy.setdefault("run `seldon governed sync`" if dropped else NO_COMMAND_MISSING, []).append(name)
+    missing_files = [name for _, name in missing]
 
     by_remedy: dict[str, list[str]] = {}
     mismatched, fix_files = [], []
@@ -1022,8 +1036,8 @@ def check_file_hashes(driver, database: str, project_dir: Path, config: dict | N
 
     if mismatched or missing_files or directories:
         parts = [f"{len(labels)} modified: {', '.join(labels)} — {remedy}" for remedy, labels in by_remedy.items()]
-        if missing_files:
-            parts.append(f"{len(missing_files)} missing: {', '.join(missing_files)} — no command clears a missing file")
+        parts += [f"{len(names)} missing: {', '.join(names)} — {remedy}"
+                  for remedy, names in missing_by_remedy.items()]
         if directories:
             parts.append(
                 f"{len(directories)} path{'es' if len(directories) != 1 else ''} "
