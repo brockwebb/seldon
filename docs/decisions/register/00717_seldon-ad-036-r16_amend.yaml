@@ -1,3 +1,4 @@
+seq: 717
 event: amend
 id: seldon:AD-036-R16
 date: '2026-12-27'
@@ -13,3 +14,5 @@ amendment:
   text: A repository may name, in returns.received_touches of its own seldon.yaml, the paths that the returns it receives write. A return written there names them in its Touches, beside its own evidence directory, when the answer's section sets no Touches. A Touches the section sets stays as written; a return that is exclusive or has nothing to build, and every return to a repository without the key, is unchanged. A value that does not read is refused in words by the Stop gate, the dry run and the finish (AD-036 ADDENDUM 37, amendment 37.1).
 written_by: seldon decision 0.1.0
 provisional_id: 394498b1da179c70018b6cd9780b705212b37c73ffe4f63f98ce1e36e864376d
+prev_hash: 0a3541d9d523a1e02447672a50e86ee1b255fdd15de083a4d7cfc71969849a5f
+record_hash: a4ed8dbd0aafa68d9b7c6f26e4436667a1dc89c0882e409e563d9eefe69db4f0
