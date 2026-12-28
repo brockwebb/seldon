@@ -45,7 +45,10 @@ import re
 from pathlib import Path
 
 from seldon.core import interruption as INT
+from seldon.core.artifacts import BLOCK_REASON_PROPERTY
 
+#: The actor on every event a pass writes (`seldon.commands.dispatch_root.ACTOR`).
+DISPATCHER = "dispatcher"
 EVENT_REDRIVE = "dispatch_redrive"
 
 #: SEL-344: where a redrive of a `merge_blocked` task goes (`dispatch_redrive.route`): the pass merges the kept branch on
@@ -232,9 +235,30 @@ def route_of(project_dir: Path, events: list, task_id: str, ask: str | None = No
                       full_tier=full_tier(cfg.get("gate_command"), cfg.get(CONFIG_KEY)) is not None)
 
 
+def held_by_hand(events: list, task_id: str) -> str | None:
+    """The reason a person blocked this task with, while it stands, or None (REVIEW-025 F-01, F-02).
+
+    A block set by `seldon task update --state blocked --reason` or its MCP tool stays until a hand lifts it (AD-038
+    ADDENDUM 27, section 3), whatever the pass had blocked the task for before. Every path by which a pass lifts a block
+    without being asked reads this beside the state. It is the stored reason's last writer: the task leaving `blocked`
+    clears the reason, a block of the pass replaces it, and a later redrive answers it."""
+    held = None
+    for e in events:
+        p = e.get("payload") or {}
+        if e.get("event_type") == EVENT_REDRIVE and p.get("task_id") == task_id:
+            held = None
+        elif e.get("event_type") == "artifact_updated" and p.get("artifact_id") == task_id:
+            properties = p.get("properties") or {}
+            if BLOCK_REASON_PROPERTY in properties:
+                held = properties[BLOCK_REASON_PROPERTY] if e.get("actor") != DISPATCHER else None
+    return held or None
+
+
 def awaiting_merge(events: list, task_id: str) -> dict | None:
     """The `dispatch_redrive` that asked for this task's kept branch to be merged and that no finish has answered: what
-    the next pass takes up. A later redrive (a fresh start) replaces it."""
+    the next pass takes up. A later redrive (a fresh start) replaces it, and a hold a person set after it withdraws it."""
+    if held_by_hand(events, task_id):
+        return None
     for e in reversed(events):
         if (e.get("payload") or {}).get("task_id") != task_id:
             continue
@@ -347,7 +371,8 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
     Each probe's answer is recorded (`interruption_probe`) when it differs from the last one recorded for that stop,
     so a long outage writes one line, not one per pass.
 
-    `leave` (SEL-276) holds the ids of tasks whose kept branch the same pass regates after this; none is redriven.
+    `leave` (SEL-276) holds the ids of tasks whose kept branch the same pass regates after this; none is redriven. Nor is
+    a task a person has since blocked in words of their own (:func:`held_by_hand`).
 
     Returns the `dispatch_redrive` payloads written. The caller holds the lease with no claim in flight.
     """
@@ -361,7 +386,7 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
     if blocked:
         events = read_events(Path(project_dir))
         for b in blocked:
-            if b["id"] in leave:
+            if b["id"] in leave or held_by_hand(events, b["id"]):
                 continue
             stop = answered_stop(events, b["id"])
             if stop is None or stop["reason"] not in AUTO_REDRIVE_REASONS or already_redriven(events, stop):

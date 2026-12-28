@@ -1110,10 +1110,11 @@ def land_lost(project_dir, driver, database, domain_config, session_id, cfg, tas
 
 def lost_candidates(project_dir, driver, database, cfg, pending_only: bool) -> list:
     """Blocked tasks whose last finish is a dead holder's (`LOST_OUTCOMES`) and which R30 would land now. With
-    `pending_only`, only those this pass's stale path found landable and left waiting on the gate record."""
+    `pending_only`, only those this pass's stale path found landable and left waiting on the gate record. Not one a
+    person holds (`redrive.held_by_hand`)."""
     from seldon.core.events import read_events
-    last = {}
-    for e in read_events(project_dir):
+    last, events = {}, read_events(project_dir)
+    for e in events:
         p = e.get("payload") or {}
         if e.get("event_type") == D.EVENT_FINISHED and p.get("task_id"):
             last[p["task_id"]] = p
@@ -1123,7 +1124,7 @@ def lost_candidates(project_dir, driver, database, cfg, pending_only: bool) -> l
             continue
         if pending_only and not (fin.get("landing") or {}).get("pending"):
             continue
-        if S._state_of(driver, database, task_id) != "blocked":
+        if S._state_of(driver, database, task_id) != "blocked" or RD.held_by_hand(events, task_id):
             continue
         stem = Path(fin["source_file"]).stem
         lease = D.read_lease(D.worktree_lease_path(project_dir, cfg, stem))
@@ -5007,7 +5008,8 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
     `classifier_breaker` that `is_green`, and its worktree is still on disk. It is walked `blocked -> in_progress`
     and handed to `_merge`, which rebases, re-gates when main changed a file it changed, fast-forwards, completes and
     sweeps, or blocks it again with a `merge_blocked` Issue. Either way a new `dispatch_finished` is written, so a
-    task is reconsidered once. A task redriven in the meantime (`accepted`) is left to its relaunch. Called by a pass
+    task is reconsidered once. A task redriven in the meantime (`accepted`) is left to its relaunch, and one a person holds
+    (`redrive.held_by_hand`) to that person. Called by a pass
     with the pass lease held and no session in flight and, since SEL-276, the filing lock released
     (`dispatch._land_kept_work`, `run_record` True): the round may run a gate. `run_record` False is a caller under the
     lock, as `regate`'s. Returns the task ids attempted.
@@ -5026,7 +5028,8 @@ def remerge_breaker_green(project_dir, config, driver, database, domain_config, 
         if not is_green(fin.get("exit_code"), fin.get("result_present"), fin.get("stop_gate")):
             continue
         wt = Path(project_dir) / fin["worktree"]
-        if not wt.exists() or S._state_of(driver, database, task_id) != "blocked":
+        if (not wt.exists() or S._state_of(driver, database, task_id) != "blocked"
+                or RD.held_by_hand(events, task_id)):
             continue
         reasons = [(e.get("payload") or {}).get("reason") for e in events
                    if e.get("event_type") == S.QS.EVENT_CLASSIFIER_BLOCK
@@ -5143,10 +5146,14 @@ def regates_awaited(project_dir, cfg, driver, database) -> set:
     """SEL-276: the tasks whose kept branch this pass's `regate` will read anew: a candidate with a clean tree whose
     last failed reading does not still stand. The automatic redrive leaves them to it."""
     project_dir = Path(project_dir)
+    from seldon.core.events import read_events
     cands = regate_candidates(project_dir, driver, database)
     last = _last_regates(project_dir) if cands else {}
+    events = read_events(project_dir) if cands else []
     out = set()
     for fin in cands:
+        if RD.held_by_hand(events, fin["task_id"]):
+            continue
         wt = project_dir / fin["worktree"]
         if not WT.dirty_paths(wt, exclude=fin.get("linked") or []) and not _regate_unchanged(
                 project_dir, cfg, wt, last.get(fin["task_id"]), _branch_diff_key(wt, cfg["branch"])):
@@ -5163,13 +5170,14 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
     record `dispatch_regated`. On pass, walk the task `blocked -> in_progress` and hand the branch to `_merge`, which
     re-gates when main changed a file it changed, fast-forwards, completes and sweeps, or blocks it again with a
     `merge_blocked` Issue. On fail the task stays blocked with the failing checks quoted, and the pass does not run
-    the same reading again (`_regate_unchanged`); an explicit `task_id` always runs. Called with the pass lease held
-    and no session in flight. Returns the `dispatch_regated` payloads.
+    the same reading again (`_regate_unchanged`); an explicit `task_id` always runs, also over a hold a person set, which
+    the pass leaves alone (`redrive.held_by_hand`). Called with the pass lease held and no session in flight. Returns the `dispatch_regated` payloads.
 
     `run_record` (AD-034-R18): True from a caller that holds no filing lock, `seldon dispatch regate` and, since SEL-276,
     the pass (`dispatch._land_kept_work`): the checks here and the round's gate can each run for many minutes. False
     leaves a project's declared gate command to the pass's record step.
     """
+    from seldon.core.events import read_events
     project_dir = Path(project_dir)
     cands = regate_candidates(project_dir, driver, database)
     if task_id is not None:
@@ -5181,6 +5189,9 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
     out = []
     for fin in cands:
         tid, wt, branch = fin["task_id"], project_dir / fin["worktree"], fin["branch"]
+        held = RD.held_by_hand(read_events(project_dir), tid)
+        if held and task_id is None:
+            continue
         main = cfg["branch"]
         record = {"task_id": tid, "regate_id": str(uuid.uuid4()), "worktree": fin["worktree"], "branch": branch,
                   "finish_answered": fin.get("child_session_id"), "by": "explicit" if task_id else "pass"}
@@ -5221,6 +5232,10 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
         if state != "blocked":
             click.echo(f"regate: {tid[:8]} is {state}, not blocked, since its checks started; not merged", err=True)
             continue
+        now_held = RD.held_by_hand(read_events(project_dir), tid)
+        if now_held and now_held != held:
+            click.echo(f"regate: {tid[:8]} was held since its checks started ({now_held[:200]}); not merged", err=True)
+            continue
         if not _reopen(project_dir, driver, database, domain_config, session_id, tid):
             continue
         finish = {**fin, "regate": {"regate_id": record["regate_id"],
@@ -5250,7 +5265,8 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
     SEL-339 (Amendment 63.1): the records and main's head are read again after each merge round, so of two branches that hold
     one repair the second is judged after the first one landed. A block whose re-gate can never come (the kept worktree
     is gone, or main no longer holds its base) gets the same record once, with `refused`, and nothing is merged: until
-    then it was passed over on every pass without a word."""
+    then it was passed over on every pass without a word. A task a person holds (`redrive.held_by_hand`) gets neither, so
+    its one re-gate is still there when the hold is lifted."""
     from seldon.core import gate_plan as GP
     from seldon.core.events import read_events
     project_dir = Path(project_dir)
@@ -5286,7 +5302,7 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
             why = f"the kept worktree {fin.get('worktree')} is gone, so there is nothing to re-gate"
         if not due["due"] and not refused:
             continue
-        if S._state_of(driver, database, tid) != "blocked":
+        if S._state_of(driver, database, tid) != "blocked" or RD.held_by_hand(events, tid):
             continue
         if refused:
             merge = fin.get("merge") or {}
@@ -5337,7 +5353,8 @@ def merge_redriven(project_dir, config, driver, database, domain_config, session
     one redrive is one round.
 
     The route is read again here: an addendum filed since the redrive, or a tree that has gone, puts the task back on
-    the queue instead, for the session the block now needs. Called with the pass lease held and the filing lock released
+    the queue instead, for the session the block now needs. A hold a person set since the redrive withdraws it
+    (`redrive.awaiting_merge`), until the next redrive. Called with the pass lease held and the filing lock released
     (`dispatch._main_red_regate`), after R42's own re-gate, whose finish answers the redrive too. `run_record` False is a
     caller under the lock, as `regate`'s."""
     from seldon.core import gate_plan as GP
