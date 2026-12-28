@@ -1,0 +1,5 @@
+log files 2092 | sessions launched since 2026-12-01 2169 {'arnold': 80, 'seldon': 436, 'critical-thinking-ai': 206, 'squiddy': 200, 'slosh-pipe': 10, 'factory': 1160, 'red-green-button': 6, 'icsp_notebook': 47, 'ai-readiness-kg': 9, 'hazbrief-mcp': 13, 'aacps-ai-policy': 2}
+detached starts 3907 in 1166 sessions
+end seen: {'joined': 1129, 'loose': 361, 'none': 11, 'read': 2261, 'stopped': 145}
+kinds: {'&+nohup': 2269, '&': 1398, 'nohup': 178, '&+setsid': 22, 'setsid': 12, '&+nohup+setsid': 7, 'launchctl': 6, '&+disown+nohup': 4, '&+disown': 4, 'open': 3, '&+launchctl+nohup': 2, '&+docker': 1, 'docker': 1}
+none, by session end: {'EXIT=0': 8, 'EXIT=1': 2, 'EXIT=143': 1}

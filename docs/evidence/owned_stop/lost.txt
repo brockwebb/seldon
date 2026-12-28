@@ -1,0 +1,10 @@
+{'finishes': 2127} | finishes that say what became of a lost supervisor's session: 9 {'terminated=False': 9}
+   seldon 2026-12-09T14:16:04 0c6c975e SEL-204 a parts cpi reading counts every part recorded by th holder_gone terminated=False
+   seldon 2026-12-09T14:16:05 44fbc98e SEL-205 seam 7 finish classification is extracted as a rule  holder_gone terminated=False
+   factory 2026-12-01T08:11:42 f13ebbe7 OODA-133 the coordinators check in found 1 changes that need released_unfinished terminated=False
+   factory 2026-12-02T22:16:44 c1e499fc OODA-200 the coordinators check in found 8 changes that need released_unfinished terminated=False
+   factory 2026-12-02T22:29:08 3798dddf FAC-189 a queue whose build work has not moved is found from released_unfinished terminated=False
+   squiddy 2026-12-25T10:22:46 146af92e SQ-265 the library admits its 188 cited works that carry an  holder_gone terminated=False
+   critical-thinking-ai 2026-12-25T10:22:52 1ad5c875 CTAI-181 the other three works held today for his nine quest holder_gone terminated=False
+   arnold 2026-12-25T23:27:17 e8feb160  released_unfinished terminated=False
+   slosh-pipe 2026-12-26T03:30:54 d231608f trunk study full holder_gone terminated=False

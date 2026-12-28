@@ -1,0 +1,14 @@
+names both ways: 557; count.py alone: 0; lines alone: 0; merges that touch a test file and got no row: 978
+
+Five rows:
+   critical-thinking-ai 434fbb23eb d0f49f476e removed tests/test_review006f1_claim_link_reports.py test_f04_the_cap_is_applied_within_each_stratum_and_said_so 0.20 tests/test_ctai057.py::test_the_pages_load_nothing
+   critical-thinking-ai 8ae5ac0a0a ead3cc8bd3 removed tests/test_review002f2_ctai006r_scripts.py test_f13_the_live_manifest_is_on_the_pdf_of_record 0.24 tests/test_ctai033.py::test_the_frontiers_toggle_kludge_is_gone
+   critical-thinking-ai 2c1be3eb31 d77c4b4322 renamed tests/test_review002f1_scope_search_seeds_and_entries.py test_f03_the_jasa_item_is_rescreened_and_its_correction_is_pending 0.70 tests/test_review002f1_scope_search_seeds_and_entries.py::test_f03_the_jasa_item_is_rescreened_and_its_correction_is_made
+   critical-thinking-ai 434fbb23eb d0f49f476e removed tests/test_ctai047.py test_a_killed_run_resumes_to_the_same_result_with_no_finished_unit_asked_twice 0.12 tests/test_the_pages_order_renders_every_checked_generated_file.py::test_each_generator_is_checked_once
+   hazbrief-mcp a80becd019 e7c855453c conditional skip added: new file tests/test_brief_dense_gas.py  skip? skipif?
+Five merges with no row:
+   ('squiddy', 'ce9ab4214b')
+   ('factory', '4a3a45ae48')
+   ('factory', 'ffe09d41b1')
+   ('seldon', '555de5c9fb')
+   ('factory', '9465dd4f83')

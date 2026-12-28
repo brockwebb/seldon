@@ -1,0 +1,4 @@
+/bin/sleep                               mark seen: False
+/bin/sh                                  mark seen: False
+/opt/anaconda3/bin/python                mark seen: True
+/usr/bin/perl                            mark seen: False

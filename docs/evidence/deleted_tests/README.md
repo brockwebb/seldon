@@ -1,0 +1,59 @@
+# Did a merged task ever drop or skip a test in silence? (SEL-362 Part A, filing c04cc96e)
+
+**Yes, but no check on living code was lost. Of 2,501 merges since 2026-11-01, 72 removed a test. In 65 the task file or the RESULT says so. In 7 neither does: 13 tests.**
+**No skip or xfail was added in silence to a test that was there before.**
+**The gate says nothing in any of these cases.** It cannot tell a merge that says so from one that does not.
+
+## The silent ones
+
+| Merge | Task | Tests gone | What became of them |
+|---|---|---|---|
+| seldon `aa1e85b36b` | SEL-328 | `test_a_merge_on_stop_gate_evidence_is_not_a_full_gate_and_is_refused` | replaced by a test of the changed rule |
+| factory `10bcca164c` | FAC-60 | `test_a_request_reaches_the_start_context_of_the_owning_projects_next_sessions_once_each_and_capped` | replaced |
+| factory `750cc17519` | FAC-611 | `test_grant_spent_shares_the_same_entry` | replaced |
+| arnold `eef09617f0` | ARN-018 | `test_nutrition_fiber_reference_follows_calories_and_age` | replaced |
+| hazbrief-mcp `9cc76cee72` | HB-133 | `test_the_hours_not_driven_by_the_forecast_are_scrantons_alone`, `test_scranton_now_draws_from_kavp`, `test_the_scranton_pair_differs_in_the_puff_alone` | replaced; the RESULT lists the files as changed and no more |
+| critical-thinking-ai `ead3cc8bd3` | CTAI-033R3 | three `test_f13_*` | gone with the switch they tested; a comment in the test file and a commit message say so |
+| critical-thinking-ai `ed502699ce` | CTAI-043R4 | `test_selects_the_named_held_copies_only`, `test_refuses_a_named_entry_that_would_ask_a_route`, `test_refuses_a_named_entry_m09_does_not_select` | gone with the script they tested; the RESULT says the script went |
+
+I read each of the 72 merges with a removed test. "Replaced" means another test of the same merge checks the same thing under the new rule.
+
+## The counts
+
+| What | Rows | Note |
+|---|---|---|
+| Merges | 2,501 | 1,285 touch a Python test file |
+| Test function removed | 438, in 72 merges | 241 are one task, CTAI-157, whose purpose was to thin the book's tests. 202 of those were moved out of the suite into its evidence folder, 39 were copies replaced by one test. Its RESULT says so. |
+| Renamed or rewritten under a near name | 142 | not a removal |
+| Moved to another test file | 35 | not a removal |
+| Expected-failure mark (`xfail`) added | 14 | 3 on tests that were there before; all 14 said in a RESULT |
+| Skip under a condition added | 243 | 224 on new tests, 19 on tests or modules there before. All 19 are said in a RESULT. |
+| `conftest.py` edited, added, deleted | 49, 6, 1 | 14 edits are named nowhere: markers, fixtures, environment names. None stops a test from running. |
+
+A task's branch can land in another task's merge. SEL-292's 5 tests are explained in SEL-293's RESULT, SQ-172R's in SQ-172's, HB-204's skip in HB-203's. I count those as said.
+
+**The rule the filing asks for would refuse far too much.** It refuses a removed test that the task file does not name. Only 5 of the 72 merges had a task file that names every test it lost; 28 more had one that names their files. A task rarely knows beforehand which test its change replaces. The RESULT is where it is said.
+
+## What the gate did
+
+- **A test function gone from a file that stays:** the changed file is always run (`gate_plan.py`, `always.changed_tests`), so its remaining tests ran. Nothing says that one is gone.
+- **A whole test file gone:** since SEL-264 (2026-12-18) the gate runs what reads or imports the file. It does not say that the file is gone.
+- **A new skip mark:** the file runs, the test is skipped, and the merge is green.
+
+## What this cannot show
+
+- A test that stays and checks less: a weaker assertion, a dropped `parametrize` case, a wider tolerance.
+- Tests left out by configuration (`addopts`, `testpaths`), and tests that are not Python (57 merges touch such files).
+- Work that reached main by hand and not by the dispatcher.
+- 40 of the 224 conditional skips on new tests are named in neither text. I read 6; each is a missing database, browser or data file.
+
+## Checked by hand
+
+- **Five counted**, drawn at random: three were right. Two, both CTAI-157's, were moves out of the suite that the script calls removed. So the 438 is too high by about 202, all in that one merge.
+- **Five not counted** (squiddy `d13703a557`, factory `4a3a45ae48`, `ffe09d41b1`, `9465dd4f83`, seldon `555de5c9fb`): no test removed and no skip added in any.
+- **Another way to count** (`crosscheck.py`, plain diff lines and not parsed code): the same 555 names both ways, none only in one.
+- **What a merge brought:** main's own log where it still reaches (2,345 merges), else the commits between two merges (156). On 2,339 of them both ways agree but for one arnold commit.
+
+## Run it again
+
+`PYTHONPATH=. python docs/evidence/deleted_tests/count.py <GitHub folder>` writes `rows.csv`, one row each (output kept in `count.txt`; 25 to 65 s). Its columns `in_task` and `in_result` find names by word only; who said what was then read. `crosscheck.py` takes 10 s.

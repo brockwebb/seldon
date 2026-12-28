@@ -1,0 +1,16 @@
+sessions with a last time: 2169
+sessions tied to their id in the stores: 1924
+{"events under a session's id": 20707} | later than the session's last line: 13 in 3 sessions
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 13 EXIT=1 factory artifact_created cc
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 18 EXIT=1 factory link_created governed_sync
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 18 EXIT=1 factory link_created governed_sync
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 18 EXIT=1 factory link_created governed_sync
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 18 EXIT=1 factory link_created governed_sync
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 18 EXIT=1 factory link_created governed_sync
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 18 EXIT=1 factory link_created governed_sync
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 18 EXIT=1 factory link_created governed_sync
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 18 EXIT=1 factory link_created governed_sync
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 43 EXIT=1 factory recall_listed cc
+   factory 2026-12-12_OODA-381_the_coordinators_check_in_found_8_change 2026-12-12T08:15:52 105 EXIT=1 factory filing_look_listed cc
+   factory 2026-12-24_FAC-589_the_check_in_s_filing_instruction_names_t 2026-12-24T19:23:18 29 EXIT=0 squiddy filing_look_listed cc
+   factory 2026-12-24_OODA-568_the_coordinators_check_in_found_1_change 2026-12-24T16:34:22 29 EXIT=0 squiddy filing_look_listed cc

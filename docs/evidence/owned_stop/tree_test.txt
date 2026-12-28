@@ -1,0 +1,14 @@
+
+1 the session ends by itself: session pid 65400, group 65400
+  plain child                        pid 65401 group  65400 | STILL RUNS, parent 1     | found by the mark in its environment
+  its grandchild                     pid 65403 group  65400 | STILL RUNS, parent 65401 | found by the mark in its environment
+  child in its own group             pid 65404 group  65404 | STILL RUNS, parent 1     | found by the mark in its environment
+  child by the start line (setsid)   pid 65405 group  65405 | STILL RUNS, parent 1     | found by the mark in its environment
+  left by this test after its own cleanup: 0
+
+2 the dispatcher stops it (_reap_group): session pid 65438, group 65438
+  plain child                        pid 65439 group  65438 | gone                    
+  its grandchild                     pid 65441 group  65438 | gone                    
+  child in its own group             pid 65442 group  65442 | STILL RUNS, parent 1     | found by the mark in its environment
+  child by the start line (setsid)   pid 65443 group  65443 | STILL RUNS, parent 1     | found by the mark in its environment
+  left by this test after its own cleanup: 0

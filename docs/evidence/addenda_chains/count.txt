@@ -1,0 +1,14 @@
+repository             tasks with: any, 3+ | open with: any, 3+ | word hits
+seldon                 (107, 6, 3, 0, 69)  states {'withdrawn': 29, 'completed': 667, 'superseded': 43, 'rejected': 2, 'proposed': 31, 'blocked': 1, 'in_progress': 1}
+factory                (99, 2, 4, 0, 50)  states {'completed': 1395, 'superseded': 53, 'withdrawn': 27, 'proposed': 33, 'in_progress': 1}
+     open: 2 proposed f899a66b 2026-12-25_FAC-620_a_reading_on_2027_01_08_whether_the_holders_the_disk_sensor_n
+squiddy                (69, 4, 2, 0, 26)  states {'completed': 509, 'superseded': 52, 'proposed': 41, 'withdrawn': 8, 'blocked': 1}
+hazbrief-mcp           (122, 24, 1, 0, 17)  states {'completed': 289, 'superseded': 4, 'withdrawn': 9, 'proposed': 5}
+ai-readiness-kg        (32, 5, 2, 0, 5)  states {'completed': 223, 'superseded': 72, 'withdrawn': 44, 'proposed': 18, 'accepted': 2}
+critical-thinking-ai   (35, 1, 1, 0, 13)  states {'completed': 263, 'superseded': 35, 'proposed': 4, 'withdrawn': 3}
+icsp_notebook          (19, 2, 0, 0, 2)  states {'completed': 344, 'withdrawn': 6, 'superseded': 8, 'blocked': 2, 'proposed': 45}
+arnold                 (27, 2, 2, 0, 2)  states {'completed': 304, 'rejected': 3, 'superseded': 30, 'withdrawn': 3, 'blocked': 5, 'proposed': 5}
+aacps-ai-policy        (1, 0, 1, 0, 3)  states {'completed': 21, 'proposed': 1}
+red-green-button       (1, 0, 1, 0, 0)  states {'completed': 6, 'blocked': 1}
+slosh-pipe             (14, 0, 1, 0, 4)  states {'completed': 39, 'superseded': 13, 'proposed': 2, 'withdrawn': 1}
+ALL [526, 46, 18, 0, 191]

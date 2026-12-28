@@ -1,0 +1,68 @@
+24 s
+seldon {'merges': 362, 'range by walk': 32, 'merges that touch a test file': 277, 'conditional skip added: new test': 12, 'conditional skip added: new file': 2, 'removed': 59, 'conftest edited': 6, 'conditional skip added: test there before': 1, 'range by reflog': 330, 'renamed': 54}
+factory {'merges': 1346, 'range by walk': 83, 'merges that touch a test file': 454, 'conftest added': 1, 'conditional skip added: new test': 34, 'conditional skip added: new file': 28, 'renamed': 38, 'removed': 43, 'conftest edited': 6, 'range by reflog': 1263, 'conditional skip added: module or helper': 1, 'moved': 27, 'conditional skip added: test there before': 1, 'always skip added: new test': 1}
+squiddy {'merges': 227, 'range by walk': 27, 'merges that touch a test file': 176, 'conftest edited': 11, 'conditional skip added: new test': 8, 'conditional skip added: new file': 3, 'removed': 13, 'range by reflog': 200, 'renamed': 5, 'always skip added: new test': 2}
+hazbrief-mcp {'merges': 165, 'range by reflog': 165, 'merges that touch a test file': 127, 'conditional skip added: module or helper': 6, 'always skip added: new test': 5, 'conditional skip added: new test': 53, 'removed': 39, 'conditional skip added: new file': 21, 'renamed': 22, 'always skip added: module or helper': 2, 'always skip added: test there before': 3, 'conftest edited': 6, 'moved': 2, 'conditional skip added: test there before': 3}
+ai-readiness-kg {'merges': 15, 'range by walk': 12, 'merges that touch a test file': 7, 'conditional skip added: new test': 3, 'range by reflog': 3, 'conditional skip added: new file': 1}
+critical-thinking-ai {'merges': 245, 'range by walk': 2, 'merges that touch a test file': 155, 'range by reflog': 243, 'conditional skip added: new test': 17, 'conditional skip added: new file': 8, 'renamed': 12, 'removed': 273, 'conditional skip added: module or helper': 1, 'conftest added': 1}
+icsp_notebook {'merges': 44, 'range by reflog': 44, 'merges that touch a test file': 25, 'conditional skip added: test there before': 1, 'conditional skip added: new file': 4, 'renamed': 5, 'conftest edited': 2, 'conditional skip added: new test': 2, 'removed': 3, 'conditional skip added: module or helper': 3}
+arnold {'merges': 71, 'range by reflog': 71, 'merges that touch a test file': 51, 'conftest edited': 18, 'conftest added': 4, 'removed': 8, 'conditional skip added: new file': 21, 'moved': 6, 'conditional skip added: module or helper': 2, 'conditional skip added: new test': 5, 'renamed': 4, 'always skip added: new file': 1, 'conftest deleted': 1}
+aacps-ai-policy {'merges': 11, 'range by reflog': 11, 'merges that touch a test file': 1}
+red-green-button {'merges': 6, 'range by reflog': 6, 'merges that touch a test file': 5, 'conditional skip added: new test': 1}
+slosh-pipe {'merges': 9, 'range by reflog': 9, 'merges that touch a test file': 7, 'conditional skip added: new file': 1, 'renamed': 2}
+ALL {'merges': 2501, 'range by walk': 156, 'merges that touch a test file': 1285, 'conditional skip added: new test': 135, 'conditional skip added: new file': 89, 'removed': 438, 'conftest edited': 49, 'conditional skip added: test there before': 6, 'range by reflog': 2345, 'renamed': 142, 'conftest added': 6, 'conditional skip added: module or helper': 13, 'moved': 35, 'always skip added: new test': 8, 'always skip added: module or helper': 2, 'always skip added: test there before': 3, 'always skip added: new file': 1, 'conftest deleted': 1}
+    1 always skip added: module or helper task: no        RESULT: file
+    1 always skip added: module or helper task: no        RESULT: no
+    1 always skip added: new file      task: no        RESULT: no
+    3 always skip added: new test      task: file      RESULT: file
+    3 always skip added: new test      task: no        RESULT: file
+    2 always skip added: new test      task: no        RESULT: function
+    2 always skip added: test there before task: no        RESULT: function
+    1 always skip added: test there before task: no        RESULT: no
+    6 conditional skip added: module or helper task: file      RESULT: file
+    3 conditional skip added: module or helper task: file      RESULT: no
+    3 conditional skip added: module or helper task: no        RESULT: file
+    1 conditional skip added: module or helper task: no        RESULT: no
+   30 conditional skip added: new file task: file      RESULT: file
+    7 conditional skip added: new file task: file      RESULT: no
+   32 conditional skip added: new file task: no        RESULT: file
+   20 conditional skip added: new file task: no        RESULT: no
+   27 conditional skip added: new test task: file      RESULT: file
+    5 conditional skip added: new test task: file      RESULT: function
+    7 conditional skip added: new test task: file      RESULT: no
+   66 conditional skip added: new test task: no        RESULT: file
+   12 conditional skip added: new test task: no        RESULT: function
+   18 conditional skip added: new test task: no        RESULT: no
+    1 conditional skip added: test there before task: file      RESULT: file
+    3 conditional skip added: test there before task: function  RESULT: function
+    2 conditional skip added: test there before task: no        RESULT: no
+    1 conftest added                   task: file      RESULT: file
+    5 conftest added                   task: no        RESULT: no
+    1 conftest deleted                 task: no        RESULT: no
+   18 conftest edited                  task: file      RESULT: file
+    3 conftest edited                  task: file      RESULT: no
+   19 conftest edited                  task: no        RESULT: file
+    9 conftest edited                  task: no        RESULT: no
+    1 moved                            task: function  RESULT: file
+    1 moved                            task: no        RESULT: file
+    1 moved                            task: no        RESULT: function
+   32 moved                            task: no        RESULT: no
+   45 removed                          task: file      RESULT: file
+    6 removed                          task: file      RESULT: function
+   27 removed                          task: file      RESULT: no
+    2 removed                          task: function  RESULT: file
+    3 removed                          task: function  RESULT: function
+    2 removed                          task: function  RESULT: no
+   53 removed                          task: no        RESULT: file
+    7 removed                          task: no        RESULT: function
+  293 removed                          task: no        RESULT: no
+   24 renamed                          task: file      RESULT: file
+    3 renamed                          task: file      RESULT: function
+   11 renamed                          task: file      RESULT: no
+    2 renamed                          task: function  RESULT: file
+    2 renamed                          task: function  RESULT: function
+    1 renamed                          task: function  RESULT: no
+   32 renamed                          task: no        RESULT: file
+    4 renamed                          task: no        RESULT: function
+   63 renamed                          task: no        RESULT: no
+timeout 110 python deleted_tests/count.py /Users/brock/GitHub  97.42s user 4.64s system 422% cpu 24.143 total
