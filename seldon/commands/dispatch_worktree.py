@@ -2439,6 +2439,39 @@ def _mark(project_dir: Path, cfg: dict, phase: str, **fields) -> str | None:
     return D.mark_phase(D.config_path(project_dir, cfg["lease_file"]), phase, **fields)
 
 
+def gate_settings_at(project_dir: Path, session_cfg: dict, main_sha: str) -> dict:
+    """SEL-352 (AD-034-R81, factory filing b37cb90b): the settings a merge round's gate runs under: the session's loaded
+    block with the gate's own settings (`gate_plan.GATE_SETTINGS`) as `seldon.yaml` has them at `main_sha`, the main the
+    branch is rebased onto. A session runs for hours, and its gate used to keep the limits read when it started.
+
+    Read from the commit and never from the worktree, so a branch that edits `seldon.yaml` cannot loosen its own gate.
+    `gate_plan.SETTINGS_KEY` in the result says what differs from the session's copy; absent when nothing does. When
+    main's file does not load, the session's copy stands and the key says why: the gate still runs and its own result
+    decides, where a block would hold finished work for a fault that is not its own."""
+    import yaml
+    from seldon.core import gate_plan as GP
+    cfg = {k: v for k, v in session_cfg.items() if k != GP.SETTINGS_KEY}
+    try:
+        data = WT.show(project_dir, main_sha, "seldon.yaml")
+        if data is None:
+            raise D.DispatchConfigError("main holds no seldon.yaml")
+        config = yaml.safe_load(data.decode("utf-8"))
+        if not isinstance(config, dict):
+            raise D.DispatchConfigError("seldon.yaml is not a mapping")
+        main = D.load_dispatch_config(project_dir, config)
+    except (D.DispatchConfigError, yaml.YAMLError, UnicodeDecodeError) as exc:
+        why = f"{type(exc).__name__}: {exc}"[:500]
+        click.echo(f"gate settings: main's at {main_sha[:12]} do not load, so the gate runs under those its session "
+                   f"started with (AD-034-R81): {why}", err=True)
+        return {**cfg, GP.SETTINGS_KEY: {"read_from": GP.SETTINGS_FROM_SESSION, "main": main_sha, "why": why}}
+    cfg, moved = GP.with_gate_settings(cfg, main)
+    if moved:
+        click.echo(f"gate settings: main changed {', '.join(moved)} since the session started; the gate runs under "
+                   f"main's at {main_sha[:12]} (AD-034-R81)")
+        cfg[GP.SETTINGS_KEY] = {"read_from": GP.SETTINGS_FROM_MAIN, "main": main_sha, "moved": moved}
+    return cfg
+
+
 @STEPS.timed("gate")
 def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, base: str,
           task_id: str | None = None, branch: str | None = None, task_rel: str | None = None,
@@ -2487,7 +2520,8 @@ def _gate(project_dir: Path, cfg: dict, wt: Path, stem: str, *, call_site: str, 
                         **Q.interpreter_kw(Q.load_stations_config(cfg, project_dir)))
     rel = D.config_rel(project_dir, log)
     ev = GP.emit(project_dir, GP.record_payload(plan, result, call_site=call_site, events=events, task_id=task_id,
-                                                branch=branch, log_rel=rel, lane=lane), actor=S.ACTOR)
+                                                branch=branch, log_rel=rel, lane=lane,
+                                                settings=cfg.get(GP.SETTINGS_KEY)), actor=S.ACTOR)
     out = {"ok": result["ok"], "exit_code": result["exit_code"], "timed_out": result["timed_out"], "log_path": rel,
            "tier": plan["tier"], "reason": plan["reason"], "seconds": result["seconds"],
            "gate_run": ev["event_id"],
@@ -2535,7 +2569,8 @@ def _gate_by_record(project_dir: Path, cfg: dict, wt: Path, stem: str, plan: dic
         result["failed_files"], result["failed_reading"] = failed["files"], failed["reading"]
     rel = D.config_rel(project_dir, log)
     ev = GP.emit(project_dir, GP.record_payload(plan, result, call_site=call_site, events=events, task_id=task_id,
-                                                branch=branch, log_rel=rel, lane=lane), actor=S.ACTOR)
+                                                branch=branch, log_rel=rel, lane=lane,
+                                                settings=cfg.get(GP.SETTINGS_KEY)), actor=S.ACTOR)
     out = {"ok": got["ok"], "exit_code": result["exit_code"], "timed_out": result["timed_out"], "log_path": rel,
            "tier": plan["tier"], "reason": plan["reason"], "seconds": result["seconds"], "gate_run": ev["event_id"],
            "failed_files": result["failed_files"]}
@@ -2731,6 +2766,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
     `dispatch once` ends the pass.
     """
     lease_cm = lease_cm or (lambda: _pass_lease(project_dir, cfg))
+    loaded_cfg = cfg
     stem, branch, rel = extra["stem"], extra["branch"], extra["source_file"]
     wt = project_dir / extra["worktree"]
     linked = extra.get("linked") or []
@@ -2815,7 +2851,8 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         def record(plan, result):
             return GP.emit(project_dir, GP.record_payload(plan, result, call_site=GP.CALL_SITE_RED_ALONE,
                                                           events=events, task_id=finish["task_id"], branch=branch,
-                                                          log_rel=D.config_rel(project_dir, log)), actor=S.ACTOR)
+                                                          log_rel=D.config_rel(project_dir, log),
+                                                          settings=cfg.get(GP.SETTINGS_KEY)), actor=S.ACTOR)
         with _gate_phase(project_dir, cfg, GP.CALL_SITE_RED_ALONE, log, finish["task_id"]):
             return GP.alone_pair(project_dir, tip=WT.rev(wt, "HEAD"), base=base, files=gate["failed_files"],
                                  ra=gcfg["red_alone"], gcfg=gcfg, log_path=log,
@@ -2883,7 +2920,11 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             own_fork = WT.git(wt, "merge-base", "HEAD", WT.rev(project_dir, cfg["branch"])).stdout.strip()
             with STEPS.step("kept_hold_wait"):
                 hold.wait(WT.changed_files(wt, own_fork, "HEAD"))
-        main_sha, red = WT.rev(project_dir, cfg["branch"]), closure()
+        main_sha = WT.rev(project_dir, cfg["branch"])
+        # SEL-352 (AD-034-R81): each attempt's gates run under the settings of the main it rebases onto, read here so
+        # the round decides, plans, runs and records with one copy; always against the copy this process loaded.
+        cfg = gate_settings_at(project_dir, loaded_cfg, main_sha)
+        red = closure()
         fork = WT.git(wt, "merge-base", "HEAD", main_sha).stdout.strip()
         writes = WT.changed_files(wt, fork, "HEAD")
         protected = cfg.get("protected_paths")
@@ -3270,6 +3311,7 @@ def record_pass(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, task
     restores the ledger as the branch had it, and opens a huddle naming what it lacked. Writes `gate_recorded` (with
     the appended `lines`) and returns its payload.
     """
+    from seldon.core import gate_plan as GP
     from seldon.core import stations as Q
     scfg = Q.load_stations_config(cfg, project_dir)
     env = {**os.environ, WT.PRIMARY_CHECKOUT_ENV: str(project_dir)}
@@ -3292,6 +3334,8 @@ def record_pass(project_dir: Path, cfg: dict, wt: Path, tip: str, gr: dict, task
                      volatile=scfg["no_progress_volatile"], on_look=on_look)
     payload = {"task_id": task_id, "worktree": D.config_rel(project_dir, wt), "tip": tip, "tree": _tree_of(wt, tip),
                "ledger": gr["ledger"], "gate": GR.summary(row), "outcome": row["outcome"]}
+    if cfg.get(GP.SETTINGS_KEY):
+        payload[GP.SETTINGS_KEY] = cfg[GP.SETTINGS_KEY]       # SEL-352: under `at: merge` no `gate_run` says it
     if gr.get("failed_field") and row["outcome"] != "unrunnable" and not all(x[1] for x in GR.appended_lines(wt, gr)):
         # SEL-325: read before the ledger is restored; under `discard` no commit will hold the line that names them.
         payload["failed"] = GR.failed_files(wt, gr, tip)
@@ -3784,6 +3828,7 @@ def sweep_after_merge(project_dir, session_id, merge: dict, finish: dict | None 
     claimed, so that a pass leaves them alone, and `remove_after_release` removes them once the pass lease is back: on
     2026-12-25 they were most of the median 147 s a finish held the lease every launch needs. A pass that merged (`removals`
     None) sweeps here as before: the lease is its own, and it holds it until it ends."""
+    import yaml
     moved = own_code_moved(project_dir, merge.get("writes"))
     if moved:
         click.echo(f"sweep: not run: this merge changed what this pass runs ({', '.join(moved[:5])}"
@@ -3793,12 +3838,19 @@ def sweep_after_merge(project_dir, session_id, merge: dict, finish: dict | None 
         try:
             removals.append(D.claim_removal(project_dir, D.load_dispatch_config(project_dir),
                                             finish["child_session_id"]))
-        except (OSError, D.LeaseHeld) as exc:
+        except (OSError, D.LeaseHeld, D.DispatchConfigError, yaml.YAMLError) as exc:
             click.echo(f"sweep: the merged tree is left to the next pass: its removal could not be claimed "
                        f"({type(exc).__name__}: {exc})", err=True)
         return []
-    swept = sweep(project_dir, session_id)
-    sweep_scratch(project_dir, session_id)          # SEL-283: the merged launch's folder goes with its tree
+    try:
+        swept = sweep(project_dir, session_id)
+        sweep_scratch(project_dir, session_id)      # SEL-283: the merged launch's folder goes with its tree
+    except (D.DispatchConfigError, yaml.YAMLError) as exc:
+        # SEL-352: main's settings do not load (its gate ran under the session's). The merge is recorded; an error here
+        # would keep it from being pushed.
+        click.echo(f"sweep: the merged tree is left to the next pass: main's settings do not load "
+                   f"({type(exc).__name__}: {exc})", err=True)
+        return []
     return swept
 
 

@@ -429,6 +429,48 @@ def _gate_conf(text: str | None) -> tuple:
     return d.get("gate_command"), d.get(CONFIG_KEY)
 
 
+#: SEL-352 (AD-034-R81): the settings a merge gate takes from main when it starts, by their path in the loaded
+#: `dispatch` block. They say what the gate runs, for how long and under which python, so they belong to the tree the
+#: gate runs on. Everything else in the block belongs to the session and stays as its process loaded it.
+GATE_SETTINGS = (("gate_command",), ("gate_timeout_s",), (CONFIG_KEY,), ("gate_record",), ("stations", "interpreter"))
+#: Where a gate's record, and the settings a merge round runs under, say how they differ from the session's.
+SETTINGS_KEY = "gate_settings"
+SETTINGS_FROM_MAIN, SETTINGS_FROM_SESSION = "main", "session"
+
+
+def _setting(cfg: dict, path: tuple):
+    for key in path:
+        cfg = (cfg or {}).get(key)
+    return cfg
+
+
+def _moved(name: str, session, main) -> dict:
+    """The leaves at which two loaded values differ, `{dotted name: {session, main}}`. A list is one leaf."""
+    if isinstance(session, dict) and isinstance(main, dict):
+        out = {}
+        for key in sorted({*session, *main}, key=str):
+            out.update(_moved(f"{name}.{key}", session.get(key), main.get(key)))
+        return out
+    return {} if session == main else {name: {"session": session, "main": main}}
+
+
+def with_gate_settings(session: dict, main: dict) -> tuple[dict, dict]:
+    """`(cfg, moved)`: the session's loaded `dispatch` block with main's `GATE_SETTINGS`, and what that changed. Pure;
+    neither argument is written to."""
+    cfg, moved = dict(session), {}
+    for path in GATE_SETTINGS:
+        old, new = _setting(session, path), _setting(main, path)
+        diff = _moved(".".join(path), old, new)
+        if not diff:
+            continue
+        moved.update(diff)
+        if len(path) == 1:
+            cfg[path[0]] = new
+        else:
+            cfg[path[0]] = {**(cfg.get(path[0]) or {}), path[1]: new}
+    return cfg, moved
+
+
 def _change_set(branch: str | None, paths: list) -> str:
     return hashlib.sha256(("\n".join([branch or ""] + sorted(paths))).encode("utf-8")).hexdigest()[:16]
 
@@ -2046,9 +2088,11 @@ def escapes(events: list, p: dict, result: dict) -> list:
 
 
 def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_id: str | None = None,
-                   branch: str | None = None, log_rel: str | None = None, lane: bool = False) -> dict:
+                   branch: str | None = None, log_rel: str | None = None, lane: bool = False,
+                   settings: dict | None = None) -> dict:
     """The `gate_run` payload (R33). SEL-055: `main_red` (R39, the closure the plan applied) and `lane` (R40) are
-    written only when they hold, so a record of a project that uses neither is unchanged."""
+    written only when they hold, so a record of a project that uses neither is unchanged. SEL-352: so is `settings`,
+    how the gate's settings differ from those the session started with (`SETTINGS_KEY`)."""
     if call_site not in CALL_SITES:
         raise ValueError(f"call_site must be one of {CALL_SITES}, got {call_site!r}")
     extra = {}
@@ -2056,6 +2100,8 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
         extra["main_red"] = p["main_red"]
     if lane:
         extra["lane"] = True
+    if settings:
+        extra[SETTINGS_KEY] = settings
     if result.get("interpreter"):
         # SEL-324 (AD-037-R15): the declared interpreter the steps ran under, as a check's row names its own.
         extra["interpreter"] = result["interpreter"]
