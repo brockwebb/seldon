@@ -1,0 +1,62 @@
+# Filing from squiddy (SQ-305): 32 governed files make an id too long for the next kit
+
+**Kind:** filing
+**Filed by:** squiddy
+**Exclusive:** no
+**Touches:** none
+**Date:** 2026-12-28. **Author:** squiddy SQ-305, which built the limit. Found by reading; nothing was run against seldon's graph.
+
+## 1. What will happen
+
+A squiddy kit that holds SQ-305 refuses to catalog a new id over 208 bytes. Files are named by an entry's id, a file name holds 255 bytes, and the kit adds up to 47.
+
+32 of seldon's governed files make a longer id, the longest 256 bytes. `squiddy catalog --from` checks the whole candidates file first, so one such id refuses all of it: it names each id and writes nothing.
+
+None of the 32 is in the manifest of `governed` yet; it last grew in October, and its longest id is 179. Without the limit they would still fail, later: an id of 251 bytes or more cannot be admitted at all, because `<id>.json` does not fit.
+
+## 2. What squiddy asks for
+
+- **Change `doc_id_for` in `governed/emit.py`** so that an id over 208 bytes is shortened with part of a hash of the whole. The kit's `squiddy.exports.fit_name(id, 208)` does that: the start of the id, `-`, and 8 hex of its sha256, the same every time. An id that fits comes back unchanged, so every id already in the manifest stays as it is.
+- **When:** before seldon's pin moves to a kit that holds SQ-305. The kit seldon is pinned to does not have `fit_name`, so either the same rule is written in `emit.py`, or the change and the pin land together.
+- **Where:** `governed/emit.py` and its test. Network: none. Estimate: 100k agent tokens (judgment).
+
+## 3. The number to watch
+
+Governed files whose id is over 208 bytes: 32 before, 0 after.
+
+How they were counted, 2026-12-28, at seldon `8596052b`: `doc_id_for` was run on every tracked `.md` file under `cc_tasks/`, `handoffs/` and `docs/`, and the ids over 208 bytes were kept. All 32 are in `cc_tasks/`. The bytes of the id, then the file:
+
+- 256: `cc_tasks/2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said_ADDENDUM_01_one_kill_point_at_ten_times_the_estimate_as_a_parameter_and_a_kill_launches_an_investigation.md`
+- 250: `cc_tasks/2026-11-30_SEL-076_merge_evidence_is_an_allow_list_of_declared_commands_and_a_verifications_evidence_is_a_tracked_file_ADDENDUM_02_the_second_red_is_a_different_failure_and_looks_like_this_branchs_so_it_is_parked_and_diagnosed_before_any_fix.md`
+- 245: `cc_tasks/2026-12-06_SEL-170_the_last_spend_stop_the_band_becomes_a_record_and_the_deviation_points_are_stored_as_parameters_as_sel158s_two_addenda_said_ADDENDUM_02_the_estimate_is_corrected_by_the_record_and_the_series_is_fit_for_a_control_chart.md`
+- 242: `cc_tasks/2026-12-01_SEL-091_sel076s_merge_evidence_work_lands_with_the_import_conflict_resolved_by_rule_and_the_auto_mode_red_reproduced_as_the_gate_ran_it_ADDENDUM_01_sel090_lands_the_branch_and_this_task_keeps_only_the_diagnosis_and_the_fix.md`
+- 240: `cc_tasks/2026-12-06_SEL-157_after_action_on_2026_12_01_to_12_06_what_went_wrong_in_what_order_what_fixed_it_and_how_a_fix_reaches_the_front_of_the_queue_ADDENDUM_01_whether_the_measurements_are_organized_enough_to_show_improvement_over_time.md`
+- 239: `cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record_ADDENDUM_01_a_named_factory_component_with_visible_functions.md`
+- 236: `cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line_ADDENDUM_03_record_again_any_part_whose_recording_branch_is_not_in_this_branch.md`
+- 236: `cc_tasks/2026-11-30_SEL-079_a_second_parallel_dispatch_test_fails_the_merge_gate_under_load_and_the_files_other_timed_waits_are_read_ADDENDUM_01_a_read_only_diagnosis_its_decisive_observation_and_the_tracked_against_untracked_experiment.md`
+- 235: `cc_tasks/2026-12-04_SEL-130_the_prior_art_gate_acts_where_a_note_is_written_and_a_task_that_cites_a_note_is_never_held_for_that_notes_verdict_ADDENDUM_01_one_principle_look_before_a_design_and_before_a_fix_and_the_look_is_run_at_filing.md`
+- 228: `cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line_ADDENDUM_02_the_merge_gate_was_red_one_failed_file_is_this_branchs_own.md`
+- 228: `cc_tasks/2026-12-06_SEL-158_a_session_that_passes_its_spend_estimate_is_recorded_and_looked_at_and_is_not_stopped_only_a_runaway_is_ADDENDUM_01_the_look_and_the_investigate_points_are_parameters_computed_from_the_measured_spread.md`
+- 226: `cc_tasks/2026-12-07_SEL-182R_before_merge_the_gate_runs_only_what_elbaum_2014_runs_there_and_the_scheduled_run_on_main_runs_everything_ADDENDUM_01_the_operator_approved_it_for_the_migration_and_the_promotion_check_is_corrected.md`
+- 223: `cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports_ADDENDUM_02_part_b_builds_r48_to_r50_measured_through_the_built_code.md`
+- 223: `cc_tasks/2026-12-06_SEL-172_every_child_process_a_test_starts_imports_the_tree_under_test_so_the_gate_tests_the_branch_and_not_main_ADDENDUM_02_the_recorder_is_packaged_and_the_scheduled_recording_cannot_see_primary_imports.md`
+- 221: `cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record_ADDENDUM_02_not_storage_and_not_named_here.md`
+- 221: `cc_tasks/2026-12-07_SEL-179_seldon_opts_into_two_tasks_at_once_one_fix_lane_and_one_read_only_lane_by_the_opt_in_record_ad037_r9_requires_ADDENDUM_01_sel172_named_the_load_sensitive_tests_use_them_for_the_load_attribution.md`
+- 220: `cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does_ADDENDUM_02_land_the_code_with_the_parameter_off_do_not_switch_on_here.md`
+- 219: `cc_tasks/2026-12-07_SEL-185_what_a_session_learns_reaches_the_next_session_at_the_point_of_use_by_a_few_thin_hooks_and_a_lesson_that_stops_being_true_is_retired_decided_on_record_ADDENDUM_03_record_tier_off_no_mcp_forms.md`
+- 219: `cc_tasks/2026-12-06_SEL-174_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does_ADDENDUM_02_land_the_code_with_the_parameter_off_do_not_switch_on_here.md`
+- 219: `cc_tasks/2026-12-06_SEL-174R_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does_ADDENDUM_01_range_from_long_run_statistics_and_a_monitored_hypothesis.md`
+- 218: `cc_tasks/2026-12-06_SEL-174_the_merge_gate_runs_a_budgeted_share_of_the_selected_tests_and_the_scheduled_run_on_main_runs_the_rest_as_the_field_does_ADDENDUM_01_range_from_long_run_statistics_and_a_monitored_hypothesis.md`
+- 217: `cc_tasks/2026-12-07_SEL-178R_a_coordinator_thread_starts_with_the_record_that_bears_on_its_handoff_and_the_search_reaches_results_and_after_action_reports_ADDENDUM_01_part_a_was_done_by_sel180_read_it_and_build_part_b.md`
+- 217: `cc_tasks/2026-12-01_SEL-091_sel076s_merge_evidence_work_lands_with_the_import_conflict_resolved_by_rule_and_the_auto_mode_red_reproduced_as_the_gate_ran_it_ADDENDUM_02_sel090_landed_and_the_refusal_replaces_the_rename.md`
+- 216: `cc_tasks/2026-12-07_SEL-189_where_each_other_repositorys_test_time_goes_read_from_its_own_gate_records_so_the_same_bottleneck_is_not_built_there_ADDENDUM_01_who_should_own_each_test_and_script_in_a_product_repository.md`
+- 216: `cc_tasks/2026-11-09_SEL-035_a_requirement_is_authored_once_every_other_cell_is_computed_and_a_generated_block_is_never_a_second_source_ADDENDUM_01_seldon_biblio_holds_the_external_list_one_url_moved_no_biblio_receipt.md`
+- 213: `cc_tasks/2026-12-09_SEL-204_a_parts_cpi_reading_counts_every_part_recorded_by_that_token_count_is_taken_for_every_launch_and_opens_no_huddle_on_the_hand_line_ADDENDUM_01_resume_on_the_kept_branch_after_the_restart.md`
+- 213: `cc_tasks/2026-11-21_SEL-043_a_consumer_waits_on_a_producer_only_for_what_can_hurt_it_and_a_running_gate_shows_its_progress_and_its_wall_time_ADDENDUM_01_round_two_starts_from_the_kept_branch_and_two_tests_went_red.md`
+- 212: `cc_tasks/2026-12-07_SEL-180_the_read_only_half_of_sel178r_the_record_the_prior_art_held_claude_mem_evaluated_and_the_decision_written_ADDENDUM_01_one_more_thing_to_read_the_operators_paste_comparing_two_harnesses.md`
+- 212: `cc_tasks/2026-12-06_SEL-176_a_configuration_value_the_running_release_cannot_read_does_not_stop_the_dispatcher_from_promoting_the_release_that_can_ADDENDUM_01_the_second_occurrence_an_unknown_key_at_sel175s_merge.md`
+- 211: `cc_tasks/2026-11-29_SEL-074_five_open_filings_are_answered_a_return_that_answers_two_the_held_ring_the_dashboards_other_protected_paths_and_fc26_ADDENDUM_02_round_two_replays_after_the_known_main_kept_moving_red.md`
+- 210: `cc_tasks/2026-12-24_SEL-295_work_he_asked_for_launches_before_work_the_factory_files_for_itself_and_an_order_written_during_a_pass_holds_ADDENDUM_01_the_class_names_both_kinds_of_thread_and_a_count_is_corrected.md`
+- 210: `cc_tasks/2026-11-29_SEL-066_seven_open_filings_about_filing_governed_commits_the_reconciler_and_the_cost_dashboard_are_answered_ADDENDUM_01_ad_038_r49_holds_the_protected_path_decision_so_fe6517a8_is_built_here.md`
+
+Where to look: squiddy `docs/evidence/long_names/README.md` (every name the kit makes from an id) and `squiddy/manifest.py`, `MAX_ID_BYTES`.
