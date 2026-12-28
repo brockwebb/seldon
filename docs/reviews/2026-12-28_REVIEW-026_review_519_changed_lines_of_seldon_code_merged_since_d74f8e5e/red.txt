@@ -1,0 +1,41 @@
+The red runs on the code as merged, 2026-12-28. First F-01 to F-03 (this review's tests, its fixes not yet written; the 4 that passed are controls).
+
+E   AssertionError: Error: regate refused: 6bae0590 is not a regate candidate: it must be blocked, its last finish stop_gate_unpassed, its worktree kept and its RESULT committed on its branch
+E     
+E   assert (1 == 0)
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+E   AssertionError: assert 'accepted' == 'blocked'
+E     
+E     - blocked
+E     + accepted
+_ test_a_launch_that_failed_puts_no_held_task_back_on_the_queue[a_person_holds_it] _
+tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py:255: in test_a_launch_that_failed_puts_no_held_task_back_on_the_queue
+E   AssertionError: assert 'accepted' == 'blocked'
+E     
+E     - blocked
+E     + accepted
+finished 26116504 launch_failed exit=1 -> accepted: no such model
+E   AssertionError: assert ['e342b57a-1b...5f316ad667d5'] == ['e342b57a-1b...0da05e2692cd']
+E     
+E     Left contains one more item: '87cefee2-d970-491c-a93d-5f316ad667d5'
+E     Use -v to get more diff
+E   AssertionError: assert ['493d46f6-2b...12917c83536b'] == ['493d46f6-2b...a466e4646009']
+E     
+E     Left contains one more item: 'cb89b698-3f7b-47ec-9bc5-12917c83536b'
+E     Use -v to get more diff
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_person_lands_a_dead_supervisors_branch_over_the_hold_they_set
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_set_while_the_network_is_probed_stops_the_automatic_redrive[a_person_holds_it]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_launch_that_failed_puts_no_held_task_back_on_the_queue[a_person_holds_it]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_set_while_the_pass_merges_the_task_before_it_stops_the_merge[remerge_breaker_green-classifier_breaker]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_set_while_the_pass_merges_the_task_before_it_stops_the_merge[land_lost_pending-released_unfinished]
+5 failed, 4 passed, 17 deselected in 22.67s
+
+Then F-04 and F-05 (red_tests_queued.py).
+
+E   AssertionError: No shared_ontology configured and no local glossary.md found — vocabulary enforcement skipped. Add shared_ontology to seldon.yaml to enable central enforcement.
+E   TypeError: argument of type 'bool' is not iterable
+E   TypeError: argument of type 'bool' is not iterable
+E   TypeError: argument of type 'int' is not iterable
+E   AssertionError: assert [] == [PosixPath('/...CABULARY.md')]
+E   TypeError: argument of type 'int' is not iterable
+6 failed in 13.60s

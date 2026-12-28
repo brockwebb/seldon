@@ -1,0 +1,107 @@
+review:
+  repo: seldon
+  task: 2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e
+  review_file: docs/reviews/2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1067
+  summary: Two pass loops, the re-merge after the classifier breaker and the landing of a dead supervisor's branch, read the holds
+    once, before merges that can each run a gate. A task a person held while the task before it was merging was merged to main
+    over that hold. The automatic redrive had the same gap across its network probe. The hold was asked at each call site and not
+    at the write that takes the task out of blocked, where only the state was compared. It is now asked there, under the store's
+    lock.
+  sources:
+  - L2-1
+  - L7-1
+  - L4-1
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e
+  test: tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_set_while_the_pass_merges_the_task_before_it_stops_the_merge
+- id: F-02
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1128
+  summary: 'A person could no longer land a dead supervisor''s green branch that they held: seldon dispatch regate <id> refused
+    it as no regate candidate and did not name the hold, though the command is documented to run over one. REVIEW-025''s fix filtered
+    held tasks for the explicit command too, and its test asserted that.'
+  sources:
+  - L2-2
+  - L4-1
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e
+  test: tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_person_lands_a_dead_supervisors_branch_over_the_hold_they_set
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:2369
+  summary: A hold set while a launch was failing was cleared by that launch's own finish, which put the task back on the queue.
+    The line is older than this range; REVIEW-025's claim that every path asks for the hold is not.
+  sources:
+  - L2-3
+  - L4-1
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e
+  test: tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_launch_that_failed_puts_no_held_task_back_on_the_queue
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/event_ref.py:554
+  summary: 'The cut-over refuses a dispatch block that does not load, but one that is a single value (dispatch: yes) still ends
+    in a TypeError traceback from load_dispatch_config, in the real command and the dry run. Nothing is moved.'
+  sources:
+  - L2-4
+  class: other
+  disposition: queued
+  task: 2026-12-28_SEL-360_a_dispatch_block_that_is_no_mapping_is_refused_in_words_and_a_source_with_no_vocabularies_names_one_file
+  test: docs/reviews/2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e/red_tests_queued.py::test_f04_a_dispatch_block_that_is_no_mapping_is_refused_with_a_reason
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/config.py:331
+  summary: With shared_ontology.source set and no vocabularies, seldon ontology ingest reads the default vocabulary of that folder,
+    while seldon verify says no shared_ontology is configured and skips the check. AD-017-R1 made the commands agree on the folder,
+    not on the file.
+  sources:
+  - L2-5
+  class: other
+  disposition: queued
+  task: 2026-12-28_SEL-360_a_dispatch_block_that_is_no_mapping_is_refused_in_words_and_a_source_with_no_vocabularies_names_one_file
+  test: docs/reviews/2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e/red_tests_queued.py::test_f05_verify_does_not_say_no_ontology_is_configured_when_one_is
+- id: F-06
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/commands/paper.py:766
+  summary: No test asserts the new Source footer of seldon paper glossary, which AD-017 ADDENDUM 01 section 5 says puts no machine
+    path in a paper.
+  sources:
+  - L4-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): the footer does what the addendum says, so a test of it passes and shows no
+    fault.'
+- id: F-07
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:118
+  summary: README says every event goes to a tracked seldon_events.jsonl. A repository with a dispatcher, this one too, keeps its
+    store under git's common directory (AD-040).
+  sources:
+  - L6-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a sentence in the README, which no test reads.'
+- id: F-08
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/config.py:316
+  summary: get_shared_ontology_source is called by its own tests and by nothing else.
+  sources:
+  - L8-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): unused code changes no behaviour a test could show wrong.'
