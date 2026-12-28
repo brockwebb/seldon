@@ -4299,14 +4299,15 @@ def _launch_cmd(cfg: dict, prompt: str, spec: dict, worktree: bool | str = False
 def _model_receipt(log_path: Path, offset: int, spec: dict) -> dict:
     """R6: requested and served model for the session whose output starts at `offset` in the log.
 
-    `ok` is False when the stream carried no result object or its answering model is not the
-    requested one; either way the task is not counted as done (`model_substituted`).
+    `ok` is False when the stream carried no result object, or when any of the session's own turns was served by a
+    model that is not the requested one; either way the task is not counted as done (`model_substituted`). A
+    subagent's model is a side model and decides nothing (AD-035 ADDENDUM 04).
     """
     with log_path.open("r", encoding="utf-8", errors="replace") as fh:
         fh.seek(offset)
         text = fh.read()
     envelope = models.last_result_envelope(text) or {}
-    r = models.receipt(spec["model"], envelope, effort=spec["effort"])
+    r = models.receipt(spec["model"], envelope, effort=spec["effort"], own_turns=models.own_turn_models(text))
     r.update({"role": spec["role"], "cli_version": spec["cli_version"],
               "lock_resolved_on": spec["resolved_on"]})
     return r

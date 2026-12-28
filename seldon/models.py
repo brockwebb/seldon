@@ -660,6 +660,10 @@ def served_model(envelope: dict) -> str | None:
     Harvested from squiddy `model_client._answering_model` (S-007's positive control on CLI
     2.1.270): every `claude -p` invocation may also make a small side call to a Haiku model and
     list it first in `modelUsage`, so "the first key" stamps the wrong model.
+
+    **It reads an envelope and nothing else, which holds only for a call that starts no subagent.** `modelUsage`
+    counts subagents' tokens, so where they ran on another model and wrote more, this names their model (SEL-346).
+    A caller that holds the call's stream passes :func:`own_turn_models` to :func:`receipt`, which then decides.
     """
     if not isinstance(envelope, dict):
         return None
@@ -679,15 +683,51 @@ def served_model(envelope: dict) -> str | None:
                                         int(kv[1].get("inputTokens") or 0)))[0]
 
 
-def receipt(requested: str, envelope: dict, effort: str | None = None) -> dict:
+#: The model name the CLI puts on a message it writes itself (a usage limit, a lost network, an expired sign-in).
+#: No model served such a message. Over 3,123 kept launches it is the only name on a session's own turns that is not
+#: a model (docs/evidence/served_model_of_a_session/survey.txt).
+SYNTHETIC_MODEL = "<synthetic>"
+
+
+def own_turn_models(text: str) -> list:
+    """The models that served a session's OWN turns, in order of first appearance, from its stream-json output.
+
+    An own turn is an `assistant` record with no `parent_tool_use_id`; the CLI sets that field on a subagent's
+    messages. Messages the CLI wrote itself (:data:`SYNTHETIC_MODEL`) name no model and are left out.
+    """
+    seen: dict = {}
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if not line.startswith("{") or '"assistant"' not in line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict) or obj.get("type") != "assistant" or obj.get("parent_tool_use_id"):
+            continue
+        message = obj.get("message")
+        model = message.get("model") if isinstance(message, dict) else None
+        if model and model != SYNTHETIC_MODEL:
+            seen.setdefault(model)
+    return list(seen)
+
+
+def receipt(requested: str, envelope: dict, effort: str | None = None, own_turns: list | None = None) -> dict:
     """R6's record for one call: `{requested, served, side_models, ok, effort}`.
 
     `effort` is the level the launch passed (`launch_spec(...)["effort"]`, AD-036-R8). None records
     that the caller did not say, which a reader can see; it is never filled in by guessing.
+
+    `own_turns` is :func:`own_turn_models` of the call's stream (AD-035 ADDENDUM 04). Where it names a model it
+    decides: any own turn served by a model other than `requested` is a substitution, and `served` names the first
+    such model. Without it, or where the envelope names no served model at all, the envelope is read as before.
     """
     served = served_model(envelope)
+    if served is not None and own_turns:
+        served = next((m for m in own_turns if m != requested), requested)
     mu = envelope.get("modelUsage") if isinstance(envelope, dict) else None
-    side = sorted(k for k in (mu or {}) if k != served) if isinstance(mu, dict) else []
+    side = sorted({*(mu if isinstance(mu, dict) else {}), *(own_turns or [])} - {served}) if served else []
     return {"requested": requested, "served": served, "side_models": side,
             "ok": served is not None and served == requested, "effort": effort}
 
