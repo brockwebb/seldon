@@ -41,6 +41,10 @@ SUPERSEDED_BY_REL = "superseded_by"
 BLOCKED_STATE = "blocked"
 BLOCK_REASON_PROPERTY = "block_reason"
 
+#: Where the note given when a task is completed is kept (SEL-354). Not `terminal_reason`: that is declared as why a task
+#: was withdrawn or superseded and refused for every other state, so on a completed task it would say the wrong thing.
+CLOSING_NOTE_PROPERTY = "closing_note"
+
 
 class R41Refused(ValueError):
     """AD-034-R41 as amended by ADDENDUM 15 (SEL-062, REVIEW-001 F-16): a ResearchTask the dispatcher blocked may not
@@ -709,6 +713,7 @@ def plan_task_transition(
     superseded_by: Optional[str] = None,
     block_reason: Optional[str] = None,
     completion: Optional[Dict[str, Any]] = None,
+    closing_note: Optional[str] = None,
 ) -> Tuple[List[PlannedWrite], List[str]]:
     """Plan a ResearchTask transition, applying the AD-028 lifecycle side effects.
 
@@ -752,6 +757,8 @@ def plan_task_transition(
             (`seldon.core.completion_gate.guard`): None, ``{"by": "merge", ...}``
             (the dispatcher's own completion after a merge) or ``{"by": "ungated",
             "reason": ...}`` (the operator's override). Refused on any other move.
+        closing_note: Why the task was closed (SEL-354), stored as ``closing_note`` with a
+            move into 'completed'. Optional; blank is no note. Refused on any other move.
 
     Returns:
         Tuple of (the planned writes, nothing appended yet; advisory warning lines
@@ -797,6 +804,10 @@ def plan_task_transition(
             f"A terminal reason is only recorded for {list(REASON_REQUIRED_STATES)}, "
             f"not for a transition to '{new_state}'."
         )
+
+    closing_note = (closing_note or "").strip() or None
+    if closing_note is not None and new_state != "completed":
+        raise ValueError(f"A closing note is only recorded on a move into 'completed', not to '{new_state}'.")
 
     if superseded_by is not None and new_state != "superseded":
         raise ValueError(
@@ -848,6 +859,8 @@ def plan_task_transition(
     # Planned here, appended by the caller in one ledger write (SEL-007).
     writes: List[PlannedWrite] = []
     properties: Dict[str, Any] = dict(completion_props)
+    if closing_note is not None:
+        properties[CLOSING_NOTE_PROPERTY] = closing_note
     if new_state in REASON_REQUIRED_STATES:
         properties["terminal_reason"] = terminal_reason.strip()
     if is_claim:
@@ -937,6 +950,39 @@ def set_block_reason(
     commit_writes(project_dir, driver, database, [write])
 
 
+def keep_closing_note(
+    project_dir: Path,
+    driver: Driver,
+    database: str,
+    artifact_id: str,
+    stored: Optional[str],
+    note: Optional[str],
+    actor: str,
+    session_id: Optional[str] = None,
+) -> List[str]:
+    """Store a note given for a task that is already ``completed`` (SEL-354). At most one line; the state does not move.
+
+    ``stored`` is the note the task holds now. A different one is replaced on the task and stays in the event log.
+
+    Returns:
+        The lines the caller prints, saying what became of the note; none when no note was given.
+
+    Raises:
+        StateMoved: The task has left ``completed`` since it was read. Nothing is written.
+    """
+    note = (note or "").strip()
+    if not note:
+        return []
+    if note == stored:
+        return [f"note: {note} (already stored)"]
+    write = plan_update_artifact(
+        project_dir=project_dir, driver=driver, database=database, artifact_id=artifact_id,
+        properties={CLOSING_NOTE_PROPERTY: note}, actor=actor, authority="accepted", session_id=session_id,
+    )
+    commit_writes(project_dir, driver, database, [write], expect={artifact_id: "completed"})
+    return [f"note: {note}"] + ([f"replaces: {stored}"] if stored else [])
+
+
 def transition_task(
     project_dir: Path,
     driver: Driver,
@@ -953,6 +999,7 @@ def transition_task(
     superseded_by: Optional[str] = None,
     block_reason: Optional[str] = None,
     completion: Optional[Dict[str, Any]] = None,
+    closing_note: Optional[str] = None,
     compare: bool = False,
     guard: Optional[Callable[[], Optional[str]]] = None,
 ) -> List[str]:
@@ -980,7 +1027,7 @@ def transition_task(
         current_state=current_state, new_state=new_state, actor=actor,
         authority=authority, session_id=session_id, claimed_by=claimed_by,
         terminal_reason=terminal_reason, superseded_by=superseded_by,
-        block_reason=block_reason, completion=completion,
+        block_reason=block_reason, completion=completion, closing_note=closing_note,
     )
     carried, new_id = None, None
     if new_state == "superseded":
@@ -1023,6 +1070,7 @@ def walk_to_completed(
     after: Sequence[PlannedWrite] = (),
     completion: Optional[Dict[str, Any]] = None,
     compare: bool = False,
+    closing_note: Optional[str] = None,
 ) -> list[str]:
     """Walk a ResearchTask from current_state to completed.
 
@@ -1056,6 +1104,7 @@ def walk_to_completed(
             AD-034-R41's guard (see :func:`plan_task_transition`).
         compare: As :func:`transition_task`'s: raise :class:`StateMoved`, with nothing written, when the task has
             left ``current_state`` since the caller read it (REVIEW-019 F-01).
+        closing_note: Why the task is closed (SEL-354), stored with the walk's last step.
 
     Returns:
         List of 'from → to' transition strings performed.
@@ -1098,6 +1147,7 @@ def walk_to_completed(
             session_id=session_id,
             claimed_by=claimed_by if (state, next_state) == CLAIM_TRANSITION else None,
             completion=completion if next_state == "completed" else None,
+            closing_note=closing_note if next_state == "completed" else None,
         )
         writes.extend(step_writes)
         warnings.extend(step_warnings)

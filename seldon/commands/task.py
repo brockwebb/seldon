@@ -16,7 +16,9 @@ from seldon.config import load_project_config, get_neo4j_driver, get_current_ses
 from seldon.core.artifacts import (
     BLOCKED_STATE,
     BLOCK_REASON_PROPERTY,
+    CLOSING_NOTE_PROPERTY,
     create_task,
+    keep_closing_note,
     open_states,
     resolve_artifact_id,
     set_block_reason,
@@ -475,12 +477,15 @@ def _retag(project_dir, driver, database, session_id, full_id, kind, dispatch_mo
 
 @task_group.command("close")
 @click.argument("task_id")
-@click.option("--note", default=None, help="Note explaining why the task is closed")
+@click.option("--note", default=None, help="Note explaining why the task is closed. Stored on the task as "
+              "`closing_note`; `seldon task show` prints it.")
 def task_close(task_id, note):
     """Close a ResearchTask by walking it from its current state to completed.
 
     Identical state walk to the MCP `seldon_task_close` tool — both call
     `seldon.core.artifacts.walk_to_completed`, so both emit the same event sequence.
+    The note goes down in the same ledger write as the close. Given for a task that is
+    already completed, it is stored on that task (SEL-354).
     """
     project_dir, driver, database, domain_config, session_id = _open_project()
     try:
@@ -489,20 +494,25 @@ def task_close(task_id, note):
         desc = (node.get("description") or "")[:60]
 
         if old_state == "completed":
+            kept = keep_closing_note(
+                project_dir=project_dir, driver=driver, database=database, artifact_id=full_id,
+                stored=node.get(CLOSING_NOTE_PROPERTY), note=note, actor=cli_actor(), session_id=session_id)
             click.echo(f"Already completed: {full_id[:8]}... — {desc}")
+            for line in kept:
+                click.echo(f"  {line}")
             return
 
         transitions = walk_to_completed(
             project_dir=project_dir, driver=driver, database=database,
             domain_config=domain_config, artifact_id=full_id,
             current_state=old_state, actor=cli_actor(), session_id=session_id,
-            on_warning=lambda line: click.echo(line, err=True),
+            on_warning=lambda line: click.echo(line, err=True), closing_note=note,
         )
         click.echo(f"Closed: {full_id[:8]}... — {desc}")
         click.echo(f"  path: {old_state} → " + " → ".join(
             t.split(" → ")[1] for t in transitions
         ))
-        if note:
+        if note and note.strip():    # a blank note is no note, and none is stored
             click.echo(f"  note: {note}")
     except Exception as e:
         click.echo(f"Error: {e}", err=True)
@@ -763,6 +773,8 @@ def task_show(task_id):
     click.echo(f"  state:       {node.get('state', '?')}")
     if node.get("state") == BLOCKED_STATE:
         click.echo(f"  blocked:     {node.get(BLOCK_REASON_PROPERTY) or '(no reason recorded)'}")
+    if node.get(CLOSING_NOTE_PROPERTY):
+        click.echo(f"  closed:      {node[CLOSING_NOTE_PROPERTY]}")
     click.echo(f"  created_at:  {node.get('created_at', '?')}")
 
     if preceded_by:

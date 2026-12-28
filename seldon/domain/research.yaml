@@ -253,6 +253,10 @@ artifact_types:
         # `snapshot` — conditionally-set operator input, not authored prose.
         category: system
         description: "Why the task was withdrawn or superseded. Required by `seldon task withdraw` / `seldon task supersede`; absent on tasks that reached a terminal state before AD-028. See AD-028."
+      closing_note:
+        # `system` for terminal_reason's reason: the note is optional, so absence is the normal case.
+        category: system
+        description: "The note given when the task was completed (`seldon task close --note`, MCP seldon_task_close `note`, or MCP seldon_task_update `note` with state='completed'). Written in the same ledger append as the close, or on its own for a task already completed. Not `terminal_reason`, which says why a task was withdrawn or superseded. See SEL-354."
       redated_at:
         # `system` for the same reason as terminal_reason: set only on a FUTURE proposal the
         # weekly prune kept, absent everywhere else.

@@ -260,6 +260,7 @@ def _walk_task_to_completed(
     current_state: str,
     on_warning=None,
     before=(),
+    closing_note=None,
 ) -> list[str]:
     """Walk a ResearchTask from current_state to completed.
 
@@ -278,6 +279,7 @@ def _walk_task_to_completed(
             passed straight through to the shared walker.
         before: Planned writes appended in the same ledger write ahead of the
             walk (SEL-007), passed straight through.
+        closing_note: Why the task is closed (SEL-354), passed straight through.
 
     Returns:
         List of 'from → to' transition strings performed.
@@ -297,6 +299,7 @@ def _walk_task_to_completed(
         actor=MCP_ACTOR,
         on_warning=on_warning,
         before=before,
+        closing_note=closing_note,
     )
 
 
@@ -485,9 +488,9 @@ def seldon_task_update(
     """Update a ResearchTask's state (single transition).
 
     Use seldon_task_withdraw or seldon_task_supersede for the two terminal states
-    that require a recorded reason — this tool refuses them, because its `note`
-    argument is echoed back and not stored, and a terminal state with a silently
-    dropped reason is indistinguishable from the other terminal states later.
+    that require a recorded reason — this tool refuses them, because it does not
+    store one, and a terminal state with a silently dropped reason is
+    indistinguishable from the other terminal states later.
 
     `blocked` is reachable from proposed, accepted and in_progress, and requires
     `reason`, which IS stored (as `block_reason`, cleared when the task leaves
@@ -501,7 +504,8 @@ def seldon_task_update(
             rejected). The accepted → in_progress transition records claimed_by
             ('desktop') and claimed_at.
         project_dir: Path to project root
-        note: Optional note (echoed back, not stored)
+        note: Optional note. With state='completed' it is stored as `closing_note`; for any
+            other state it is not stored, and the answer says so.
         reason: Why the task is blocked. Required for state='blocked', refused
             for any other state.
     """
@@ -544,13 +548,14 @@ def seldon_task_update(
                 actor=MCP_ACTOR, authority="accepted",
                 # Refused by the transition for any state but `blocked` (AD-038-R7), never silently dropped.
                 block_reason=reason or None,
+                closing_note=note if state == "completed" else None,
             )
 
         out = (
             f"Updated: {full_id[:8]}...\n"
             f"  {current_state} → {state}"
             + (f"\n  reason: {reason}" if reason else "")
-            + (f"\n  note: {note}" if note else "")
+            + (f"\n  note{'' if state == 'completed' else ' (not stored)'}: {note}" if note else "")
         )
         for line in warnings:
             out += f"\n  {line}"
@@ -626,8 +631,10 @@ def seldon_task_close(
     Args:
         task_id: Artifact ID (full UUID or prefix)
         project_dir: Path to project root
-        note: Optional note explaining why the task is being closed
+        note: Optional note explaining why the task is being closed. Stored on the task as
+            `closing_note`, also when the task is already completed.
     """
+    from seldon.core.artifacts import CLOSING_NOTE_PROPERTY, keep_closing_note
     from seldon.core.graph import get_artifact
 
     config, driver, database, domain_config, project_dir = _resolve_project(project_dir)
@@ -647,17 +654,20 @@ def seldon_task_close(
         desc = (node.get("description") or "")[:60]
 
         if current_state == "completed":
-            return f"Already completed: {full_id[:8]}... — {desc}"
+            kept = keep_closing_note(
+                project_dir=p, driver=driver, database=database, artifact_id=full_id,
+                stored=node.get(CLOSING_NOTE_PROPERTY), note=note, actor=MCP_ACTOR)
+            return "\n  ".join([f"Already completed: {full_id[:8]}... — {desc}", *kept])
 
         warnings: list[str] = []
         transitions = _walk_task_to_completed(
             project_dir=p, driver=driver, database=database,
             domain_config=domain_config, artifact_id=full_id,
-            current_state=current_state, on_warning=warnings.append,
+            current_state=current_state, on_warning=warnings.append, closing_note=note,
         )
 
         result = f"Closed: {full_id[:8]}... — {desc}\n  path: {' → '.join(t.split(' → ')[1] for t in transitions)}"
-        if note:
+        if note.strip():    # a blank note is no note, and none is stored
             result += f"\n  note: {note}"
         for line in warnings:
             result += f"\n  {line}"
@@ -745,6 +755,8 @@ def seldon_task_list(
                 lines.append(f"    source: {source}")
             if t.get("terminal_reason"):
                 lines.append(f"    reason: {t['terminal_reason']}")
+            if t.get("closing_note"):
+                lines.append(f"    closed: {t['closing_note']}")
         if state == "blocked":
             lines.append(f"    blocked: {t.get('block_reason') or '(no reason recorded)'}")
         if waits:
