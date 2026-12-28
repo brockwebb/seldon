@@ -1,0 +1,19 @@
+The first run of tests/test_sel356_*.py on the code before the fix (15d84b84), 2026-12-28.
+
+16 failed, 18 passed in 16.73s
+FAILED test_a_parent_a_shallow_clone_lacks_makes_the_answer_unknown
+FAILED test_both_callers_pass_the_unknown_on
+FAILED test_f04_a_cut_over_commit_git_cannot_show_is_not_read_as_no_cut_over
+FAILED test_f04_an_object_git_lacks_makes_the_answer_unknown[its_config]
+FAILED test_f04_an_object_git_lacks_makes_the_answer_unknown[its_parents_config]
+FAILED test_f04_an_object_git_lacks_makes_the_answer_unknown[its_parents_tree]
+FAILED test_f04_an_object_git_lacks_makes_the_answer_unknown[its_tree]
+FAILED test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it[bash -init-file /dev/null <<< 'pkill -f pytest']
+FAILED test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it[bash -rcfile /dev/null -c 'pkill claude']
+FAILED test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it[bash -rcfile /dev/null <<< 'pkill -f pytest']
+FAILED test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it[echo 'pkill -f pytest' | sh -init-file /dev/null]
+FAILED test_the_same_reading_met_another_way[bash --norc -rcfile /dev/null -c 'pkill claude']
+FAILED test_the_same_reading_met_another_way[bash -noprofile -rcfile /dev/null -eo pipefail <<< 'pkill -f pytest']
+FAILED test_the_same_reading_met_another_way[bash -rcfile /dev/null -norc -e -c 'pkill claude']
+FAILED test_what_must_stay_allowed_behind_a_long_option_with_one_dash[bash -norc run.sh <<< 'pkill -f pytest']
+FAILED test_what_must_stay_allowed_behind_a_long_option_with_one_dash[bash -posix run.sh <<< 'pkill -f pytest']
