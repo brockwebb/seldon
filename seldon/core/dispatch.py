@@ -46,6 +46,7 @@ from seldon.core import cadence as C
 from seldon.core.timestamps import parse_ts as _parse_ts  # SEL-077 (REVIEW-004 F-07): the one parser, UTC
 from seldon.core import review_findings as RF
 from seldon.core import step_times as STEPS
+from seldon.core import workspace_port as WP
 from seldon.core import worktree as WT
 from seldon.core.moving import is_future
 
@@ -1451,7 +1452,7 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     not be (DD-004).
     """
     if config is None:
-        config = yaml.safe_load((project_dir / "seldon.yaml").read_text(encoding="utf-8"))
+        config = WP.parsed_yaml((project_dir / "seldon.yaml").read_text(encoding="utf-8"))
     block = (config or {}).get("dispatch")
     if block is None:
         raise DispatchConfigError(
@@ -1884,7 +1885,7 @@ def dispatch_state(project_dir: Path, config: dict | None = None, loaded=None) -
     project_dir = Path(project_dir)
     if config is None:
         path = project_dir / "seldon.yaml"
-        config = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        config = WP.parsed_yaml(path.read_text(encoding="utf-8")) if path.is_file() else {}
     if not (config or {}).get("dispatch"):
         return {"on": False, "why": "no `dispatch:` block; every task needs a pasted line"}
     try:
@@ -2075,7 +2076,7 @@ def resolve_standing_band(project_dir: Path, ref: str) -> int:
         raise DispatchConfigError(
             f"standing_band_ref {ref!r} names {rel}, which does not exist (looked for {path}, resolved against "
             f"the primary checkout {WT.anchor(Path(project_dir))})")
-    node: Any = yaml.safe_load(path.read_text(encoding="utf-8"))
+    node: Any = WP.parsed_yaml(path.read_text(encoding="utf-8"))
     for part in dotted.split("."):
         if not isinstance(node, dict) or part not in node:
             raise DispatchConfigError(f"standing_band_ref {ref!r}: {rel} has no {dotted!r}")
@@ -2371,7 +2372,7 @@ def static_checks(task_file: Path, cfg: dict | None, project_dir: Path | None = 
         try:
             if config is None:
                 path = Path(project_dir) / "seldon.yaml"
-                config = (yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}) or {}
+                config = (WP.parsed_yaml(path.read_text(encoding="utf-8")) if path.is_file() else {}) or {}
             refusal = S.parts_registration_refusal(task_file, Path(project_dir), config)
         except (OSError, yaml.YAMLError) as exc:
             # Fail closed, like c14: a gate that cannot be evaluated does not pass the file.
@@ -2564,7 +2565,7 @@ def stage(project_dir: Path, paths: list) -> subprocess.CompletedProcess:
 def _project_config(project_dir: Path) -> dict:
     """The project's parsed seldon.yaml, `{}` when it has none (a scaffold or a bare repository)."""
     path = Path(project_dir) / "seldon.yaml"
-    return (yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}) or {}
+    return (WP.parsed_yaml(path.read_text(encoding="utf-8")) if path.is_file() else {}) or {}
 
 
 def commit_paths(project_dir: Path, paths: list, message: str, deletions: tuple = ()) -> dict:
@@ -4033,7 +4034,7 @@ def union_state(project_dir: Path) -> dict:
 
     try:
         path = Path(project_dir) / "seldon.yaml"
-        config = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        config = WP.parsed_yaml(path.read_text(encoding="utf-8")) if path.is_file() else {}
         required = H.append_only_paths(project_dir, config or {})
         missing = H.union_missing(project_dir, config or {})
     except (H.HookError, OSError, yaml.YAMLError) as exc:
@@ -4323,7 +4324,7 @@ def governing_unverified(project_dir: Path, task_file: Path) -> list:
 
     try:
         path = Path(project_dir) / "seldon.yaml"
-        config = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        config = WP.parsed_yaml(path.read_text(encoding="utf-8")) if path.is_file() else {}
         rows = pa.registration_holds(task_file, Path(project_dir), config or {})
     except (pa.PriorArtError, OSError, yaml.YAMLError) as exc:
         return [{"note": None, "why": f"the prior-art gate cannot be evaluated: {exc}"}]

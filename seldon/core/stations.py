@@ -46,6 +46,7 @@ from typing import Callable
 import yaml
 
 from seldon.core import criteria
+from seldon.core import workspace_port as WP
 from seldon.core.timestamps import parse_ts as _parse_ts  # SEL-077 (REVIEW-004 F-07): the one parser, UTC
 
 # ------------------------------------------------------------------------------------------- the records
@@ -2730,7 +2731,7 @@ def environment_repositories(project_dir: Path, config: dict, scfg: dict) -> dic
     ref = scfg.get("environment_ref")
     if ref:
         path, _, key = str(ref).partition("#")
-        data = yaml.safe_load((project_dir / path).read_text(encoding="utf-8")) or {}
+        data = WP.parsed_yaml((project_dir / path).read_text(encoding="utf-8")) or {}
         names = data
         for part in key.split("."):
             names = (names or {}).get(part) if isinstance(names, dict) else None
@@ -3101,9 +3102,15 @@ def timed_out_premise(row: dict) -> bool:
 
 
 def premise_timeout_streaks(events: list, task_id: str) -> dict:
-    """SEL-072 (REVIEW-003 F-20): `{premise_key: n}`, the consecutive passes on which each of `task_id`'s premise checks
-    timed out, from its newest `premise_timed_out` record after its newest launch. A record with empty `counts` (a pass
-    on which every check gave a reading) ends every streak, and a launch ends the episode.
+    """`all_premise_timeout_streaks` for one task, `{}` when it has none."""
+    return all_premise_timeout_streaks(events).get(task_id, {})
+
+
+def all_premise_timeout_streaks(events: list) -> dict:
+    """SEL-072 (REVIEW-003 F-20): `{task_id: {premise_key: n}}`, the consecutive passes on which each of a task's premise
+    checks timed out, for every task with a streak (SEL-358: one reading of the store answers for all of them). It is read
+    from the task's newest `premise_timed_out` record after its newest launch. A record with empty `counts` (a pass on
+    which every check gave a reading) ends every streak of the task, and a launch ends the episode.
 
     A `premise_false` refusal is the escalation of the premises it names (its `false` rows): it ends THEIR counts, so
     once its Issue is resolved a timeout of one of them starts a new count. SEL-077 (REVIEW-004 F-05): it ended every
@@ -3111,23 +3118,21 @@ def premise_timeout_streaks(events: list, task_id: str) -> dict:
     false, and B's escalation was put off by A's. Each premise's streak is its own count, as each Kubernetes probe's
     `failureThreshold` counts that probe's consecutive failures alone (AD-038 ADDENDUM 21's prior art). A refusal
     recorded without `false` rows cannot say whose escalation it was, so it still ends every count."""
-    last = None
+    streaks: dict = {}
     for e in events:
         p = e.get("payload") or {}
-        if p.get("task_id") != task_id:
-            continue
+        tid = p.get("task_id")
         if e.get("event_type") == EVENT_PREMISE_TIMED_OUT:
-            last = dict(p.get("counts") or {})
+            streaks[tid] = dict(p.get("counts") or {})
         elif e.get("event_type") == "dispatch_launched":
-            last = None
+            streaks.pop(tid, None)
         elif e.get("event_type") == "dispatch_refused" and p.get("reason") == REFUSED_PREMISE_FALSE:
             named = p.get("false")
-            if not named or last is None:
-                last = None
-            else:
-                for row in named:
-                    last.pop(premise_key(row), None)
-    return dict(last or {})
+            if not named:
+                streaks.pop(tid, None)
+            for row in named or []:
+                streaks.get(tid, {}).pop(premise_key(row), None)
+    return {tid: counts for tid, counts in streaks.items() if counts}
 
 
 def is_wait_premise(premises: list, row: dict) -> bool:

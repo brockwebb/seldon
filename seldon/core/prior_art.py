@@ -72,6 +72,8 @@ from typing import Iterable, Iterator, Optional
 
 import yaml
 
+from seldon.core import workspace_port as WP
+
 #: Bumped when the matching, ranking, grammar or verdict rules change. R5's recall control is
 #: re-run on every bump, and every logged query and verdict carries it.
 TOOL_VERSION = "prior-art/1"
@@ -340,7 +342,7 @@ def resolve_block(project_dir: Path, config: dict) -> tuple[dict, Path, Optional
         also = "" if naive == target else f" (read from this worktree it would name {naive})"
         raise PriorArtError(f"prior_art.ref {ref!r} names {target}, which does not exist{also}; a ref resolves "
                             f"at the primary checkout (AD-036 ADDENDUM 08)")
-    node = yaml.safe_load(target.read_text(encoding="utf-8"))
+    node = WP.parsed_yaml(target.read_text(encoding="utf-8"))
     for part in dotted.split("."):
         if not isinstance(node, dict) or part not in node:
             raise PriorArtError(f"prior_art.ref {ref!r}: {target} has no {dotted!r}")
@@ -372,14 +374,20 @@ def corpus_anchor(definer_dir: Path) -> Path:
     not in a git work tree, or is the primary itself, is returned unchanged.
     """
     definer_dir = Path(definer_dir).resolve()
-    top = _git(definer_dir, "rev-parse", "--show-toplevel")
-    common = _git(definer_dir, "rev-parse", "--path-format=absolute", "--git-common-dir")
+
+    def ask(question: tuple) -> subprocess.CompletedProcess:
+        # As text, the form the port's other callers keep: `hooks.toplevel` and `worktree.primary_checkout`.
+        done = _git(definer_dir, *question)
+        return subprocess.CompletedProcess(done.args, done.returncode, os.fsdecode(done.stdout), os.fsdecode(done.stderr))
+    # SEL-358: asked once per directory inside a pass (`workspace_port`); outside one, every time.
+    top = WP.remembered(definer_dir, WP.TOPLEVEL, lambda: ask(WP.TOPLEVEL))
+    common = WP.remembered(definer_dir, WP.COMMON_DIR, lambda: ask(WP.COMMON_DIR))
     if top.returncode != 0 or common.returncode != 0:
         return definer_dir
-    common_dir = Path(common.stdout.decode().strip()).resolve()
+    common_dir = Path(common.stdout.strip()).resolve()
     if common_dir.name != ".git":
         return definer_dir            # a bare repository's worktree: no primary checkout to anchor at
-    primary, here = common_dir.parent, Path(top.stdout.decode().strip()).resolve()
+    primary, here = common_dir.parent, Path(top.stdout.strip()).resolve()
     if here == primary:
         return definer_dir
     return primary / definer_dir.relative_to(here)
@@ -521,7 +529,7 @@ def portfolio_roots(block: dict, corpus_dir: Path, internal: dict, explicit: lis
                          f"searched internal_roots only")
             return []
         raise PriorArtError(f"{where}.{ROOTS_FROM_KEY} {ref!r} names {target}, which does not exist")
-    node = yaml.safe_load(target.read_text(encoding="utf-8"))
+    node = WP.parsed_yaml(target.read_text(encoding="utf-8"))
     for part in dotted.split("."):
         if not isinstance(node, dict) or part not in node:
             raise PriorArtError(f"{where}.{ROOTS_FROM_KEY} {ref!r}: {target} has no {dotted!r}")

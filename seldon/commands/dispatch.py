@@ -3629,7 +3629,7 @@ def _record_outcome(project_dir, cfg, outcome: str, *, waited=(), detail: str | 
         raise ValueError(f"pass outcome {outcome!r} is not one of {PASS_OUTCOMES}")
     if dry_run:
         return
-    from seldon.core.events import read_events
+    from seldon.core.events import fold
     body = _last_pass_body(project_dir, cfg)
     if unless_recorded_since is not None:
         from seldon.core.timestamps import parse_ts
@@ -3637,7 +3637,7 @@ def _record_outcome(project_dir, cfg, outcome: str, *, waited=(), detail: str | 
         if prior is not None and since is not None and prior >= since:
             return
     ids = list(dict.fromkeys(waited))
-    known = premise_waits(read_events(project_dir)) if ids else {}
+    known = fold(project_dir, premise_waits) if ids else {}
     body.update({"outcome": outcome, "outcome_at": _now(), "outcome_detail": detail,
                  "premise_waits": {t: known.get(t) or {} for t in ids}})
     # SEL-155: the refused usage limit a held pass names (its type and reset time); gone from any other outcome.
@@ -4978,8 +4978,8 @@ def _premise_timeouts(project_dir, session_id, cfg, row, review: dict) -> dict:
     which every check gave a reading ends the streaks (recorded once, with empty `counts`). Prior art: Kubernetes'
     probe `failureThreshold` (a probe is failed only after that many consecutive failures)."""
     from seldon.core import stations as S
-    from seldon.core.events import read_events
-    prior = S.premise_timeout_streaks(read_events(project_dir), row["task_id"])
+    from seldon.core.events import fold
+    prior = fold(project_dir, S.all_premise_timeout_streaks).get(row["task_id"], {})
     timed = [r for r in review["false"] if S.timed_out_premise(r)]
     if not timed:
         if prior:
@@ -5006,11 +5006,11 @@ def _premise_wait(project_dir, config, session_id, cfg, row, waiting: list) -> N
     pass where they hold. Prior art: Airflow's sensors in `mode="reschedule"` (a condition not yet true releases its
     slot and is poked again; it fails only at its timeout) and SQL-92 deferred constraints (R27's own)."""
     from seldon.core import stations as S
-    from seldon.core.events import read_events
+    from seldon.core.events import fold
     rows = [{k: w.get(k) for k in ("line", "statement", "kind", "command", "at", "until")} for w in waiting]
     shown = "; ".join(f"line {w['line']}: {w['statement']}" + (f" (until {w['until']})" if w.get("until") else "")
                       for w in rows)
-    prior = premise_waits(read_events(project_dir)).get(row["task_id"])
+    prior = fold(project_dir, premise_waits).get(row["task_id"])
     if prior is None or [(w.get("line"), w.get("statement")) for w in prior.get("waiting") or []] != \
             [(w["line"], w["statement"]) for w in rows]:
         _emit(project_dir, session_id, D.EVENT_REFUSED,
@@ -5028,8 +5028,8 @@ def _premise_wait_expired(project_dir, cfg, row, waiting: list) -> str | None:
     from datetime import datetime, timezone
 
     from seldon.core import stations as S
-    from seldon.core.events import read_events
-    prior = premise_waits(read_events(project_dir)).get(row["task_id"])
+    from seldon.core.events import fold
+    prior = fold(project_dir, premise_waits).get(row["task_id"])
     if prior is None or [(w.get("line"), w.get("statement")) for w in prior.get("waiting") or []] != \
             [(w.get("line"), w.get("statement")) for w in waiting]:
         return None

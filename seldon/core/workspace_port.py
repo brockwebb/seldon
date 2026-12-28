@@ -26,6 +26,10 @@ signal for them costs what `status` costs (`docs/evidence/sel192/prediction.md`)
 - A nested scope shares the outer pass's memory. A thread starts with no scope (`contextvars`), so it asks git.
 - `remembered` refuses any question not on the invariant list. A state question cannot be added to it by accident.
 
+**One parse of each YAML text (SEL-358).** `parsed_yaml` keeps, for the pass, what a text parsed to. The key is the
+text, which the caller has just read from disk, so a file that changed during the pass is a different key and no old
+copy can be served. What is saved is the parse, about 0.1 s for seldon's own `seldon.yaml`, never the read.
+
 **Real adapter and stand-in.** The real adapter is the caller's own git call, which `remembered` receives as `ask`.
 The caller keeps its environment, its `-C`, and its error handling. This slice has no in-memory stand-in, because no
 test needs one: these two answers cost one git call per pass. AD-041-R3's stand-in for this port arrives with the
@@ -34,10 +38,13 @@ first seam that answers a test from it (plan items 8 and 9).
 from __future__ import annotations
 
 import os
+import pickle
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable
+
+import yaml
 
 #: `git rev-parse --path-format=absolute --git-common-dir`, as `worktree.primary_checkout` asks it.
 COMMON_DIR = ("rev-parse", "--path-format=absolute", "--git-common-dir")
@@ -47,6 +54,8 @@ TOPLEVEL = ("rev-parse", "--show-toplevel")
 INVARIANT = frozenset({COMMON_DIR, TOPLEVEL})
 
 _PASS: ContextVar[dict | None] = ContextVar("seldon_workspace_pass", default=None)
+#: SEL-358: the pass's parsed YAML, `{text: the pickled value}`. Opened and closed with `_PASS`.
+_PARSED: ContextVar[dict | None] = ContextVar("seldon_parsed_yaml", default=None)
 
 
 @contextmanager
@@ -55,10 +64,11 @@ def pass_scope():
     if _PASS.get() is not None:
         yield
         return
-    token = _PASS.set({})
+    token, parsed = _PASS.set({}), _PARSED.set({})
     try:
         yield
     finally:
+        _PARSED.reset(parsed)
         _PASS.reset(token)
 
 
@@ -92,3 +102,18 @@ def remembered(path, question: tuple, ask: Callable):
     if result.returncode == 0:
         memory[key] = result
     return result
+
+
+def parsed_yaml(text: str) -> Any:
+    """`yaml.safe_load(text)`, parsed at most once for each text inside a pass (SEL-358). Every caller gets its own copy
+    (a pickle, so dates and sets come back as they were), and a text that does not parse is refused each time.
+
+    Raises:
+        yaml.YAMLError: `text` is not YAML.
+    """
+    memory = _PARSED.get()
+    if memory is None:
+        return yaml.safe_load(text)
+    if text not in memory:
+        memory[text] = pickle.dumps(yaml.safe_load(text))
+    return pickle.loads(memory[text])

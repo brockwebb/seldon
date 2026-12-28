@@ -11,7 +11,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from seldon.core import step_times as STEPS
 
@@ -906,7 +906,30 @@ def _copy(events: list) -> list:
     return [_json_copy(e) for e in events]
 
 
+def fold(project_path: Path, reader: Callable[[List[Dict[str, Any]]], Any]) -> Any:
+    """`reader(events)` over the whole store. Inside a pass scope it is made once while the store is unchanged, and again
+    after any append or rewrite, so a question asked for each task does not copy the store for each task (SEL-358).
+
+    `reader` is a module-level function (it is the key) that returns plain JSON values. Inside a scope it is handed the
+    scope's own events, so it must not change them; every caller gets its own copy of the answer."""
+    scope = _SCOPE.get()
+    if scope is None:
+        return reader(read_events(project_path))
+    entry = _scoped_entry(scope, project_path)
+    if entry is None:
+        return reader([])
+    if reader not in entry["folds"]:
+        entry["folds"][reader] = reader(entry["events"])
+    return _json_copy(entry["folds"][reader])
+
+
 def _scoped_read(scope: dict, project_path: Path) -> List[Dict[str, Any]]:
+    entry = _scoped_entry(scope, project_path)
+    return [] if entry is None else _copy(entry["events"])
+
+
+def _scoped_entry(scope: dict, project_path: Path) -> Optional[dict]:
+    """The scope's own reading of the store as it is now (never handed out uncopied), or None when there is no store."""
     path = _events_path(project_path)
     key = str(path.resolve()) if path.exists() else str(path)
     cache, stats = scope["cache"], scope["stats"]
@@ -916,11 +939,11 @@ def _scoped_read(scope: dict, project_path: Path) -> List[Dict[str, Any]]:
         cache.pop(key, None)
         if not store_in_tree(project_path):
             raise _missing(project_path, path)
-        return []
+        return None
     entry = cache.get(key)
     if entry and (st.st_size, st.st_mtime_ns, st.st_ino) == (entry["size"], entry["mtime_ns"], entry["ino"]):
         stats["hits"] += 1
-        return _copy(entry["events"])
+        return entry
     with open(path, "rb") as f:
         data = f.read()
     if entry and len(data) > entry["size"] and _digest(data[:entry["size"]]) == entry["digest"]:
@@ -938,13 +961,13 @@ def _scoped_read(scope: dict, project_path: Path) -> List[Dict[str, Any]]:
         entry = {"events": events, "seen": seen}
         stats["full"] += 1
     entry.update(size=len(data), mtime_ns=st.st_mtime_ns, ino=st.st_ino, digest=_digest(data), ordinal=ordinal,
-                 lineno=lineno)
+                 lineno=lineno, folds={})
     if data and not data.endswith(b"\n"):
         # A line still being written: parsed as it stands (as an uncached read would) but never extended as a tail.
         cache.pop(key, None)
     else:
         cache[key] = entry
-    return _copy(entry["events"])
+    return entry
 
 
 def _digest(data: bytes) -> str:
