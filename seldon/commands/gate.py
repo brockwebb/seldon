@@ -228,7 +228,8 @@ def main_command():
         from seldon.commands.dispatch import _open_project
         _, _, driver, database, domain_config, _ = _open_project()
     except Exception as exc:  # noqa: BLE001 -- said, never swallowed: the run and its record do not need the graph
-        click.echo(f"gate main: the graph is not open ({type(exc).__name__}: {exc}); a red run opens no Issue",
+        click.echo(f"gate main: the graph is not open ({type(exc).__name__}: {exc}); a red run opens no Issue and "
+                   f"a passing one resolves none",
                    err=True)
     try:
         # SEL-294 (AD-034-R72): one whole run at a time on the machine, this one too.

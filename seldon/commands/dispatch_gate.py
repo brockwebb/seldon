@@ -12,6 +12,10 @@ and writes one `gate_run` record with call site `scheduled`. A red run that open
 passed, or none is recorded) rings `dispatch.notify` once and opens one Issue (`main_red`); a pass that ends a closure
 rings `notify` once (`main_green`). The merge round reads the closure from the records (`gate_plan.main_red`).
 
+SEL-345 (AD-034 ADDENDUM 65): the Issue is resolved when its red ends (`resolve_ended_issues`), by the scheduled run
+that passed or by the finish of the branch that landed on a passing full gate. Every scheduled run also resolves any
+whose closing was missed.
+
 Prior art (the addendum's section 2): Google TAP's split of selection at submission and the whole suite on a batched
 schedule (Memon et al. 2017, as squiddy DN-043 read it), and tree closure on a red continuous build.
 
@@ -566,7 +570,7 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
                   database=None, domain_config=None, actor: str = ACTOR, pending: dict | None = None,
                   extra: dict | None = None) -> dict:
     """Run the full gate on main's head (R38) and record it. Returns `{ok, outcome, seconds, gate_run, commit,
-    failed_files, opened, closed, issue}`. Raises `ScheduledBusy` when another run holds the lock and
+    failed_files, opened, closed, issue, issues_resolved}`. Raises `ScheduledBusy` when another run holds the lock and
     `GP.GateConfigError` when the project has no gate command or main cannot be checked out.
 
     SEL-294 (AD-034-R72): with `pending` (the child's dict) nothing is committed on the primary; what a pass must commit
@@ -643,7 +647,7 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
             say_reach(project_dir, reach, ev["event_id"], actor=actor, session_id=session_id)
     out = {"ok": result["ok"], "outcome": result["outcome"], "seconds": result["seconds"],
            "gate_run": ev["event_id"], "commit": main_sha, "failed_files": result["failed_files"],
-           "opened": False, "closed": False, "issue": None, "reach": reach, "budget": budget, "gate_record": rec}
+           "opened": False, "closed": False, "issue": None, "issues_resolved": [], "reach": reach, "budget": budget, "gate_record": rec}
     files = result["failed_files"]
     named = ", ".join(files[:NAMED_FILES_CAP]) + (f" (+{len(files) - NAMED_FILES_CAP} more)"
                                                    if len(files) > NAMED_FILES_CAP else "")
@@ -682,6 +686,10 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
             "SELDON_NOTIFY_RESULT_PATH": "", "SELDON_NOTIFY_LOG_PATH": payload["log_path"] or "",
             "SELDON_NOTIFY_WALL_SECONDS": str(int(result.get("wall_seconds") or result["seconds"])),
         }, task_id="-", label=NOTIFY_MAIN_GREEN)
+    if driver is not None:
+        # Not only when `was_red`: a landing may have ended the closure, or an earlier closing may have failed.
+        out["issues_resolved"] = resolve_ended_issues(project_dir, driver, database, domain_config, session_id,
+                                                      events + [ev])
     return out
 
 
@@ -715,6 +723,76 @@ def _open_issue(project_dir, driver, database, domain_config, session_id, cfg, e
     except Exception as exc:  # noqa: BLE001 -- reported, never swallowed: the closure stands on the record
         click.echo(f"scheduled gate: could not open the main_red Issue: {type(exc).__name__}: {exc}", err=True)
         return None
+
+
+def _ended_by(by: dict) -> str:
+    """What ended a red, for an Issue's `resolution_notes`: the event `gate_plan.ended_reds` gives."""
+    p = by.get("payload") or {}
+    if by.get("event_type") == GP.EVENT_GATE_RUN:
+        return (f"the scheduled full gate {by.get('event_id')} passed on {str(p.get('commit'))[:12]} at "
+                f"{by.get('timestamp')}")
+    merge = p.get("merge") or {}
+    ev = merge.get("gate_evidence") or {}
+    gate = ev.get("event_id") or (ev.get("gate") or {}).get("gate_run")
+    return (f"task {p.get('task_id')} landed as {str(merge.get('commit'))[:12]} at {by.get('timestamp')} on a passing "
+            f"full gate ({f'gate_run {gate}' if gate else ev.get('source')}; finish {by.get('event_id')})")
+
+
+#: From each open state of an Issue, the states it is walked through to `resolved` (seldon/domain/research.yaml).
+_TO_RESOLVED = {"open": ["resolved"], "in_progress": ["resolved"], "blocked": ["in_progress", "resolved"]}
+
+
+def resolve_ended_issues(project_dir, driver, database, domain_config, session_id, events: list) -> list:
+    """SEL-345 (AD-034-R39, Amendment 65.1): resolve every open `main_red` Issue whose red has ended, naming what ended
+    it. Returns the ids resolved. An Issue whose `gate_run` is a live red, or a run `events` does not hold, is left.
+
+    Never raises: the record already lifted the closure, so a graph that cannot be read or written is said on stderr
+    and the next scheduled run tries again."""
+    from seldon.core.artifacts import commit_writes, plan_state_change, plan_update_artifact
+    ended, out = GP.ended_reds(events), []
+    if not ended:
+        return out
+    try:
+        with driver.session(database=database) as s:
+            rows = s.run("MATCH (i:Issue {issue_type: $kind}) WHERE i.state IN $open AND i.gate_run IN $reds "
+                         "RETURN i.artifact_id AS id, i.state AS state, i.gate_run AS red ORDER BY i.created_at",
+                         kind=ISSUE_MAIN_RED, open=list(_TO_RESOLVED), reds=list(ended)).data()
+    except Exception as exc:  # noqa: BLE001 -- reported, never swallowed: the closure is lifted on the record
+        click.echo(f"main_red Issues: could not be read, so none is resolved: {type(exc).__name__}: {exc}", err=True)
+        return out
+    for row in rows:
+        aid, state = row["id"], row["state"]
+        note = f"main_green: {_ended_by(ended[row['red']])}, which ended the red of {row['red']} (AD-034-R39)."
+        try:
+            writes = [plan_update_artifact(project_dir=project_dir, driver=driver, database=database, artifact_id=aid,
+                                           properties={"resolution_notes": note}, actor=ACTOR, authority="accepted",
+                                           session_id=session_id)]
+            for new in _TO_RESOLVED[state]:
+                writes.append(plan_state_change(domain_config=domain_config, artifact_id=aid, artifact_type="Issue",
+                                                current_state=state, new_state=new, actor=ACTOR, authority="accepted",
+                                                session_id=session_id))
+                state = new
+            commit_writes(project_dir, driver, database, writes, expect={aid: row["state"]})
+        except Exception as exc:  # noqa: BLE001 -- reported, never swallowed, and the others are still tried
+            click.echo(f"main_red Issue {aid[:8]}: could not be resolved: {type(exc).__name__}: {exc}", err=True)
+            continue
+        click.echo(f"main_red Issue {aid[:8]} resolved: {note}")
+        out.append(aid)
+    return out
+
+
+def resolve_at_landing(project_dir, driver, database, domain_config, session_id, finish: dict) -> list:
+    """SEL-345: `resolve_ended_issues` for a branch that has just landed, when its gate evidence is one that ends a
+    closure (R39's second exit). Called after the finish is recorded. Never raises."""
+    if not GP.full_pass_evidence((finish.get("merge") or {}).get("gate_evidence")):
+        return []
+    try:
+        events = read_events(Path(project_dir))
+    except Exception as exc:  # noqa: BLE001 -- reported, never swallowed: the finish is written, and it stands
+        click.echo(f"main_red Issues: the store could not be read, so none is resolved: {type(exc).__name__}: {exc}",
+                   err=True)
+        return []
+    return resolve_ended_issues(project_dir, driver, database, domain_config, session_id, events)
 
 
 def due(project_dir: Path, cfg: dict, *, idle: bool) -> str | None:

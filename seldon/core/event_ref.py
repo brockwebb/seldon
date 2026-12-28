@@ -544,10 +544,35 @@ def _back_ignored(project_dir: Path, rel: str) -> bool:
     return not cut or _git(project_dir, "cat-file", "-e", f"{cut}^:{rel}").returncode != 0
 
 
+def _dispatch_config(project_dir: Path, back: bool) -> dict:
+    """The project's `dispatch:` block, from which the cut-over takes its lease, stop file and branch.
+
+    SEL-345 (factory's filing b25650cd): a project without one is refused, by the dry run too. The store leaves the
+    working tree because a pass and the sessions beside it dirty a tracked one, and such a project has neither."""
+    from seldon.core import dispatch as D
+
+    if not _yaml(project_dir).get("dispatch"):
+        raise CutOverRefused(
+            "seldon.yaml has no `dispatch:` block, and the cut-over takes its lease and its branch from it. "
+            + ("Adopt a dispatcher (`seldon dispatch adopt`) and run this again; until then the store stays where it is"
+               if back else
+               "A project with no dispatcher has no need of it: its store stays tracked. If it gets one "
+               "(`seldon dispatch adopt`), run this again"))
+    try:
+        return D.load_dispatch_config(project_dir)
+    except D.DispatchConfigError as exc:
+        raise CutOverRefused(f"the `dispatch:` block does not load: {exc}") from None
+
+
 def cut_over_plan(project_dir: Path, back: bool = False) -> list:
-    """The steps `cut_over` makes, in order, as lines for `--dry-run`."""
+    """The steps `cut_over` makes, in order, as lines for `--dry-run`.
+
+    Raises:
+        CutOverRefused: The project has no `dispatch:` block that loads.
+    """
     from seldon.core import events as EV
 
+    _dispatch_config(project_dir, back)
     rel, remote = EV.store_relpath(_yaml(project_dir)), remote_of(project_dir)
     common = EV.git_common_dir(project_dir) / EV.COMMON_DIR_SUBDIR / EV.COMMON_DIR_FILENAME
     first = "take the pass lease; refuse a held lease, a session in flight, a dirty tree or another branch"
@@ -586,14 +611,14 @@ def cut_over(project_dir: Path, *, back: bool = False) -> dict:
     Returns `{commit, ref, lines, bytes, stragglers, refspec, push_branch, push_ref}`.
 
     Raises:
-        CutOverRefused: The pass lease is held, a session is in flight, the tree is dirty, the checkout is not on the
-            configured branch, the placement is already the target, the store is not an append to the existing ref,
-            or the commit was refused. Nothing is written before the readiness checks pass.
+        CutOverRefused: There is no `dispatch:` block that loads, the pass lease is held, a session is in flight, the
+            tree is dirty, the checkout is not on the configured branch, the placement is already the target, the store
+            is not an append to the existing ref, or the commit was refused. Nothing is written before the readiness checks pass.
     """
     from seldon.core import dispatch as D
 
     project_dir = Path(project_dir)
-    cfg = D.load_dispatch_config(project_dir)
+    cfg = _dispatch_config(project_dir, back)
     lease_path = D.config_path(project_dir, cfg["lease_file"])
     lease = D.Lease(lease_path, kind=D.LOCK_PASS_LEASE, journal=D.lock_journal_path(project_dir, cfg))
     try:

@@ -479,7 +479,8 @@ def events_cut_over(project_dir_opt, back, dry_run):
     `seldon_events.jsonl` (tracked, or ignored by git: SEL-323) to `refs/seldon/events`, copy it byte for byte to
     `<git common dir>/seldon/events.jsonl`, and in ONE commit set `event_store.placement: common_dir`, remove the file
     from the tree and drop its `merge=union` line; then declare the fetch refspec and push the branch and the ref.
-    Refuses, naming why, on a held lease, a session in flight, a dirty tree, another branch, or a store that is not an
+    Refuses, naming why, in a project with no `dispatch:` block (its store stays tracked; `--dry-run` refuses too), on a
+    held lease, a session in flight, a dirty tree, another branch, or a store that is not an
     append to the existing ref. An ignored store is in no commit until this pushes the ref with every line of it;
     `--dry-run` says which case it is.
     `--back` writes the ref's blob as `seldon_events.jsonl` and commits the placement `working_tree`; the ref is kept.

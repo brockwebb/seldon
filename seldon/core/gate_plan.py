@@ -514,16 +514,32 @@ def full_pass_evidence(ev: dict) -> bool:
     return src == "gate_record" and not ev.get("scoped")
 
 
+def _closures(events: list) -> tuple:
+    """R39's closures, read once for both questions asked of them: `(reds, ended)`. `reds` are the red scheduled runs of
+    the closure that holds, oldest first, empty when main is not red. `ended` is `[(reds, ended_by)]` for each that no
+    longer does, `ended_by` the passing scheduled run or the landing on a passing full gate that ended it."""
+    reds, ended = [], []
+    for e in events:
+        if _scheduled(e) and (e.get("payload") or {}).get("outcome") != OUTCOME_PASS:
+            reds.append(e)
+        elif reds and (_scheduled(e) or _merged_on_full_pass(e)):
+            ended.append((reds, e))
+            reds = []
+    return reds, ended
+
+
 def main_red(events: list) -> dict | None:
     """R39: the red scheduled run whose closure holds, or None. It holds from a scheduled run that did not pass until a
-    later scheduled run passes or a branch merges on a passing full gate of its tip."""
-    red = None
-    for e in events:
-        if _scheduled(e):
-            red = None if (e.get("payload") or {}).get("outcome") == OUTCOME_PASS else e
-        elif red is not None and _merged_on_full_pass(e):
-            red = None
-    return red
+    later scheduled run passes or a branch merges on a passing full gate of its tip. The newest, when there are
+    several."""
+    reds, _ended = _closures(events)
+    return reds[-1] if reds else None
+
+
+def ended_reds(events: list) -> dict:
+    """SEL-345 (Amendment 65.1): `{event id of a red scheduled run: the event that ended its closure}`, for every
+    closure that has ended. Every red run of a closure is a key, because its Issue names the first of them."""
+    return {red.get("event_id"): by for reds, by in _closures(events)[1] for red in reds}
 
 
 #: SEL-294 (AD-034-R72): on a scheduled run's record, the event ids of the finishes, recorded before it, whose merge

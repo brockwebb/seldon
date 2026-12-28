@@ -49,6 +49,7 @@ import click
 
 import seldon
 from seldon.commands import dispatch as S
+from seldon.commands import dispatch_gate as GATE
 from seldon.commands import dispatch_stations as ST
 from seldon.core import dispatch as D
 from seldon.core import events as EV
@@ -3660,6 +3661,7 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
             "merge": {k: v for k, v in merge.items() if k != "writes"}, **({"push_repos": pushes} if pushes else {}),
             **({"parts": parts} if parts is not None else {})}
     S._emit(project_dir, session_id, D.EVENT_FINISHED, done)
+    GATE.resolve_at_landing(project_dir, driver, database, domain_config, session_id, done)
     if merge["undeclared_writes"]:
         click.echo(f"undeclared writes by {task_id[:8]}: "
                    f"{', '.join(merge['undeclared_writes'])}", err=True)
@@ -3737,6 +3739,7 @@ def _finish_merged_parts_missing(project_dir, config, driver, database, domain_c
             "graph_state_observed": S._state_of(driver, database, task_id),
             "merge": {k: v for k, v in merge.items() if k != "writes"}}
     S._emit(project_dir, session_id, D.EVENT_FINISHED, done)
+    GATE.resolve_at_landing(project_dir, driver, database, domain_config, session_id, done)
     click.echo(f"MERGED {task_id[:8]} {finish.get('branch')} at {merge['commit'][:8]}, but Part(s) {missing} were not "
                f"recorded by the launch that merged, so it is blocked {PARTS_NOT_IN_MERGE}, not completed (SEL-111). "
                f"Fix: `seldon dispatch redrive {task_id[:8]}`", err=True)
@@ -3907,6 +3910,7 @@ def _finish_merged_unreturned(project_dir, config, driver, database, domain_conf
     done = {**finish, "ok": False, "outcome": "return_unfiled", "graph_state_observed": S._state_of(
         driver, database, task_id), "merge": {k: v for k, v in merge.items() if k != "writes"}}
     S._emit(project_dir, session_id, D.EVENT_FINISHED, done)
+    GATE.resolve_at_landing(project_dir, driver, database, domain_config, session_id, done)
     click.echo(f"MERGED {task_id[:8]} but its return is not filed, so it is blocked, not completed: {refusal}. Fix: "
                f"`seldon cc return {finish['source_file']}`; the next pass then completes it, or `seldon cc complete "
                f"{finish['source_file']}` does at once", err=True)
