@@ -647,7 +647,8 @@ def run_scheduled(project_dir: Path, cfg: dict, why: str, *, session_id: str | N
             say_reach(project_dir, reach, ev["event_id"], actor=actor, session_id=session_id)
     out = {"ok": result["ok"], "outcome": result["outcome"], "seconds": result["seconds"],
            "gate_run": ev["event_id"], "commit": main_sha, "failed_files": result["failed_files"],
-           "opened": False, "closed": False, "issue": None, "issues_resolved": [], "reach": reach, "budget": budget, "gate_record": rec}
+           "opened": False, "closed": False, "issue": None, "issues_resolved": [], "reach": reach, "budget": budget,
+           "gate_record": rec}
     files = result["failed_files"]
     named = ", ".join(files[:NAMED_FILES_CAP]) + (f" (+{len(files) - NAMED_FILES_CAP} more)"
                                                    if len(files) > NAMED_FILES_CAP else "")

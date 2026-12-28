@@ -613,7 +613,8 @@ def cut_over(project_dir: Path, *, back: bool = False) -> dict:
     Raises:
         CutOverRefused: There is no `dispatch:` block that loads, the pass lease is held, a session is in flight, the
             tree is dirty, the checkout is not on the configured branch, the placement is already the target, the store
-            is not an append to the existing ref, or the commit was refused. Nothing is written before the readiness checks pass.
+            is not an append to the existing ref, or the commit was refused. Nothing is written before the
+            readiness checks pass.
     """
     from seldon.core import dispatch as D
 

@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R39
+date: '2026-12-27'
+decided_by: cc:55cd85fd
+operator_stated: false
+receipts:
+- docs/evidence/main_red_issue_closes/open_issues.md
+- docs/design/AD-034_ADDENDUM_65_a_main_red_issue_closes_when_main_is_green.md
+reason: 'SEL-345, filing 315b0420: nothing closed a main_red Issue, 8 of the 9 open ones were about a red that had ended, and 5 of the 11 closures that ended did so by a landing, which the next scheduled run does not see'
+amendment:
+  clause: what becomes of the main_red Issue when its red ends
+  text: 'The `main_red` Issue is resolved when its red ends, and its `resolution_notes` name what ended it: the scheduled run that passed, or the task that landed on a passing full gate, with that gate. The scheduled run resolves it in the first case and the landing''s finish in the second. Every scheduled run, red or green, also resolves any `main_red` Issue whose red ended earlier and whose closing was missed, and names what ended that red, not itself. An Issue is matched to its red by its `gate_run`; one whose red still holds, or whose `gate_run` this store does not hold, is left as it is. A graph that cannot be read or written is said on stderr: the closure is lifted by the record, and the next scheduled run tries the Issue again.'
+written_by: seldon decision 0.1.0
+provisional_id: 3dddecd9e5c732fdcf6749d0a8312ca90131723f1e43221235cee43eca2700f0
