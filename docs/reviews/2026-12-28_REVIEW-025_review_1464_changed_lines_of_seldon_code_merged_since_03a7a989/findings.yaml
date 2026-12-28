@@ -1,0 +1,129 @@
+review:
+  repo: seldon
+  task: 2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989
+  review_file: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/redrive.py:235
+  summary: 'After a person redrove a merge-blocked task, a hold they then set was ignored: the next pass merged the kept branch
+    onto main. It held for a replaced reason and for a task taken to accepted and blocked again. awaiting_merge read only
+    redrives and finishes, and merge_redriven asked only whether the task was blocked. A hold now withdraws the redrive until
+    the next one.'
+  sources:
+  - L1-1
+  - L4-1
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989
+  test: tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_set_after_a_redrive_stops_the_merge_and_a_new_redrive_asks_for_it_again
+- id: F-02
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:5289
+  summary: 'Five other paths by which a pass lifts a block without being asked had the same fault: the re-gate of a red that
+    was main''s (which SEL-339 in this range lets run without a green main), the regate of a Stop gate that did not pass,
+    the re-merge after the classifier breaker, the landing of a dead supervisor''s branch and the automatic redrive. Each
+    merged or relaunched a task a person had blocked in their own words. All six paths now read one answer, redrive.held_by_hand.'
+  sources:
+  - this session, looking for L1-1's fault beside it
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989
+  test: tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_repair_of_mains_red_is_not_regated_over_a_hold_and_its_one_regate_is_not_spent
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:5275
+  summary: The re-gate of a main's red reads git's error exit (128) as no. A failed read is recorded as refused, base_not_on_main,
+    which is false, and that record spends the task's one automatic re-gate.
+  sources:
+  - L2-2
+  - L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-28_SEL-355_a_failed_git_read_spends_no_regate_and_a_redrive_and_the_alarm_use_the_readings_their_neighbours_use
+  test: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f03_a_git_read_that_failed_does_not_spend_the_tasks_one_regate
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/events.py:261
+  summary: cut_over_commit reads a cut-over commit that git cannot show as one that did not cut over. Where that commit is
+    the only trace, a new empty store may be made, though _history_elsewhere says an unknown answer raises.
+  sources:
+  - L2-3
+  class: other
+  disposition: queued
+  task: 2026-12-28_SEL-356_a_cut_over_git_cannot_show_is_an_error_and_a_long_option_with_one_dash_is_read
+  test: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f04_a_cut_over_commit_git_cannot_show_is_not_read_as_no_cut_over
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/redrive.py:172
+  summary: The redrive and the relaunch disagree on which finish is current. After a launch_failed or usage_limit that followed
+    a redriven merge block, the relaunch goes on in the kept tree, but a person's --fresh and --regate are refused as if no
+    merge had been blocked.
+  sources:
+  - L2-1
+  - L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-28_SEL-355_a_failed_git_read_spends_no_regate_and_a_redrive_and_the_alarm_use_the_readings_their_neighbours_use
+  test: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f05_a_person_can_name_the_route_after_a_launch_that_did_no_work
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:1396
+  summary: The signal guard looks for bash's long options with two dashes only. This machine's bash and sh also take -rcfile
+    FILE and -init-file FILE, and a pkill behind either, after -c or on stdin, goes through.
+  sources:
+  - L3-1
+  class: other
+  disposition: queued
+  task: 2026-12-28_SEL-356_a_cut_over_git_cannot_show_is_an_error_and_a_long_option_with_one_dash_is_read
+  test: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:1519
+  summary: The stuck alarm now counts a task file's static-check failures (no_header, model_not_in_lock), and dispatch.stuck_after_passes_by_criterion
+    refuses those names, so the alarm's threshold cannot be set under the name it prints.
+  sources:
+  - L8-1
+  class: other
+  disposition: queued
+  task: 2026-12-28_SEL-355_a_failed_git_read_spends_no_regate_and_a_redrive_and_the_alarm_use_the_readings_their_neighbours_use
+  test: docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f07_a_criterion_the_stuck_alarm_names_can_be_given_its_own_threshold
+- id: F-08
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:424
+  summary: A comment says a selected must_run file always runs under the budget. It is taken inside the budget, and since
+    SEL-337 after the recent failures, so it can be left out.
+  sources:
+  - L8-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a comment, which no test reads. The code does what AD-034 ADDENDUM 62 rules,
+    and a must_run file left out is named in always_left_out.'
+- id: F-09
+  severity: note
+  verdict: CONFIRMED
+  location: seldon.yaml:493
+  summary: coverage_map.max_age_s is validated and read by nothing since SEL-297.
+  sources:
+  - L8-3
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-019 F-10 records the same claim at the same place (docs/reviews/2026-12-24_REVIEW-019_review_1714_changed_lines_of_seldon_code_merged_since_303e2d47/findings.yaml).
+- id: F-10
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/controls.py:1384
+  summary: The signal guard is a reader of shell text that gains a rule per spelling.
+  sources:
+  - L7-1
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-021 F-09 records the same claim about the same guard (docs/reviews/2026-12-26_REVIEW-021_review_1382_changed_lines_of_seldon_code_merged_since_524382a4/findings.yaml).

@@ -1,0 +1,59 @@
+The red run, on the code as merged: this review's fixes set aside, both test files, 2026-12-28.
+Of the 4 that passed, 3 are controls and one is a `-norc` case the guard already refused (since taken out).
+
+E   AttributeError: module 'seldon.core.redrive' has no attribute 'held_by_hand'
+E   AttributeError: module 'seldon.core.redrive' has no attribute 'held_by_hand'
+E   AttributeError: module 'seldon.core.redrive' has no attribute 'held_by_hand'
+E   AssertionError: assert 1 == 0
+E   AttributeError: module 'seldon.core.redrive' has no attribute 'held_by_hand'
+E   AttributeError: module 'seldon.core.redrive' has no attribute 'held_by_hand'
+E   AttributeError: module 'seldon.core.redrive' has no attribute 'held_by_hand'
+E   AttributeError: module 'seldon.core.redrive' has no attribute 'held_by_hand'
+E   AssertionError: assert 1 == 0
+E   AssertionError: assert 1 == 0
+E   AssertionError: assert ['base_not_on_main'] == []
+E   assert None
+E   Failed: DID NOT RAISE <class 'seldon.core.events.EventStoreConfigError'>
+E   assert None
+E   assert None
+E   assert (None is not None)
+E   assert (None is not None)
+E   seldon.core.dispatch.DispatchConfigError: dispatch.stuck_after_passes_by_criterion must map refusal reasons to positive whole numbers of passes, got {'no_header': 2}
+E   assert None
+E   AssertionError: assert ('merged' == 'stop_gate_unpassed'
+E   AttributeError: module 'seldon.core.redrive' has no attribute 'held_by_hand'
+E   AssertionError: assert ([{'branch': '...88b93e', ...}] == []
+E   seldon.core.dispatch.DispatchConfigError: dispatch.stuck_after_passes_by_criterion must map refusal reasons to positive whole numbers of passes, got {'model_not_in_lock': 2}
+E   AssertionError: merged
+E   assert (2 == 1)
+E   AssertionError: merged
+E   assert (2 == 1)
+E   AssertionError: assert ([{'answers': ...386c2d', ...}] == []
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_is_a_reason_a_person_stored_and_no_redrive_has_answered[redriven_since]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_is_a_reason_a_person_stored_and_no_redrive_has_answered[before_the_finish]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_is_a_reason_a_person_stored_and_no_redrive_has_answered[none]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_green_work_the_breaker_blocked_is_not_merged_over_a_hold[a_person_holds_it]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_is_a_reason_a_person_stored_and_no_redrive_has_answered[the_pass]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_is_a_reason_a_person_stored_and_no_redrive_has_answered[replaced]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_is_a_reason_a_person_stored_and_no_redrive_has_answered[blocked_again_by_the_pass]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_is_a_reason_a_person_stored_and_no_redrive_has_answered[left]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_dead_supervisors_branch_is_not_landed_over_a_hold[a_person_holds_it]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_stop_the_pass_redrives_by_itself_is_not_redriven_over_a_hold[a_person_holds_it]
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f03_a_git_read_that_failed_does_not_spend_the_tasks_one_regate
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it[bash -rcfile /dev/null -c 'pkill claude']
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f04_a_cut_over_commit_git_cannot_show_is_not_read_as_no_cut_over
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it[echo 'pkill -f pytest' | sh -init-file /dev/null]
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it[bash -init-file /dev/null <<< 'pkill -f pytest']
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f05_a_person_can_name_the_route_after_a_launch_that_did_no_work[launch_failed]
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f05_a_person_can_name_the_route_after_a_launch_that_did_no_work[usage_limit]
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f07_a_criterion_the_stuck_alarm_names_can_be_given_its_own_threshold[no_header:Spend]
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f06_a_long_option_with_one_dash_is_read_as_the_shell_reads_it[bash -rcfile /dev/null <<< 'pkill -f pytest']
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_set_while_the_checks_run_stops_the_merge
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_is_a_reason_a_person_stored_and_no_redrive_has_answered[after_the_redrive]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_kept_work_whose_checks_now_pass_is_not_merged_over_a_hold_unless_a_person_names_it
+FAILED docs/reviews/2026-12-28_REVIEW-025_review_1464_changed_lines_of_seldon_code_merged_since_03a7a989/red_tests_queued.py::test_f07_a_criterion_the_stuck_alarm_names_can_be_given_its_own_threshold[model_not_in_lock]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_set_after_a_redrive_stops_the_merge_and_a_new_redrive_asks_for_it_again[blocked_again]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_hold_set_after_a_redrive_stops_the_merge_and_a_new_redrive_asks_for_it_again[the_reason_replaced]
+FAILED tests/test_a_hold_a_person_set_is_lifted_by_no_pass.py::test_a_repair_of_mains_red_is_not_regated_over_a_hold_and_its_one_regate_is_not_spent
+26 failed, 4 passed in 96.41s (0:01:36)
+EXIT 1
