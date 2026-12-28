@@ -1,3 +1,4 @@
+seq: 720
 event: accept
 id: seldon:AD-034-R79
 date: '2026-12-27'
@@ -27,3 +28,5 @@ consumer:
 - tests/test_a_merge_gate_runs_under_mains_settings_now.py
 written_by: seldon decision 0.1.0
 provisional_id: 57504e4511b8cb13bdf97d3edae9396d421547dbec3410589db2933f6718dab4
+prev_hash: 026abd54aae3041e98f9d68d49af22868856f974d7032aa101f7207b4c48b3b8
+record_hash: f8694adc5a44b5e13066efd4f974e3fba99e705d7992422149d2c979a9e677cc
