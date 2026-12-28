@@ -1,3 +1,4 @@
+seq: 714
 event: amend
 id: seldon:AD-034-R39
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: 'The `main_red` Issue is resolved when its red ends, and its `resolution_notes` name what ended it: the scheduled run that passed, or the task that landed on a passing full gate, with that gate. The scheduled run resolves it in the first case and the landing''s finish in the second. Every scheduled run, red or green, also resolves any `main_red` Issue whose red ended earlier and whose closing was missed, and names what ended that red, not itself. An Issue is matched to its red by its `gate_run`; one whose red still holds, or whose `gate_run` this store does not hold, is left as it is. A graph that cannot be read or written is said on stderr: the closure is lifted by the record, and the next scheduled run tries the Issue again.'
 written_by: seldon decision 0.1.0
 provisional_id: 3dddecd9e5c732fdcf6749d0a8312ca90131723f1e43221235cee43eca2700f0
+prev_hash: 6204f673f605d517d759d660381ebdb8f4419314c7dcba8a6f11c9bc483183a3
+record_hash: 3542951d451a6757d4c76320b4a2cdf28e2ca6a2ecb8f2e886ebab8ea96de00f

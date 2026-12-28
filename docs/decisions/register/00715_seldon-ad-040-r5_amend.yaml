@@ -1,3 +1,4 @@
+seq: 715
 event: amend
 id: seldon:AD-040-R5
 date: '2026-12-27'
@@ -12,3 +13,5 @@ amendment:
   text: The cut-over is for a project with a dispatcher. One whose seldon.yaml has no `dispatch:` block keeps its tracked store, and `seldon events cut-over`, with or without `--back` and `--dry-run`, refuses in one line that says so and changes nothing. If the project adopts a dispatcher it may then cut over. The tracked placement's code therefore stays for as long as a project without a dispatcher uses it, and not only until every listed repository has run a week clean.
 written_by: seldon decision 0.1.0
 provisional_id: fcc3a7801fa71eff1d1f9b72052d77105dd8fd302ace3cf3b7af3428836cc3fd
+prev_hash: 3542951d451a6757d4c76320b4a2cdf28e2ca6a2ecb8f2e886ebab8ea96de00f
+record_hash: de452247355e79e8048c96bdaa632cf2ff8815ff9695dac08421226b592332a7
