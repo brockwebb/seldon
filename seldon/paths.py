@@ -175,6 +175,42 @@ def resolve_system_standards() -> Optional[Path]:
     return None
 
 
+def configured_ontology_dir(configured_source: object, project_dir: Path) -> Path:
+    """The one folder a project's ``shared_ontology.source`` names, for every command that reads it.
+
+    AD-017-R1 (SEL-348, filing 2aa30e8a). An absolute source is itself. A relative one is counted from the
+    directory holding ``seldon.yaml``, never from the process CWD, and:
+
+    * one that stays inside the repository is the running tree's own folder, so a worktree can test a
+      vocabulary edit;
+    * one that leaves it (``../seldon/ontology``) is counted from the primary checkout, because a linked
+      worktree has no such sibling (`seldon.core.worktree.anchor`).
+
+    Args:
+        configured_source: The raw ``shared_ontology.source`` value; not empty.
+        project_dir: Directory containing the project's ``seldon.yaml``.
+
+    Returns:
+        The folder named, whether or not it exists: what to do about a missing one is the caller's.
+    """
+    source = Path(str(configured_source)).expanduser()
+    if source.is_absolute():
+        return source
+
+    from seldon.core import worktree as WT  # here, so that importing this module costs no dispatcher module
+
+    project = Path(project_dir).resolve()
+    named = Path(os.path.normpath(project / source))
+    top = WT.git(project, "rev-parse", "--show-toplevel") if project.is_dir() else None
+    if top is None or top.returncode != 0:
+        return named  # outside a git work tree there is no other checkout to mean
+    root = Path(top.stdout.strip()).resolve()
+    if named.is_relative_to(root):
+        return named
+    # The project's own place below the root is kept: `seldon.yaml` need not be at the top of its repository.
+    return Path(os.path.normpath(WT.anchor(root) / project.relative_to(root) / source))
+
+
 def resolve_ontology_root(
     configured_source: object, project_dir: Path
 ) -> Optional[Path]:
@@ -187,14 +223,14 @@ def resolve_ontology_root(
       is the only form that is correct in every checkout of the same
       repository — an absolute path baked into committed config names one
       developer's clone, so a git worktree silently reads the *main* checkout's
-      vocabulary and cannot test a vocabulary edit at all. Relative sources are
-      joined to ``project_dir`` (the directory holding ``seldon.yaml``), not to
-      the process CWD, so the answer does not depend on where the command was
-      launched from.
+      vocabulary and cannot test a vocabulary edit at all.
+      :func:`configured_ontology_dir` says which folder a relative source names.
     * The configured tree may be absent — a moved or renamed checkout, or a
       config with no ``shared_ontology.source`` at all. Rather than failing with
       "cannot locate vocabulary file", fall back to the tree that ships beside
-      the installed package (:func:`ontology_source_candidates`).
+      the installed package (:func:`ontology_source_candidates`). Only
+      ``seldon ontology ingest`` takes this fallback, and it says so; a check
+      reads the named folder or none (AD-017-R2).
 
     Neither half subsumes the other. The fallback alone does not fix the
     worktree case, because the hardcoded main-checkout path *exists* and so is
@@ -210,9 +246,7 @@ def resolve_ontology_root(
         neither the configured source nor any derived candidate exists.
     """
     if configured_source:
-        candidate = Path(str(configured_source)).expanduser()
-        if not candidate.is_absolute():
-            candidate = Path(project_dir) / candidate
+        candidate = configured_ontology_dir(configured_source, project_dir)
         if candidate.is_dir():
             return candidate.resolve()
 

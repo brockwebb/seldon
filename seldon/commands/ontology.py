@@ -177,16 +177,15 @@ def _resolve_vocabulary_paths() -> list[Path]:
        precedence over config (used in tests and CI scripts).
     2. Project seldon.yaml shared_ontology.vocabularies, joined to the ontology
        root that :func:`seldon.paths.resolve_ontology_root` derives from
-       shared_ontology.source and the project directory. A *relative* source is
-       resolved against the directory holding seldon.yaml, and an absent source
-       tree falls back to the ontology tree shipped beside the installed
-       package — see that function for why both halves are required.
+       shared_ontology.source and the project directory. An absent source tree
+       falls back to the ontology tree shipped beside the installed package, and
+       the fallback is said on stderr (AD-017-R2).
     3. Error with instructions
 
     Returns list of existing vocabulary paths in config order.
     """
     from seldon.config import load_project_config
-    from seldon.paths import DEFAULT_VOCABULARIES, resolve_ontology_root
+    from seldon.paths import DEFAULT_VOCABULARIES, configured_ontology_dir, resolve_ontology_root
 
     # Env var override takes precedence — enables test isolation and CI use.
     # Note this variable names a single vocabulary FILE here, whereas
@@ -211,6 +210,14 @@ def _resolve_vocabulary_paths() -> list[Path]:
             vocabs = shared.get("vocabularies") or list(DEFAULT_VOCABULARIES)
             existing = [p for p in (root / v for v in vocabs) if p.exists()]
             if existing:
+                source = shared.get("source")
+                named = configured_ontology_dir(source, project_dir) if source else None
+                if named is not None and not named.is_dir():
+                    click.echo(
+                        f"Warning: shared_ontology.source names {named}, which does not exist; "
+                        f"reading the vocabulary shipped with seldon instead: {root}",
+                        err=True,
+                    )
                 return existing
     except FileNotFoundError:
         pass

@@ -35,6 +35,7 @@ from seldon.config import (
     get_neo4j_driver,
     get_sections_dir,
     get_shared_ontology_sources,
+    missing_shared_ontology_dir,
     ONTOLOGY_MASTER_DB,
 )
 from seldon.core import tracked_dirs as TD
@@ -1217,8 +1218,19 @@ def check_glossary(project_dir: Path, config: dict = None) -> CheckResult:
     cfg = config or {}
 
     # --- Path 1: shared_ontology (preferred) --------------------------------
-    vocab_paths = get_shared_ontology_sources(cfg)
+    vocab_paths = get_shared_ontology_sources(cfg, project_dir)
     if vocab_paths:
+        missing = missing_shared_ontology_dir(cfg, project_dir)
+        if missing:
+            # No other vocabulary is read in its place: a pass would then be about rules the project did not name.
+            return CheckResult(
+                name="Glossary",
+                symbol="warn",
+                summary=(
+                    f"shared_ontology.source names {missing}, which does not exist — vocabulary enforcement "
+                    "skipped. Correct shared_ontology.source in seldon.yaml."
+                ),
+            )
         rule_paths = find_vocabulary_rule_files(vocab_paths)
         if not rule_paths:
             return CheckResult(

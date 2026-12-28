@@ -313,33 +313,33 @@ def get_sections_dir(config: dict, project_dir: Optional[Path] = None) -> Path:
     return base / "paper" / "sections"
 
 
-def get_shared_ontology_source(config: dict) -> Optional[Path]:
-    """Return resolved path to first vocabulary file from shared_ontology config, or None.
+def get_shared_ontology_source(config: dict, project_dir: Path) -> Optional[Path]:
+    """The first of :func:`get_shared_ontology_sources`, or None."""
+    return next(iter(get_shared_ontology_sources(config, project_dir)), None)
 
-    Reads shared_ontology.source (base directory) and shared_ontology.vocabularies[0]
-    (filename) from the project config and returns their joined path.
+
+def get_shared_ontology_sources(config: dict, project_dir: Path) -> list[Path]:
+    """Every vocabulary file the project's shared_ontology config names, whether or not it exists.
+
+    `seldon.paths.configured_ontology_dir` says which folder shared_ontology.source is; `project_dir` is the
+    directory holding seldon.yaml. Empty when the project names no source or no vocabularies.
     """
-    shared = config.get("shared_ontology")
-    if not shared:
-        return None
-    source = shared.get("source", "")
-    vocabs = shared.get("vocabularies", [])
-    if not source or not vocabs:
-        return None
-    return Path(source) / vocabs[0]
+    from seldon.paths import configured_ontology_dir
 
-
-def get_shared_ontology_sources(config: dict) -> list[Path]:
-    """Return resolved paths to all vocabulary files from shared_ontology config.
-
-    Reads shared_ontology.source (base directory) and shared_ontology.vocabularies
-    (list of filenames) from the project config. Returns all paths that exist on disk.
-    """
-    shared = config.get("shared_ontology")
-    if not shared:
-        return []
-    source = shared.get("source", "")
-    vocabs = shared.get("vocabularies", [])
+    shared = config.get("shared_ontology") or {}
+    source, vocabs = shared.get("source"), shared.get("vocabularies")
     if not source or not vocabs:
         return []
-    return [Path(source) / v for v in vocabs]
+    root = configured_ontology_dir(source, project_dir)
+    return [root / v for v in vocabs]
+
+
+def missing_shared_ontology_dir(config: dict, project_dir: Path) -> Optional[Path]:
+    """The folder shared_ontology.source names when it is not there, else None (also when none is named)."""
+    from seldon.paths import configured_ontology_dir
+
+    source = (config.get("shared_ontology") or {}).get("source")
+    if not source:
+        return None
+    root = configured_ontology_dir(source, project_dir)
+    return None if root.is_dir() else root
