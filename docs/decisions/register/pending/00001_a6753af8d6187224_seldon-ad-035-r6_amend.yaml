@@ -1,0 +1,15 @@
+event: amend
+id: seldon:AD-035-R6
+date: '2026-12-27'
+decided_by: cc:441aecbc
+operator_stated: false
+receipts:
+- docs/evidence/served_model_of_a_session/replay.md
+- docs/evidence/served_model_of_a_session/prediction.md
+- docs/design/AD-035_ADDENDUM_04_a_session_is_judged_by_the_model_that_served_its_own_turns.md
+reason: 'SEL-346, filing b6229eb2: a subagent''s tokens decided the session''s model and finished work was blocked model_substituted; over 3,067 kept launches the new reading differs on that one alone'
+amendment:
+  clause: how the served model of a call is read
+  text: 'Where the call''s stream is held, as it is for every dispatched session, the served model is read from the session''s own turns: the `assistant` records with no `parent_tool_use_id`, leaving out those the CLI wrote itself under the name `<synthetic>`. If any own turn was served by a model other than the one requested, the session is `model_substituted` and the receipt names that model. A model that served only subagents or side calls is listed in `side_models` and decides nothing. A session whose own turns name no model, and a call of which only the envelope is held, are read from the envelope as before. A session with no result object still has no receipt.'
+written_by: seldon decision 0.1.0
+provisional_id: a6753af8d6187224ab80a0b85134d6d6249ce1c02d8e11662294dc7a93d6dc09
