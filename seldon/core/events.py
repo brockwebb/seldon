@@ -246,20 +246,27 @@ def cut_over_commit(git) -> Optional[str]:
     """The newest commit of HEAD's history that made the cut-over, or None (SEL-341, REVIEW-024 F-04).
 
     `git log --grep` finds the phrase anywhere in a message, so a later commit that quotes it matches too. The one meant
-    has it as its subject and set the placement: its seldon.yaml says `common_dir` and its first parent's does not.
+    has it as its subject and set the placement: its seldon.yaml says `common_dir` and its first parent's does not. A root
+    commit that says it set it, having no parent. A parent that a shallow clone lacks leaves the answer unknown (SEL-356,
+    REVIEW-025 F-04).
 
     Args:
         git: Runs one git command in the project and returns `(exit code, stdout, stderr)`, both as text.
 
     Raises:
-        EventStoreConfigError: `git log` failed, so the answer is unknown.
+        EventStoreConfigError: `git log` failed, or git cannot read such a commit or its parent, so the answer is unknown.
     """
     import yaml
 
-    def common(rev: str) -> bool:
-        code, text, _ = git("show", f"{rev}:./seldon.yaml")
+    def common(rev: str, whose: str) -> bool:
+        code, text, err = git("show", f"{rev}:./seldon.yaml")
+        if code != 0:                                                # no such file there, or a commit git cannot read
+            listed, held, why = git("ls-tree", rev, "--", "./seldon.yaml")
+            if listed != 0 or held.strip():
+                raise EventStoreConfigError(f"git cannot read seldon.yaml in {whose}: {(why or err).strip()}")
+            return False
         try:
-            loaded = yaml.safe_load(text) if code == 0 else None
+            loaded = yaml.safe_load(text)
         except yaml.YAMLError:                                       # a version nobody could load set no placement
             return False
         block = loaded.get(CONFIG_BLOCK) if isinstance(loaded, dict) else None
@@ -270,7 +277,15 @@ def cut_over_commit(git) -> Optional[str]:
         raise EventStoreConfigError(f"git log failed: {err.strip()}")
     for line in out.splitlines():
         commit, _, subject = line.partition(" ")
-        if subject.startswith(CUT_OVER_SUBJECT) and common(commit) and not common(f"{commit}^"):
+        if not subject.startswith(CUT_OVER_SUBJECT) or not common(commit, commit):
+            continue
+        # The commit's own text names its parents. `git log` and `commit^` leave out the ones a shallow clone lacks.
+        code, raw, err = git("cat-file", "commit", commit)
+        if code != 0:
+            raise EventStoreConfigError(f"git cannot read {commit}: {err.strip()}")
+        root = "\nparent " not in raw.partition("\n\n")[0]
+        if root or not common(f"{commit}^", f"the parent of {commit} (in a shallow clone, `git fetch --unshallow` "
+                                            f"brings it)"):
             return commit
     return None
 
@@ -284,7 +299,8 @@ def _history_elsewhere(project_path: Path) -> bool:
     other history, and its first append creates the store.
 
     Raises:
-        EventStoreConfigError: `git log` failed, so the answer is unknown; a guess either way could fork the log.
+        EventStoreConfigError: git could not read the history, so the answer is unknown; a guess either way could fork
+            the log.
     """
     if store_in_tree(project_path):
         return False

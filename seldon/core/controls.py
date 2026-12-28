@@ -1057,6 +1057,10 @@ _JOINED_VALUE_SHELLS = ("zsh", "ksh")
 #: SEL-341 (REVIEW-024 F-05): the long options whose value is the next word, by shell. macOS's `sh` is bash. dash and
 #: ksh refuse all three, and no shell here takes a `=value` (`docs/evidence/guard_signals/sel341.md`).
 _LONG_VALUE_OPTIONS = {"bash": ("--rcfile", "--init-file"), "sh": ("--rcfile", "--init-file"), "zsh": ("--emulate",)}
+#: SEL-356 (REVIEW-025 F-06): the long options this machine's bash and `sh` list in `--help`. Ahead of the first short
+#: option each may have one dash or two; after it, one dash is letters (`docs/evidence/guard_signals/sel356.md`).
+_BASH_LONG_NAMES = ("debug", "debugger", "dump-po-strings", "dump-strings", "help", "init-file", "login", "noediting",
+                    "noprofile", "norc", "posix", "protected", "rcfile", "restricted", "verbose", "version", "wordexp")
 #: Shell words that stand before a command on its own line (bash manual, "Compound Commands").
 _SHELL_KEYWORDS = ("coproc", "do", "then", "else", "elif", "if", "while", "until", "!", "{")
 #: SEL-317 (REVIEW-021 F-05): options whose value is the words of a command, up to a `;` or a `{} +` (find(1), fd(1)).
@@ -1381,6 +1385,18 @@ def _changed_names(program: str | None, args: list) -> set:
     return joined | {m.group(0) for m in (re.match(r"\w+", a) for a in args) if m}
 
 
+def _past_long_names(shell: str, args: list) -> list:
+    """A shell's arguments from the first that is not one of bash's long options, their values passed too. bash reads
+    them before any short option, so what this returns may be read as letters (SEL-356). Other shells have none."""
+    at = 0
+    while shell in ("bash", "sh") and at < len(args):
+        name = re.fullmatch(r"--?([a-z][a-z-]*)", args[at])
+        if not name or name.group(1) not in _BASH_LONG_NAMES:
+            break
+        at += 1 + (f"--{name.group(1)}" in _LONG_VALUE_OPTIONS[shell])
+    return args[at:]
+
+
 def _first_operand(shell: str, args: list, at: int = 0) -> int:
     """Where a shell's options, read from `args[at]`, end: the index of its first operand, or `len(args)`. After a `-c`
     that operand is the script, without one it is the script file (POSIX `sh`; SEL-332, REVIEW-023 F-02).
@@ -1515,6 +1531,7 @@ def _signal_reach(command: str, own: dict, fed_names: dict | None = None, level:
                 feed = fed_any(w[1:] for w in done if w.startswith(_READS) and not w[1:].startswith(f"$__{_BODY}"))
             fed_names.update((a, feed) for a in args if not a.startswith("-"))
         elif program in _SHELLS:
+            args = _past_long_names(program, args)
             at = next((k for k, a in enumerate(args) if re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", a)), None)
             script_at = len(args) if at is None else _first_operand(program, args, at)
             if script_at < len(args):
