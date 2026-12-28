@@ -50,8 +50,9 @@ class R41Refused(ValueError):
 
 
 class StateMoved(ValueError):
-    """REVIEW-018 F-01: another writer changed the artifact's state after the caller read it, so the caller's transition
-    was refused and nothing was written. A ValueError, as every other refused transition is."""
+    """REVIEW-018 F-01: another writer changed the artifact's state after the caller read it (or, REVIEW-026 F-01, set
+    what the caller's `guard` refuses), so the caller's transition was refused and nothing was written. A ValueError, as
+    every other refused transition is."""
 
 
 def _now_iso() -> str:
@@ -98,7 +99,7 @@ class PlannedWrite:
 
 def commit_writes(
     project_dir: Path, driver: Driver, database: str, writes: Sequence[PlannedWrite],
-    expect: Optional[Dict[str, str]] = None,
+    expect: Optional[Dict[str, str]] = None, guard: Optional[Callable[[], Optional[str]]] = None,
 ) -> None:
     """Append every planned event in one ledger write, then project them in order.
 
@@ -113,17 +114,23 @@ def commit_writes(
     lock. An artifact the log holds no state for is not checked. Prior art: compare-and-set, the validation step of
     optimistic concurrency control (Kung and Robinson 1981) made atomic with its write.
 
+    ``guard`` (REVIEW-026 F-01) is the same validation for a condition other than a state: called under that lock, it
+    returns why the write must not be made, or None. It reads the store and writes nothing.
+
     Raises:
-        StateMoved: An artifact in ``expect`` is no longer in the state named.
+        StateMoved: An artifact in ``expect`` is no longer in the state named, or ``guard`` returned a reason.
     """
     store = _events_path(project_dir)
-    if expect and store.exists():       # a missing store is `append_events`' refusal; taking its lock would create it
+    if (expect or guard) and store.exists():    # a missing store is `append_events`' refusal; its lock would create it
         with store_lock(store):
-            for artifact_id, state in expect.items():
+            for artifact_id, state in (expect or {}).items():
                 now = last_state(store, artifact_id)
                 if now is not None and now != state:
                     raise StateMoved(f"{artifact_id[:8]} is {now}; it was {state} when it was read. Nothing was "
                                      f"written.")
+            refused = guard() if guard else None
+            if refused:
+                raise StateMoved(f"{refused}. Nothing was written.")
             append_events(project_dir, [w.event for w in writes])
     else:
         append_events(project_dir, [w.event for w in writes])
@@ -947,6 +954,7 @@ def transition_task(
     block_reason: Optional[str] = None,
     completion: Optional[Dict[str, Any]] = None,
     compare: bool = False,
+    guard: Optional[Callable[[], Optional[str]]] = None,
 ) -> List[str]:
     """Transition a ResearchTask and append its events in one ledger write.
 
@@ -958,6 +966,7 @@ def transition_task(
     ``compare`` (REVIEW-018 F-01): refuse with :class:`StateMoved` when the task has left ``current_state`` since the
     caller read it. For a caller that would otherwise write over a person's act: every move the dispatcher makes of a
     task it launches (towards work, and since REVIEW-019 F-01 its finish's `blocked` and `completed`).
+    ``guard`` is :func:`commit_writes`'.
 
     SEL-342 (AD-036 ADDENDUM 36): a superseded task's open filings go to the task that replaces it, in the same append.
     It is done here, so every command that supersedes does it.
@@ -986,7 +995,8 @@ def transition_task(
             writes.append(plan_update_artifact(
                 project_dir=project_dir, driver=driver, database=database, artifact_id=new_id,
                 properties={returns.PROPERTY: carried.value}, actor=actor, authority=authority, session_id=session_id))
-    commit_writes(project_dir, driver, database, writes, expect={artifact_id: current_state} if compare else None)
+    commit_writes(project_dir, driver, database, writes, expect={artifact_id: current_state} if compare else None,
+                  guard=guard)
     if carried is not None:
         warnings = [*warnings, *carried.lines, *returns.settle_carry(project_dir, new_id, carried, actor)]
     if current_state == "in_progress":

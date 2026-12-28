@@ -1064,13 +1064,15 @@ def merge_extra(project_dir, task_id: str, finish: dict, stem: str) -> dict:
     return extra
 
 
-def _reopen(project_dir, driver, database, domain_config, session_id, task_id: str) -> bool:
+def _reopen(project_dir, driver, database, domain_config, session_id, task_id: str, held: str | None = None) -> bool:
     """Walk a blocked task whose kept work is about to be merged back to `in_progress`. False, and said, when it left
-    `blocked` after the caller read it (REVIEW-018 F-01): work a person has just withdrawn is not merged."""
+    `blocked` after the caller read it (REVIEW-018 F-01): work a person has just withdrawn is not merged. Nor is work a
+    person holds (REVIEW-026 F-01, `redrive.unless_held`), but over `held`, the hold a person's own command lifts."""
     try:
         S.transition_task(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
                           artifact_id=task_id, current_state="blocked", new_state="in_progress", actor=S.ACTOR,
-                          authority="accepted", session_id=session_id, compare=True)
+                          authority="accepted", session_id=session_id, compare=True,
+                          guard=RD.unless_held(project_dir, task_id, over=held))
     except StateMoved as exc:
         click.echo(f"not merged: {exc}", err=True)
         return False
@@ -1078,22 +1080,22 @@ def _reopen(project_dir, driver, database, domain_config, session_id, task_id: s
 
 
 def land_lost(project_dir, driver, database, domain_config, session_id, cfg, task_id: str, name: str,
-              landing: dict, under_lock: bool, finish_extra: dict | None = None) -> bool:
+              landing: dict, under_lock: bool, finish_extra: dict | None = None, held: str | None = None) -> bool:
     """Hand a dead supervisor's green branch to the merge round, under the caller's pass lease (AD-037-R30).
 
     The round's rule for evidence is its own and unchanged: a full-tier `gate_run` pass for the exact tree is used,
     otherwise the gate runs. So no caller may hold the filing lock (AD-034-R18): since SEL-276 the pass lands after it
     releases it. `under_lock` is the refusal for one that does: with no record for the tip yet,
     `record_ready_under_lock` writes `gate_record_pending` and this returns False. A `blocked` task
-    is walked back to `in_progress` first, as the breaker's re-merge and the regate do. Returns whether it was handed
-    to the merge round (merged, or blocked again by it with its own reason)."""
+    is walked back to `in_progress` first, as the breaker's re-merge and the regate do; `held` is `_reopen`'s. Returns
+    whether it was handed to the merge round (merged, or blocked again by it with its own reason)."""
     from seldon.config import load_project_config
     project_dir = Path(project_dir)
     wt = project_dir / landing["worktree"]
     if under_lock and not record_ready_under_lock(project_dir, cfg, wt, task_id, session_id, by="supervisor_lost"):
         return False
     if landing.get("state") == "blocked":
-        if not _reopen(project_dir, driver, database, domain_config, session_id, task_id):
+        if not _reopen(project_dir, driver, database, domain_config, session_id, task_id, held=held):
             return False
     finish = {"task_id": task_id, "source_file": landing["source_file"],
               "child_session_id": landing["child_session_id"], "exit_code": landing["exit_code"],
@@ -1111,8 +1113,9 @@ def land_lost(project_dir, driver, database, domain_config, session_id, cfg, tas
 
 def lost_candidates(project_dir, driver, database, cfg, pending_only: bool) -> list:
     """Blocked tasks whose last finish is a dead holder's (`LOST_OUTCOMES`) and which R30 would land now. With
-    `pending_only`, only those this pass's stale path found landable and left waiting on the gate record. Not one a
-    person holds (`redrive.held_by_hand`)."""
+    `pending_only`, only those this pass's stale path found landable and left waiting on the gate record, and not one a
+    person holds. `held` is the hold there is (`redrive.held_by_hand`), which `seldon dispatch regate` lifts by naming
+    the task (REVIEW-026 F-02)."""
     from seldon.core.events import read_events
     last, events = {}, read_events(project_dir)
     for e in events:
@@ -1125,13 +1128,14 @@ def lost_candidates(project_dir, driver, database, cfg, pending_only: bool) -> l
             continue
         if pending_only and not (fin.get("landing") or {}).get("pending"):
             continue
-        if S._state_of(driver, database, task_id) != "blocked" or RD.held_by_hand(events, task_id):
+        held = RD.held_by_hand(events, task_id)
+        if S._state_of(driver, database, task_id) != "blocked" or (held and pending_only):
             continue
         stem = Path(fin["source_file"]).stem
         lease = D.read_lease(D.worktree_lease_path(project_dir, cfg, stem))
         landing = lost_landing(project_dir, cfg, driver, database, task_id, fin.get("child_session_id"), stem,
                                fin["source_file"], lease.get("model_spec"))
-        out.append({"task_id": task_id, "finish": fin, "landing": landing})
+        out.append({"task_id": task_id, "finish": fin, "landing": landing, "held": held})
     return out
 
 
@@ -2367,7 +2371,10 @@ def _finish_launch_failed(project_dir, config, driver, database, domain_config, 
              finish.get("exit_code"), finish["log_path"],
              reason=S.block_reason("launch_failed", finish.get("exit_code"), finish["log_path"]))
     if S._state_of(driver, database, task_id) == "blocked":
-        R.redrive(project_dir, driver, database, domain_config, task_id, actor=S.ACTOR, session_id=session_id)
+        try:
+            R.redrive(project_dir, driver, database, domain_config, task_id, actor=S.ACTOR, session_id=session_id)
+        except R.RedriveRefused as exc:         # REVIEW-026 F-03: a person blocked it while its launch was failing
+            click.echo(str(exc), err=True)
     after = S._state_of(driver, database, task_id)
     _record_kept(project_dir, session_id, finish, "launch_failed", line)
     _reconcile_at_finish(project_dir, config, driver, database, domain_config, session_id, finish, "launch_failed")
@@ -5285,11 +5292,7 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
         if state != "blocked":
             click.echo(f"regate: {tid[:8]} is {state}, not blocked, since its checks started; not merged", err=True)
             continue
-        now_held = RD.held_by_hand(read_events(project_dir), tid)
-        if now_held and now_held != held:
-            click.echo(f"regate: {tid[:8]} was held since its checks started ({now_held[:200]}); not merged", err=True)
-            continue
-        if not _reopen(project_dir, driver, database, domain_config, session_id, tid):
+        if not _reopen(project_dir, driver, database, domain_config, session_id, tid, held=held):
             continue
         finish = {**fin, "regate": {"regate_id": record["regate_id"],
                                     "checks": [r["command"] for r in record["checks"]]}}
@@ -5355,7 +5358,8 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
             why = f"the kept worktree {fin.get('worktree')} is gone, so there is nothing to re-gate"
         if not due["due"] and not refused:
             continue
-        if S._state_of(driver, database, tid) != "blocked" or RD.held_by_hand(events, tid):
+        # Read anew: the record below spends the one re-gate, and `events` is as old as the reading of the runs above.
+        if S._state_of(driver, database, tid) != "blocked" or RD.held_by_hand(read_events(project_dir), tid):
             continue
         if refused:
             merge = fin.get("merge") or {}

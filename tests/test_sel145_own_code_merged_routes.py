@@ -65,7 +65,7 @@ def test_dispatch_regate_whose_merge_changed_seldons_own_code_exits_0_and_commit
         monkeypatch.setattr(W, "regate", own_code_merge)
     else:
         monkeypatch.setattr(W, "lost_candidates", lambda *a, **k: [
-            {"task_id": tid, "finish": {"outcome": "holder_gone"},
+            {"task_id": tid, "finish": {"outcome": "holder_gone"}, "held": None,
              "landing": {"landable": True, "stem": "sel145_regate", "missing": []}}])
         monkeypatch.setattr(W, "land_lost", own_code_merge)
     pushed: list = []

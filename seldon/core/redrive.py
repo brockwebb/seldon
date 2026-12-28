@@ -254,6 +254,21 @@ def held_by_hand(events: list, task_id: str) -> str | None:
     return held or None
 
 
+def unless_held(project_dir: Path, task_id: str, over: str | None = None):
+    """REVIEW-026 F-01: the `guard` of a write by which the dispatcher takes a task out of `blocked`
+    (`artifacts.commit_writes`): why not, when a person holds the task, else None.
+
+    It is asked under the store's lock, with the write. A path that reads the hold before its work is only sparing itself
+    the work: the merge of the task before it, a gate or a probe can take hours, and a hold set in that time stands too.
+    `over` is the hold a person's own command named the task over, which that command lifts; a newer one stands."""
+    from seldon.core.events import read_events
+
+    def held() -> str | None:
+        now = held_by_hand(read_events(Path(project_dir)), task_id)
+        return f"{task_id[:8]} is held by a person ({now[:200]})" if now and now != over else None
+    return held
+
+
 def awaiting_merge(events: list, task_id: str) -> dict | None:
     """The `dispatch_redrive` that asked for this task's kept branch to be merged and that no finish has answered: what
     the next pass takes up. A later redrive (a fresh start) replaces it, and a hold a person set after it withdraws it."""
@@ -309,11 +324,13 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
 
     Raises:
         RedriveRefused: When the task does not exist, is not `blocked`, already waits for the pass to merge its kept
-            branch, or cannot take the route `ask` names.
+            branch, or cannot take the route `ask` names; or when the dispatcher redrives by itself a task a person
+            holds (:func:`unless_held`; a declared block it lifts for its waits comes with its `stop`).
     """
     from seldon.core.artifacts import StateMoved, commit_writes, ledger_only, plan_task_transition, plan_update_artifact
-    from seldon.core.events import append_event, make_event, read_events
+    from seldon.core.events import make_event, read_events
 
+    guard = unless_held(project_dir, task_id) if actor == DISPATCHER and stop is None else None
     with driver.session(database=database) as s:
         row = s.run("MATCH (t:ResearchTask {artifact_id: $id}) RETURN t.state AS state, t.claimed_by AS claimed_by, "
                     "t.source_file AS source_file, t.block_reason AS block_reason", id=task_id).single()
@@ -339,8 +356,12 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
                                      f"{route['branch']} on a new gate (`--fresh` starts it again in a new tree)")
             # Nothing is cleared: the task leaves `blocked` when the pass takes its branch to the merge round.
             payload.update({"cleared_claim": None, "cleared_block_reason": None})
-            append_event(Path(project_dir), make_event(event_type=EVENT_REDRIVE, actor=actor, authority="accepted",
-                                                       payload=payload, session_id=session_id))
+            asked = ledger_only(make_event(event_type=EVENT_REDRIVE, actor=actor, authority="accepted",
+                                           payload=payload, session_id=session_id))
+            try:
+                commit_writes(project_dir, driver, database, [asked], guard=guard)
+            except StateMoved as exc:
+                raise RedriveRefused(f"not redriven: {exc}") from exc
             return payload
     # The claim first: an `accepted` task still carrying `claimed_by` would read as in flight to anything that keys
     # on the marker rather than the state. All three lines are planned (the transition validated) before the first
@@ -355,7 +376,7 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
                                           current_state="blocked", new_state="accepted", actor=actor,
                                           authority="accepted", session_id=session_id)
     try:
-        commit_writes(project_dir, driver, database, writes + transition, expect={task_id: "blocked"})
+        commit_writes(project_dir, driver, database, writes + transition, expect={task_id: "blocked"}, guard=guard)
     except StateMoved as exc:                               # REVIEW-018 F-01: withdrawn, say, since the read above
         raise RedriveRefused(f"not redriven: {exc}") from exc
     return payload

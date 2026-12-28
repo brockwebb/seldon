@@ -2223,7 +2223,7 @@ def dispatch_regate(task):
                                                   f"cannot be landed: {'; '.join(landing['missing'])}")
                         W.land_lost(project_dir, driver, database, domain_config, session_id, cfg, task_id,
                                     W._task_name(driver, database, task_id) or landing["stem"], landing,
-                                    under_lock=False)
+                                    under_lock=False, held=lost[0]["held"])
                         _record_and_push(project_dir, config, cfg)
                         click.echo(f"landed {task_id[:8]}: its supervisor died after its session finished green; "
                                    f"handed to the merge path (AD-037-R30)")
