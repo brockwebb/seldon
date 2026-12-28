@@ -1,3 +1,4 @@
+seq: 718
 event: accept
 id: seldon:AD-017-R1
 date: '2026-12-27'
@@ -30,3 +31,5 @@ consumer:
 - tests/test_an_ontology_path_means_one_place.py
 written_by: seldon decision 0.1.0
 provisional_id: 130c3be6bf6e8e939625967bd85774d014c8eb1d8f64bc3d18e25016590fa81d
+prev_hash: a4ed8dbd0aafa68d9b7c6f26e4436667a1dc89c0882e409e563d9eefe69db4f0
+record_hash: 198243f23942fd55ffe7c499589363f12e68f1decd79895fb24f9a7842848f09
