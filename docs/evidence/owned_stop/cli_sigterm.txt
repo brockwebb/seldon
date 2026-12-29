@@ -1,0 +1,9 @@
+2.1.358 (Claude Code)
+CLI pid 75703, group 75703
+SIGTERM to the CLI's group: exit 143 after 0.1 s
+  earlier call, setsid      group its own, parent 1 (its shell has ended) | STILL RUNS
+  earlier call, background  group the shell`s, parent 1 (its shell has ended) | STILL RUNS
+  running call, setsid      group its own, parent alive | gone
+  running call, background  group the shell`s, parent alive | gone
+  running call, foreground  group the shell`s, parent alive | gone
+left by this script after its own cleanup: 0

@@ -60,6 +60,7 @@ from seldon.core import interruption as INT
 from seldon.core import kept_events as KE
 from seldon.core import merge_rule as MR
 from seldon.core import optimistic as OP
+from seldon.core import own_processes as OWN
 from seldon.core import redrive as RD
 from seldon.core import step_times as STEPS
 from seldon.core import usage_limit as UL
@@ -150,6 +151,8 @@ def recorded_inspector(inspector, project_dir: Path, task_id: str, child_session
 
 #: SEL-068: the worktree lease's field naming the inspected session's own process group.
 SESSION_PGID_FIELD = "session_pgid"
+#: SEL-364 (AD-034-R81): when that process started (`_process_started`). A pid is given again; the two together are not.
+SESSION_STARTED_FIELD = "session_started"
 
 #: `dispatch_finished.outcome` values this module writes, beside the serial `ok` boolean.
 OUTCOMES = ("merged", "session_failed", "merge_blocked", "worktree_add_failed",
@@ -812,7 +815,7 @@ def left_inplace_session(project_dir, cfg, child_session_id: str | None) -> dict
         click.echo(f"STALE: process group {pid} is alive but is not shown to be session {child_session_id}; not "
                    f"signalled", err=True)
         return {}
-    return {"supervising": True, SESSION_PGID_FIELD: pid}
+    return {"supervising": True, SESSION_PGID_FIELD: pid, SESSION_STARTED_FIELD: body["started"]}
 
 
 @STEPS.timed()
@@ -865,7 +868,7 @@ def _end_dead_holder(project_dir, driver, database, domain_config, session_id, c
     list. Work that can be landed is then only added to it, as a call of this function to make once the lock is
     released. Nothing is recorded and the task stays `in_progress` until that call, which reads the landing again; a
     pass that dies before it leaves the state the next pass finds and answers the same way."""
-    killed = _terminate_orphaned_session(body)
+    killed = _terminate_orphaned_session(body, D.config_path(Path(project_dir), cfg["log_dir"]))
     # SEL-114 (AD-037-R30): a session that finished green is landed here rather than blocked for a redrive.
     landing = lost_landing(project_dir, cfg, driver, database, r["task_id"], body.get("child_session_id"),
                            r["stem"], r["source_file"], body.get("model_spec"))
@@ -1155,27 +1158,56 @@ def land_lost_pending(project_dir, config, driver, database, domain_config, sess
     return done
 
 
-def _terminate_orphaned_session(body: dict) -> bool:
-    """SIGTERM the process groups of a supervisor that died under its session.
+def _terminate_orphaned_session(body: dict, log_dir: Path | None = None) -> bool:
+    """End the session of a supervisor that died under it, with every process it started; SIGTERM the supervisor's group.
 
     The supervisor is started with `setsid` (`pgid`); since SEL-068 it inspects its session,
     which `_run` then starts in a group of its own (`session_pgid`, recorded at spawn). A
     supervisor killed alone leaves a session that nothing will merge, still writing to the
-    kept worktree and still spending. Only groups a supervisor recorded are signalled, only
+    kept worktree and still spending. Only what a supervisor recorded is signalled, only
     once its flock is gone, and never this process's own group. Returns whether a signal was
     delivered.
+
+    SEL-364 (AD-034-R81): the session is ended as a reap ends it (`own_processes.Watch.stop`), from what its supervisor saw
+    (kept under `log_dir`) and the process table. Its pid counts only with the start time recorded beside it, or, in a
+    lease written before that was recorded, with this session's id in its environment. When the session had ended by itself
+    before its supervisor died, its runs are named on the finish and not stopped, as at any other end.
     """
     if not body.get("supervising"):
         return False
     delivered = False
-    for pgid in (body.get("pgid"), body.get(SESSION_PGID_FIELD)):
-        if not isinstance(pgid, int) or pgid == os.getpgrp():
-            continue
+    pgid = body.get("pgid")
+    if isinstance(pgid, int) and pgid != os.getpgrp():
         try:
             os.killpg(pgid, signal.SIGTERM)
+            delivered = True
         except (ProcessLookupError, PermissionError):
-            continue
-        delivered = True
+            pass
+    child = body.get("child_session_id")
+    if not child:
+        return delivered
+    try:
+        own = OWN.Watch(child, S.own_processes_path(log_dir, child) if log_dir else None)
+        pid, started = body.get(SESSION_PGID_FIELD), body.get(SESSION_STARTED_FIELD)
+        live = next((p for p in OWN.table() if p.pid == pid), None) if isinstance(pid, int) else None
+        if live and (live.started == started if started else OWN.session_of(pid) == child):
+            own.known[live.key] = live.name
+            out = own.stop(S.REAP_GRACE_S)
+            delivered = delivered or bool(out.signalled)
+            said = OWN.note_end(child, lambda: out.left)
+        else:
+            if live:
+                click.echo(f"STALE: process {pid} is alive but is not shown to be session {child}; not signalled",
+                           err=True)
+            said = OWN.note_end(child, own.left)
+        own.forget()
+    except (OWN.TableUnread, OSError) as exc:
+        click.echo(f"STALE: the processes of session {child} could not be read ({exc}); it may still run", err=True)
+        OWN.note_error(child, exc)
+        return delivered
+    if said.get(OWN.FIELD):
+        click.echo(f"left running: session {child[:8]} is over and these runs of its go on: "
+                   f"{OWN.line(said[OWN.FIELD])}")
     return delivered
 
 
@@ -1457,7 +1489,7 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
     def spawned(proc) -> None:
         # SEL-068: an inspected session runs in its own process group (so a reap ends its children), not in this
         # supervisor's; the lease records it so a pass that finds this supervisor dead can still end the session.
-        _lease_update(lease_path, {SESSION_PGID_FIELD: proc.pid})
+        _lease_update(lease_path, {SESSION_PGID_FIELD: proc.pid, SESSION_STARTED_FIELD: _process_started(proc.pid)})
     # SEL-237 (AD-038 ADDENDUM 28): when the pass that launched this claimed the usage-limit hold's trial, the first
     # launch it made is the trial; its supervisor reads each tick whether a model has served it.
     S._bind_usage_limit_trial(project_dir, task_id, extra["child_session_id"])
@@ -1484,7 +1516,7 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
     # REVIEW-003 F-05: `_run` has waited for the session, so its pid is free for the kernel to reuse. The finish and
     # merge that follow can run for an hour; a pass that found this supervisor dead in that window would `killpg` a
     # stranger's group. Before this line the pid is the live or unreaped child, and cannot have been reused.
-    _lease_update(lease_path, {}, drop=(SESSION_PGID_FIELD,))
+    _lease_update(lease_path, {}, drop=(SESSION_PGID_FIELD, SESSION_STARTED_FIELD))
     wall = round(time.monotonic() - started, 3)
     finish_session(project_dir, config, driver, database, domain_config, session_id, cfg, task_id, extra,
                    code, wall, log_path, offset, spec, removals=removals)

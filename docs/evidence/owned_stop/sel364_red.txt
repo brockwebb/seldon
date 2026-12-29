@@ -1,0 +1,50 @@
+/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/tests/test_a_sessions_own_runs_are_named_and_stopped.py:276: ImportError: cannot import name 'own_processes' from 'seldon.core' (/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/seldon/core/__init__.py)
+E   AssertionError: assert True is False
+     +  where True = <function _terminate_orphaned_session at 0x17bb5d260>({'child_session_id': 'sel364-81321-8267990851250135162', 'session_pgid': 81938, 'supervising': True})
+     +    where <function _terminate_orphaned_session at 0x17bb5d260> = W._terminate_orphaned_session
+/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/tests/test_a_sessions_own_runs_are_named_and_stopped.py:336: AssertionError: assert True is False
+E   AssertionError: assert (not False and ['own_group', 'setsid'] == []
+     +  where False = _alive(81943)
+     +    where 81943 = <Popen: returncode: None args: ['/opt/anaconda3/bin/python', '-c', '\nimport...>.pid
+      
+      Left contains 2 more items, first extra item: 'own_group'
+      Use -v to get more diff)
+/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/tests/test_a_sessions_own_runs_are_named_and_stopped.py:330: AssertionError: assert (not False and ['own_group', 'setsid'] == []
+E   KeyError: 'left_running'
+----------------------------- Captured stderr call -----------------------------
+addenda: could not read which addenda the session was not given: KeyError: 'source_file'
+tests: could not compare the branch's tests with main's: NotCompared: this launch has no branch on its finish
+/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/tests/test_a_sessions_own_runs_are_named_and_stopped.py:143: KeyError: 'left_running'
+E   ImportError: cannot import name 'own_processes' from 'seldon.core' (/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/seldon/core/__init__.py)
+/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/tests/test_a_sessions_own_runs_are_named_and_stopped.py:305: ImportError: cannot import name 'own_processes' from 'seldon.core' (/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/seldon/core/__init__.py)
+E   AssertionError: Usage: python -m seldon dispatch [OPTIONS] COMMAND [ARGS]...
+      Try 'python -m seldon dispatch --help' for help.
+      
+      Error: No such command 'stop-own'.
+      
+    assert 2 == 0
+     +  where 2 = CompletedProcess(args=['/opt/anaconda3/bin/python', '-P', '-m', 'seldon', 'dispatch', 'stop-own', '81995'], returncode...[OPTIONS] COMMAND [ARGS]...\nTry 'python -m seldon dispatch --help' for help.\n\nError: No such command 'stop-own'.\n").returncode
+/Users/brock/GitHub/seldon/.claude/worktrees/misty-foraging-kay/tests/test_a_sessions_own_runs_are_named_and_stopped.py:257: AssertionError: Usage: python -m seldon dispatch [OPTIONS] COMMAND [ARGS]...
+=========================== short test summary info ============================
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_runs_left_by_a_session_that_ended_are_named_and_not_stopped[by a usage limit]
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_runs_of_a_session_that_had_ended_before_its_supervisor_died_are_named
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_stop_own_stops_the_sessions_runs_and_no_other
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_children_are_signalled_before_their_parents
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_look_that_failed_is_named_as_failed_and_never_as_empty
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_an_end_with_nothing_left_is_named_as_an_empty_list
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_session_whose_supervisor_died_is_ended_with_its_four_children[start recorded]
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_named_run_carries_no_command_line_and_no_environment
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_pid_whose_start_is_not_the_recorded_one_is_never_signalled
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_stop_own_refuses_a_pid_that_is_not_the_sessions
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_session_the_dispatcher_stops_leaves_none_of_its_four_children
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_stop_own_needs_a_dispatched_session
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_named_runs_are_told_to_the_session_that_resumes
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_the_signal_guards_refusal_names_the_command
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_run_whose_environment_is_hidden_is_named_once_it_was_seen_under_its_parent
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_run_that_ignores_sigterm_is_killed_after_the_grace
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_process_that_was_given_a_dead_sessions_pid_is_not_ended
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_session_whose_supervisor_died_is_ended_with_its_four_children[a lease from before SEL-364]
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_runs_left_by_a_session_that_ended_are_named_and_not_stopped[by itself, or told to stop]
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_a_stop_never_signals_the_process_that_makes_it_or_its_ancestors
+FAILED tests/test_a_sessions_own_runs_are_named_and_stopped.py::test_stop_own_with_a_pid_stops_that_run_with_its_children_and_leaves_the_others
+21 failed in 17.20s

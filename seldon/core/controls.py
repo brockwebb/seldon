@@ -1597,6 +1597,8 @@ def _signal_reason(why: str) -> str:
             f"    {START_LINE} sh -c 'YOUR COMMAND' > {log} 2>&1 & echo $! > {pid}\n"
             f"Stop it, with every process it started:\n"
             f"    kill -- \"-$(cat {pid})\"\n"
+            f"Or let seldon find them: `seldon dispatch stop-own` stops every run this session started, and "
+            f"`seldon dispatch stop-own PID` one of them with all its children.\n"
             f"For a run already started without that: `pgrep -fl 'PATTERN'` only looks; find yours in what it prints and "
             f"`kill` that pid.")
 

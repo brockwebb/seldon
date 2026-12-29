@@ -29,9 +29,11 @@ Argument parsing and presentation only; the evaluation, the lease and the config
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import time
@@ -52,6 +54,7 @@ from seldon.core import cadence as C
 from seldon.core import qc
 from seldon.core import dispatch as D
 from seldon.core import instruction_context as IC
+from seldon.core import own_processes as OWN
 from seldon.core import stations as QS
 from seldon.core import step_times as STEPS
 from seldon.core import workspace_port as WP
@@ -828,7 +831,9 @@ def _emit(project_dir, session_id, event_type, payload):
         reading = _unrunnable_reading(project_dir, payload.get("child_session_id"))
         payload = {"checks_unrunnable": reading["checks_unrunnable"],
                    "parts_with_no_check_run": reading["parts_with_no_check_run"],
-                   **_addenda_reading(project_dir, payload), **_tests_reading(project_dir, payload), **payload}
+                   **_addenda_reading(project_dir, payload), **_tests_reading(project_dir, payload),
+                   # SEL-364 (AD-034-R81): what the session left running, read as it ended.
+                   **OWN.finish_fields(payload.get("child_session_id")), **payload}
     append_event(project_dir, make_event(event_type=event_type, actor=ACTOR,
                                          authority="accepted", payload=payload,
                                          session_id=session_id))
@@ -4392,6 +4397,9 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
     SEL-204 (AD-037-R36): `on_exit`, when given, is called once after the session has exited
     and before `_run` returns, so before the caller's `finish_session` (the merge round). It is
     the stations' inspection after exit (`dispatch_stations.inspect_after_exit`), which is total.
+
+    SEL-364 (AD-034-R81): the wait also looks at what the session runs (`own_processes.Watch`), so that a reap reaches
+    all of it and the finish names what a session that ended by itself left going. Nothing is stopped for that.
     """
     # SEL-054 (AD-038-R43): a board token in the dispatcher's own environment is no session's identity; a session gets
     # only the one minted for it (`extra_env`).
@@ -4429,9 +4437,11 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
         # An uninspected one stays in its caller's group. Since SEL-068 the worktree supervisor inspects its session
         # too, so it records the new group through `on_spawn` for `dispatch_worktree._terminate_orphaned_session`.
         start = fh.tell()
+        own = OWN.Watch(child_session_id, own_processes_path(log_path.parent, child_session_id))
         proc = subprocess.Popen(cmd, cwd=project_dir, stdout=fh, stderr=subprocess.STDOUT, env=env,
                                 start_new_session=inspector is not None)
         try:
+            _in_the_wait("noting the session's process", own.add, proc.pid)
             if on_spawn is not None:
                 on_spawn(proc)
             if on_init is not None:
@@ -4447,26 +4457,92 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
                     if proc.poll() is not None or time.monotonic() >= deadline:
                         break
                     time.sleep(INIT_POLL_S)
+            every = inspect_every_s if inspector and inspect_every_s is not None else math.inf
+            inspect_at = time.monotonic() + every
             while True:
                 try:
-                    returncode = proc.wait(timeout=inspect_every_s if inspector else None)
+                    returncode = proc.wait(timeout=max(0.0, min(OWN.LOOK_EVERY_S, inspect_at - time.monotonic())))
                     break
                 except subprocess.TimeoutExpired:
                     # SEL-290: neither what reads the session nor what records its reap may end the wait.
+                    _in_the_wait("the look at the session's processes", own.look)
+                    if time.monotonic() < inspect_at:
+                        continue
                     reap = (_in_the_wait("the inspection", inspector) or {}).get("reap")
                     if reap:
-                        sig = _reap_group(proc)
+                        sig = _reap_group(proc, own)
                         if on_reap:
                             _in_the_wait("the reap's record", on_reap, reap, proc.pid, sig)
+                    inspect_at = time.monotonic() + every
         except BaseException:
-            _end_unwaited(proc, own_group=inspector is not None)
+            _end_unwaited(proc, own)
             raise
         fh.write(f"\nEXIT={returncode}\n")
+    _note_left_running(child_session_id, own)
     # SEL-115 Part B: the Bash egress the tool gate cannot read, read from this session's log against its header.
     _read_egress(project_dir, log_path, start, child_session_id, network_allowlist)
     if on_exit is not None:
         on_exit()
     return returncode
+
+
+@dispatch_group.command("stop-own")
+@click.argument("pid", type=int, required=False)
+def stop_own(pid):
+    """Stop the runs this dispatched session started: PID with every child of it, or all of them.
+
+    Deepest first: SIGTERM, a wait, SIGKILL, then a last look; exits 1 and names what still runs. It never signals
+    another session's process, its own ancestors, or the CLI's own helpers. Without PID it leaves alone what was started
+    in the same shell call as itself. A run made of the system's own programs only (`sh -c 'sleep 60'`) cannot be told
+    to be this session's once the call that started it has ended: stop that one by its group, `kill -- -PID`."""
+    session = os.environ.get("SELDON_SESSION_ID")
+    if not session:
+        raise click.ClickException("SELDON_SESSION_ID is not set: this stops a dispatched session's own runs only")
+    primary = Path(os.environ.get(WT.PRIMARY_CHECKOUT_ENV) or WT.anchor(Path.cwd()))
+    path = None
+    try:
+        path = own_processes_path(D.config_path(primary, D.load_dispatch_config(primary)["log_dir"]), session)
+    except Exception as exc:                                        # noqa: BLE001 - said; the table still says most
+        click.echo(f"the dispatcher's list for this session was not found ({type(exc).__name__}: {str(exc)[:200]}); "
+                   f"going by the process table alone", err=True)
+    try:
+        own = OWN.Watch(session, path, keep=False)
+        if pid is None:
+            out = own.stop(STOP_OWN_GRACE_S, among=own.runs)
+        elif any(p.pid == pid for p in own.look()):
+            out = own.stop(STOP_OWN_GRACE_S, target=pid)
+        else:
+            raise click.ClickException(
+                f"{pid} is not shown to be a run of this session, so it was not signalled. If you started it, and it is "
+                f"the pid the start line printed, stop its group: kill -- -{pid}")
+    except OWN.TableUnread as exc:
+        raise click.ClickException(f"nothing more was signalled: {exc}") from exc
+    click.echo(f"stopped: {OWN.line([p.row() for p in out.signalled if p not in out.left]) or 'nothing was running'}")
+    if out.left:
+        raise click.ClickException(f"still running: {OWN.line([p.row() for p in out.left])}")
+
+
+#: SEL-364: how long `stop-own` gives a run to end after SIGTERM. Below the shell's default limit of 120 s for one call,
+#: with the SIGKILL wait added.
+STOP_OWN_GRACE_S = 10.0
+
+
+def own_processes_path(log_dir: Path, child_session_id: str) -> Path:
+    """SEL-364: where the process that waits on a session keeps what it saw of the session's processes."""
+    return Path(log_dir) / OWN.SUBDIR / f"{child_session_id}.json"
+
+
+def _note_left_running(child_session_id: str, own) -> None:
+    """SEL-364 (AD-034-R81): a session has ended; name what it started and still runs, for its finish and in one line of
+    this log. Nothing is stopped: in each of the five cases counted the run did useful work to its end. Total."""
+    said = OWN.note_end(child_session_id, own.left)
+    if said.get(OWN.ERROR_FIELD):
+        click.echo(f"left running: could not read what session {child_session_id[:8]} left: {said[OWN.ERROR_FIELD]}",
+                   err=True)
+    elif said[OWN.FIELD]:
+        click.echo(f"left running: session {child_session_id[:8]} ended and these runs of its go on, not stopped: "
+                   f"{OWN.line(said[OWN.FIELD])}")
+    _in_the_wait("removing the session's process list", own.forget)
 
 
 def _read_egress(project_dir: Path, log_path: Path, offset: int, child_session_id: str,
@@ -4535,39 +4611,48 @@ def _in_the_wait(what: str, step, *args):
         return None
 
 
-def _end_unwaited(proc, own_group: bool) -> None:
+def _end_unwaited(proc, own) -> None:
     """REVIEW-017 F-04: end a session whose holder is failing out of its wait, before the failure is raised on. With no
     holder nothing inspects it, bounds it or records its end, and the next pass may launch another beside it."""
     if proc.poll() is not None:
         return
-    if own_group:
-        sig = _reap_group(proc)
-    else:                                       # it shares this process's group, which must not be signalled
-        proc.terminate()
-        try:
-            proc.wait(timeout=REAP_GRACE_S)
-            sig = "SIGTERM"
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
-            sig = "SIGKILL"
+    sig = _reap_group(proc, own)
     click.echo(f"the session (pid {proc.pid}) was ended with {sig}: the process that waited on it failed", err=True)
 
 
-def _reap_group(proc) -> str:
-    """SIGTERM the session's process group, SIGKILL after `REAP_GRACE_S`. Returns the signal that ended it."""
-    import signal
-    try:
-        os.killpg(proc.pid, signal.SIGTERM)
-    except ProcessLookupError:
+def _reap_group(proc, own) -> str:
+    """Stop the session and every process it started (`own`, its `own_processes.Watch`): SIGTERM, then SIGKILL after
+    `REAP_GRACE_S`. Returns the signal that ended the session itself.
+
+    SEL-364 (AD-034-R81): until then only the session's process group was signalled, and each run it had started has a
+    group of its own. When the process table cannot be read, the session alone is stopped, and that is said."""
+    if proc.poll() is not None:
         return "none (already exited)"
     try:
-        proc.wait(timeout=REAP_GRACE_S)
-        return "SIGTERM"
-    except subprocess.TimeoutExpired:
-        os.killpg(proc.pid, signal.SIGKILL)
-        proc.wait()
-        return "SIGKILL"
+        out = own.stop(REAP_GRACE_S)
+    except (OWN.TableUnread, OSError) as exc:
+        click.echo(f"the processes of session {own.session_id[:8]} could not all be found ({exc}); stopping the session "
+                   f"itself (pid {proc.pid}), and a run it started may go on", err=True)
+        return _reap_alone(proc)
+    if out.left:
+        click.echo(f"still running after SIGKILL: {OWN.line([p.row() for p in out.left])}", err=True)
+    if proc.poll() is None and not any(p.pid == proc.pid for p in out.left):
+        return _reap_alone(proc)                # the stop did not know the session's own process: it was never noted
+    proc.wait()
+    return "SIGKILL" if any(p.pid == proc.pid for p in out.killed) else "SIGTERM"
+
+
+def _reap_alone(proc) -> str:
+    """End the session's own process, unreaped and so still its pid: with its group when it has one of its own."""
+    grouped = os.getpgid(proc.pid) == proc.pid
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        os.killpg(proc.pid, sig) if grouped else proc.send_signal(sig)
+        try:
+            proc.wait(timeout=REAP_GRACE_S)
+            break
+        except subprocess.TimeoutExpired:
+            continue
+    return sig.name
 
 
 def _log_offset(log_path: Path) -> int:

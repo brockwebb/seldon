@@ -446,6 +446,10 @@ def resume_plan(project_dir: Path, events: list, task_id: str, git=None) -> dict
             "reason": merge.get("reason"), "files": list(merge.get("files") or []),
             "failed_files": list(gate.get("failed_files") or []), "red_class": red.get("class"),
             "why": merge.get("why") or red.get("why"), "gate_log": gate.get("log_path")}})
+    if fp.get("left_running"):
+        launch = next((e["payload"] for e in events if e.get("event_type") == "dispatch_launched"
+                       and e["payload"].get("child_session_id") == fp.get("child_session_id")), {})
+        plan["left_running"] = {"runs": fp["left_running"], "scratch": launch.get("scratch")}
     return plan
 
 
@@ -521,8 +525,26 @@ def _merge_block(merge: dict) -> str:
     return "; ".join(said)
 
 
+def _left_running(plan: dict) -> str:
+    """SEL-364: what a resumed session is told of the runs that were still going when the last session ended. Two of the
+    five counted were whole-suite passes that passed, were read by nobody and were run again."""
+    left = plan.get("left_running")
+    if not left:
+        return ""
+    runs = "; ".join(f"pid {r['pid']} ({r['name']}, started {r['started']})" for r in left["runs"])
+    where = f"that session's scratch folder {left['scratch']}" if left["scratch"] else "that session's scratch folder"
+    return (f" Runs of the previous session were still going when it ended, and were not stopped: {runs}. Before you start "
+            f"such a run again, look in {where} and in the kept tree for its output, and see with `ps -p <pid>` whether it "
+            f"still runs: read what it found rather than run it twice, and say in your RESULT what you read.")
+
+
 def resume_clause(plan: dict) -> str:
-    """What a resumed session is told: that it was cut off, or (SEL-344) why the merge of its work was blocked."""
+    """What a resumed session is told: that it was cut off, or (SEL-344) why the merge of its work was blocked; and
+    (SEL-364) the runs the last session left going."""
+    return _resumed(plan) + _left_running(plan)
+
+
+def _resumed(plan: dict) -> str:
     if plan.get("after") == MERGE_BLOCKED:
         return MERGE_RESUME_CLAUSE.format(**{"main": "main", **plan, "block": _merge_block(plan["merge"]),
                                              "last_commit": (plan["last_commit"] or "none")[:12],
