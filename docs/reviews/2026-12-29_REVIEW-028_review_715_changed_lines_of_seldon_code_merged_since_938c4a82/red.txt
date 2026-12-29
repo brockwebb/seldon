@@ -1,0 +1,36 @@
+Red run of red_tests_queued.py on a94027c4's code (error lines only). They stay red until SEL-373 and SEL-374.
+
+E       AssertionError: neither removed nor skipped
+E       assert []
+E       AssertionError: at most one of them can be the new test under another name
+E       assert 0 >= (4 - 1)
+E        +  where 0 = len([])
+E        +    where [] = _unsaid(PosixPath('/Users/brock/.seldon/tmp/REVIEW-028-21ac23b4/seldon-pytest-9g6pbjls/basetemp/test_f01_one_new_test_does_not0/r'))
+E        +  and   4 = len(['admin', 'users', 'audit', 'export'])
+E       Failed: DID NOT RAISE <class 'seldon.core.decisions.RegisterError'>
+E       AssertionError: stop_gate_unpassed: Parts declared and no stop gate ran
+E       assert 'model_unavailable' in 'stop_gate_unpassed: Parts declared and no stop gate ran'
+E       Failed: DID NOT RAISE <class 'seldon.core.decisions.RegisterError'>
+E       AssertionError: assert [] == [('tests/test...', 'removed')]
+E
+E         Right contains one more item: ('tests/test_rows.py::TestA::test_empty', 'removed')
+E         Use -v to get more diff
+E       assert "FileNotFound...r directory')" == 'R-4'
+E
+E         - R-4
+E         + FileNotFoundError(2, 'No such file or directory')
+E       AssertionError: neither removed nor skipped
+E       assert []
+E       AssertionError: neither removed nor skipped
+E       assert []
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f04_a_test_switched_off_as_it_moves_is_named[annotated_pytestmark]
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f01_one_new_test_does_not_stand_for_several_removed_ones
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f02_one_branch_does_not_amend_the_record_another_closes[amended_then_closed]
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f03_a_refused_model_is_named_when_an_earlier_launch_recorded_a_part
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f02_one_branch_does_not_amend_the_record_another_closes[closed_then_amended]
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f01_an_unrelated_test_of_the_same_name_in_another_class_is_not_the_removed_one
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f05_a_worktree_removed_while_the_ids_are_read_does_not_end_the_reading
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f04_a_test_switched_off_as_it_moves_is_named[renamed]
+FAILED docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f04_a_test_switched_off_as_it_moves_is_named[moved]
+9 failed in 36.25s
+EXIT 1

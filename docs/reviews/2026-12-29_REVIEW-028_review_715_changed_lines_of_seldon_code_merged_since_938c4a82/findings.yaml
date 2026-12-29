@@ -1,0 +1,116 @@
+review:
+  repo: seldon
+  task: 2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82
+  review_file: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/review.md
+findings:
+- id: F-01
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/removed_tests.py:156
+  summary: 'One new test hides any number of removed ones. A removed test is dropped from the list when any added test is 0.7 alike
+    or has the same name, and the added test is never used up: four removed tests and one similar new one give an empty list, which
+    the record defines as none. A new test of the same name in another class, with an unrelated body, hides the old one too.'
+  sources:
+  - L2-1
+  - L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-29_SEL-373_a_finish_names_every_test_that_went_and_the_model_that_was_refused
+  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f01_one_new_test_does_not_stand_for_several_removed_ones
+- id: F-02
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/decisions.py:1224
+  summary: Since AD-034-R80 two tasks that write the register run side by side, and one may amend a record the other closes. AD-033-R17's
+    refusal at the write skips an amendment, amend asks nothing of the other checkouts, and the merged register verifies clean with
+    an amendment of a deprecated record. One checkout refuses that.
+  sources:
+  - L1-1
+  - L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-29_SEL-374_an_amendment_and_a_closing_of_one_record_do_not_pass_each_other_between_checkouts
+  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f02_one_branch_does_not_amend_the_record_another_closes
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:4153
+  summary: A session whose model the vendor refused is blocked as stop_gate_unpassed, with no word of the model, when an earlier launch
+    of the task recorded a Part. AD-035-R6 as amended says the block, the kept record and the notification name the model. The name
+    is added only where the outcome is session_failed, and the gate reading counts Parts of any launch.
+  sources:
+  - L2-2
+  - L4-1
+  class: other
+  disposition: queued
+  task: 2026-12-29_SEL-373_a_finish_names_every_test_that_went_and_the_model_that_was_refused
+  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f03_a_refused_model_is_named_when_an_earlier_launch_recorded_a_part
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/removed_tests.py:153
+  summary: A test that is renamed or moved to another file and skipped in the same branch is named neither as removed nor as skipped,
+    because skips are compared only under an unchanged id. An annotated pytestmark is not read. The module's list of what it does not
+    see has neither.
+  sources:
+  - L2-3
+  class: other
+  disposition: queued
+  task: 2026-12-29_SEL-373_a_finish_names_every_test_that_went_and_the_model_that_was_refused
+  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f04_a_test_switched_off_as_it_moves_is_named
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/decisions.py:1250
+  summary: The search for the next id lists every open worktree's notes and register files and then reads each. When the dispatcher
+    removes a worktree in between, seldon decision next, a lesson or a refusal ends in a FileNotFoundError. Nothing wrong is written.
+  sources:
+  - L2-4
+  class: other
+  disposition: queued
+  task: 2026-12-29_SEL-374_an_amendment_and_a_closing_of_one_record_do_not_pass_each_other_between_checkouts
+  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f05_a_worktree_removed_while_the_ids_are_read_does_not_end_the_reading
+- id: F-06
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/removed_tests.py:108
+  summary: Every removed test is compared with every added one and the comparison has no limit. The finish makes it under the pass lease.
+  sources:
+  - L7-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): the reviewer''s 18 ms a pair is for made-up bodies. On this repository''s own tests
+    80 against 80 took 7.1 s, and the replay of 1,316 merges (docs/evidence/deleted_tests/replay.txt) took at most 8.5 s for one. No
+    test shows a fault.'
+- id: F-07
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/decisions.py:1195
+  summary: The lock on the ids is waited for with no limit and no message, and it now spans every checkout of the repository.
+  sources:
+  - L7-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): the lock is held for the look and the write of a few small files and ends with its
+    process, so only a stopped process could hold it. The older register lock at line 727 waits the same way. No test was written.'
+- id: F-08
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/decisions.py:432
+  summary: _checkouts returns for each tree whether it is the primary, and both callers drop it.
+  sources:
+  - L7-3
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): an unused value changes no result, so no test can show it.'
+- id: F-09
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/config.py:326
+  summary: A shared_ontology.vocabularies written as one string is read as a list of its letters, and not refused.
+  sources:
+  - L8-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): it was so before this span, which moved the line into one function. The files so
+    named do not exist, and the ten seldon.yaml files read here all write a list. No test was written.'
