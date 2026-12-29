@@ -1,0 +1,31 @@
+event: accept
+id: seldon:AD-034-R81
+date: '2026-12-29'
+decided_by: cc:SEL-364
+operator_stated: false
+receipts:
+- docs/evidence/owned_stop/README.md
+reason: 'SEL-364: 5 of 2,169 sessions left a run going, named to nobody, and two of those runs were done again; the dispatcher''s stop missed 2 of 4 children'
+kind: decision
+status: accepted
+statement: 'A dispatched session''s processes are those whose environment holds its session id, their children and the members of their process groups, and those seen as such before under the same pid and start time; a process whose environment names another session is never one of them. When a session ends by itself, its finish names what still runs (`left_running`: pid, start time and program name, never a command line or an environment) and nothing is stopped; an empty list is written as empty and a look that failed says so; a session that resumes the task is told. When the dispatcher stops a session, or the session asks with `seldon dispatch stop-own`, every one of its processes is stopped, deepest first, SIGTERM then SIGKILL, and what is left is named. The caller, its ancestors, and a pid whose start time is not the one recorded are never signalled.'
+source:
+  path: docs/design/AD-034_ADDENDUM_68_a_sessions_end_names_the_runs_it_leaves_and_a_stop_reaches_them.md
+  lines:
+  - 45
+  - 45
+  sha256: 6b39d6ab7563b4f5063577eb1883022d885fcbced6c8df74d57aad8ab0d1eb45
+  text: '**AD-034-R81.** A dispatched session''s processes are those whose environment holds its session id, their children and the members of their process groups, and those seen as such before under the same pid and start time; a process whose environment names another session is never one of them. When a session ends by itself, its finish names what still runs (`left_running`: pid, start time and program name, never a command line or an environment) and nothing is stopped; an empty list is written as empty and a look that failed says so; a session that resumes the task is told. When the dispatcher stops a session, or the session asks with `seldon dispatch stop-own`, every one of its processes is stopped, deepest first, SIGTERM then SIGKILL, and what is left is named. The caller, its ancestors, and a pid whose start time is not the one recorded are never signalled.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_68_a_sessions_end_names_the_runs_it_leaves_and_a_stop_reaches_them.md
+  anchor: 3. The ruling
+consumer:
+- seldon/core/own_processes.py
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- seldon/core/interruption.py
+- tests/test_a_sessions_own_runs_are_named_and_stopped.py
+written_by: seldon decision 0.1.0
+provisional_id: 51a7a9bf7a379767535368ec8561d7610fb0c06b56026db9e11d8695d897bd71

@@ -1,0 +1,3 @@
+keys removed: 2
+equal once removed: True
+planted control reads unequal: True

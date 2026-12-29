@@ -65,6 +65,22 @@ Two looks, 2026-12-28 03:57Z (717 processes, 32 with a session id, 5 sessions) a
 - **Five not counted:** squiddy REVIEW-018 (its slow test run ended at 11:02:46Z, 35 s before the session), SQ-273, SQ-232, factory FAC-285 and seldon SEL-322. Each log shows the run's own end before the session's.
 - **What the scan got wrong:** `scan.py` marked SQ-245, REVIEW-011 and FAC-589 as "end read" and OODA-568 as "loose", because it takes another run's exit line, or a progress line, for the end. Alone it found 1 of the 5. The other two records found the rest. I read all 136 sessions whose last start it left "loose" or "none"; I did not read the 2,261 starts it marked "read".
 
+## What SEL-364 changed (2026-12-29)
+
+The section "What the dispatcher does today" above is the state before it. The ruling is AD-034-R81.
+
+**What the CLI does to its own Bash calls on SIGTERM** (`cli_sigterm.py`, output `cli_sigterm.txt`; a stand-in for the model on this
+machine, so no tokens): it ends the whole tree of the call it is running, `setsid` runs too. A run started in an earlier call goes on.
+
+| Child of the session, after the dispatcher's stop | Before | Now |
+|---|---|---|
+| plain child, and its own child | gone | gone |
+| child in its own group | still runs | gone |
+| child by the start line (`setsid`), its shell ended | still runs | gone |
+| process of another session beside it, or of none | untouched | untouched |
+
+`sel364_red.txt` holds the tests' failures before the change. `tree_test.py` calls `_reap_group` as it was: run it at commit `3129d853`.
+
 ## Run it again
 
 From this folder, with `PYTHONPATH` at the seldon checkout. Each finishes in under a minute and changes nothing outside this folder and the temporary folder.

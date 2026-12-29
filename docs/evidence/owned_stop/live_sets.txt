@@ -1,0 +1,5 @@
+699 processes, 5 sessions named in an environment, 0.17 s a look
+processes a session: [1, 8, 12, 16, 20]
+found although their environment names no session: 28
+given to two sessions: 0
+services given to a session: []

@@ -4486,6 +4486,11 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
     return returncode
 
 
+#: SEL-364: how long `stop-own` gives a run to end after SIGTERM. Below the shell's default limit of 120 s for one call,
+#: with the SIGKILL wait added.
+STOP_OWN_GRACE_S = 10.0
+
+
 @dispatch_group.command("stop-own")
 @click.argument("pid", type=int, required=False)
 def stop_own(pid):
@@ -4520,11 +4525,6 @@ def stop_own(pid):
     click.echo(f"stopped: {OWN.line([p.row() for p in out.signalled if p not in out.left]) or 'nothing was running'}")
     if out.left:
         raise click.ClickException(f"still running: {OWN.line([p.row() for p in out.left])}")
-
-
-#: SEL-364: how long `stop-own` gives a run to end after SIGTERM. Below the shell's default limit of 120 s for one call,
-#: with the SIGKILL wait added.
-STOP_OWN_GRACE_S = 10.0
 
 
 def own_processes_path(log_dir: Path, child_session_id: str) -> Path:
@@ -4644,9 +4644,14 @@ def _reap_group(proc, own) -> str:
 
 def _reap_alone(proc) -> str:
     """End the session's own process, unreaped and so still its pid: with its group when it has one of its own."""
-    grouped = os.getpgid(proc.pid) == proc.pid
     for sig in (signal.SIGTERM, signal.SIGKILL):
-        os.killpg(proc.pid, sig) if grouped else proc.send_signal(sig)
+        try:
+            if os.getpgid(proc.pid) == proc.pid:
+                os.killpg(proc.pid, sig)
+            else:
+                proc.send_signal(sig)
+        except (ProcessLookupError, PermissionError):
+            pass                    # it has just exited: macOS answers EPERM for a group of zombies. The wait reaps it
         try:
             proc.wait(timeout=REAP_GRACE_S)
             break

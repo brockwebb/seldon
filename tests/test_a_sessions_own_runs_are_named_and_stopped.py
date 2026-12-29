@@ -229,6 +229,20 @@ def test_a_session_the_dispatcher_stops_leaves_none_of_its_four_children(tmp_pat
     assert _finish(p, child)["left_running"] == []
 
 
+def test_when_the_process_table_cannot_be_read_the_session_itself_is_still_stopped(tmp_path, runs, child, monkeypatch,
+                                                                                capsys):
+    from seldon.core import own_processes as OWN
+    p = make_project(tmp_path)
+
+    def unread():
+        raise OWN.TableUnread("ps: refused")
+    monkeypatch.setattr(OWN, "table", unread)
+    reaped = []
+    _session(p, runs, child, "stay", on_reap=lambda *a: reaped.append(a[-1]),
+             inspector=lambda: {"reap": {"why": "x"}} if _written(runs.folder / "ready") else {})
+    assert reaped == ["SIGTERM"] and "a run it started may go on" in capsys.readouterr().err
+
+
 def _own(runs: Runs, child: str, *args, cwd: Path) -> subprocess.CompletedProcess:
     """`seldon dispatch stop-own` as a Bash call of the session `child` runs it."""
     env = {**os.environ, "SELDON_SESSION_ID": child, "PYTHONPATH": str(Path(S.__file__).resolve().parents[2])}
@@ -246,6 +260,45 @@ def test_stop_own_stops_the_sessions_runs_and_no_other(tmp_path, runs, child):
     out = _own(runs, child, cwd=p)
     assert out.returncode == 0, out.stdout + out.stderr
     assert runs.living() == ["neighbour"]
+
+
+#: What `stop-own` does with no pid.
+STOP = ("import os; from seldon.core import own_processes as O; w = O.Watch(os.environ['SELDON_SESSION_ID']); "
+        "print([p.pid for p in w.stop(10, among=w.runs).signalled])")
+#: A stand-in CLI: a helper in its own group and one in the CLI's (both without `CLAUDE_PID`, as MCP servers are), a run
+#: started by an earlier Bash call, then one Bash call that starts a run beside the stop itself.
+CLI = f"""
+import os, subprocess, sys, time
+d = sys.argv[1]
+at = lambda n: os.path.join(d, n)
+start = lambda n, env, **kw: subprocess.Popen([sys.executable, "-c", {RUN!r}, at(n)], env=env, stdout=subprocess.DEVNULL,
+                                             stderr=subprocess.DEVNULL, **kw)
+call = {{**os.environ, "CLAUDE_PID": str(os.getpid())}}
+start("helper", os.environ)
+start("helper_own_group", os.environ, preexec_fn=os.setpgrp)
+start("earlier", call, start_new_session=True)
+while not all(os.path.exists(at(n)) and open(at(n)).read() for n in ("helper", "helper_own_group", "earlier")):
+    time.sleep(0.02)
+beside = '{PY} -c "$1" "$2" > /dev/null 2>&1 & while [ ! -s "$2" ]; do sleep 0.1; done; {PY} -c "$3" | cat'
+r = subprocess.run(["/bin/sh", "-c", beside, "sh", {RUN!r}, at("beside"), {STOP!r}], env=call, start_new_session=True,
+                   stdout=subprocess.PIPE, text=True, timeout=100)
+open(at("said"), "w").write(r.stdout)
+"""
+
+
+def test_stop_own_inside_a_bash_call_leaves_the_clis_helpers_and_the_call_itself(tmp_path, runs, child):
+    p = make_project(tmp_path)
+    env = {**os.environ, "SELDON_SESSION_ID": child, "PYTHONPATH": str(Path(S.__file__).resolve().parents[2])}
+    for name in ("SELDON_PRIMARY_CHECKOUT", "CLAUDE_PID"):
+        env.pop(name, None)
+    cli = subprocess.run([sys.executable, "-c", CLI, str(runs.folder)], cwd=p, env=env, start_new_session=True,
+                         capture_output=True, text=True, timeout=120)
+    said = (runs.folder / "said")
+    assert cli.returncode == 0 and said.exists(), cli.stderr
+    text = said.read_text()
+    said.unlink()
+    assert runs.living() == ["beside", "helper", "helper_own_group"], text
+    assert str(runs.pid("earlier")) in text, "its own output was cut off"
 
 
 def test_stop_own_with_a_pid_stops_that_run_with_its_children_and_leaves_the_others(tmp_path, runs, child):
