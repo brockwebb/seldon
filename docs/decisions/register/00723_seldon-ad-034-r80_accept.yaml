@@ -1,3 +1,4 @@
+seq: 723
 event: accept
 id: seldon:AD-034-R80
 date: '2026-12-29'
@@ -27,3 +28,5 @@ consumer:
 - tests/test_two_tasks_that_each_add_a_decision_record_run_side_by_side.py
 written_by: seldon decision 0.1.0
 provisional_id: 4475322570d8ebf596890660066e6665c33895d5fae7c5a266c6be085bb99147
+prev_hash: b6cacba6e314c08473a44cf91f52a412d7a02263bb90e8d1add54de7f4f39fba
+record_hash: f14ee91ff860e6fe484ae609da6db5acd9f4fe695f722ace89a30a9ff354f3c6
