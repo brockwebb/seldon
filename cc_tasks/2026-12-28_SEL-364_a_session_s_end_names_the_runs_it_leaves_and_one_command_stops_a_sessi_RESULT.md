@@ -40,7 +40,7 @@ The task asked for this first. I ran the real CLI (2.1.358) against a stand-in f
 - It tells the CLI's own helpers from runs by `CLAUDE_PID`, a variable the CLI does not document. If a later CLI drops it, MCP servers
   are still spared by their group, and the CLI's git reader is not.
 
-When FAC-644 reports on Archon's keeper process, compare it with section 5 of the design note: a keeper would close the first gap.
+When FAC-644 reports on Archon's keeper, compare it with section 5 of the design note: a keeper would close the first gap.
 
 ## One fault fixed on the way
 
@@ -56,9 +56,13 @@ pid would have been stopped; the new test showed it on the old code. The lease n
 | From inside this session, with one run started by the recommended line | the run was stopped; the CLI's helpers were not |
 | The reader on this machine as it was (`live_sets.txt`): 699 processes, 5 sessions | no process given to two sessions, no service or supervisor given to any |
 | Serial transcript, re-recorded | equal to the old one once `left_running` is removed (`transcript_check.py`) |
-| RUNCOUNT |
+| 38 test files (the gate's own plan of 11, and the dispatcher, reap, finish, resume and signal guard files) | all pass; one test failed once, see below |
 
-The whole suite was not run; the merge gate selects for this change.
+The whole suite was not run; the merge gate selects for this change. Two groups ended early, by `stop-own`, once their finished files had
+passed; the rest of their files ran again in other groups.
+
+**The one failure is the test's own.** `test_a_project_with_no_dispatch_block_is_left_alone` refuses the word "committed" in a command's output, and
+seldon's version line says "uncommitted changes" while a file under `seldon/` is edited. It passed once my edit was committed. I left it.
 
 **The number to watch:** finishes with a non-empty `left_running`, and of those, how many had their run read by the next session. About 1 in
 430 finishes is expected. One signal to another session's process would refute the change.
