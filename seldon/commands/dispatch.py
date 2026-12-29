@@ -4277,6 +4277,9 @@ def _launch_cmd(cfg: dict, prompt: str, spec: dict, worktree: bool | str = False
     mode = cfg["permission_mode"]
     if mode:
         cmd += ["--permission-mode", mode]
+    # AD-035 ADDENDUM 05: nobody is there to answer a prompt, so a call that would ask is denied and the turn goes on. The
+    # mode above still decides every other call.
+    cmd += ["--permission-prompts", "none"]
     args = list(spec["args"])
     if settings and cfg.get("allow"):
         # DISP-002 Part B (AD-034 ADDENDUM 02): the command shapes a task may legitimately run, each with the task-file
@@ -4306,7 +4309,8 @@ def _model_receipt(log_path: Path, offset: int, spec: dict) -> dict:
 
     `ok` is False when the stream carried no result object, or when any of the session's own turns was served by a
     model that is not the requested one; either way the task is not counted as done (`model_substituted`). A
-    subagent's model is a side model and decides nothing (AD-035 ADDENDUM 04).
+    subagent's model is a side model and decides nothing (AD-035 ADDENDUM 04). `refused` is there only when the vendor
+    refused the requested model: `{model, status}` (ADDENDUM 05).
     """
     with log_path.open("r", encoding="utf-8", errors="replace") as fh:
         fh.seek(offset)
@@ -4315,6 +4319,8 @@ def _model_receipt(log_path: Path, offset: int, spec: dict) -> dict:
     r = models.receipt(spec["model"], envelope, effort=spec["effort"], own_turns=models.own_turn_models(text))
     r.update({"role": spec["role"], "cli_version": spec["cli_version"],
               "lock_resolved_on": spec["resolved_on"]})
+    if refusal := models.model_refusal(text):
+        r["refused"] = {"model": spec["model"], **refusal}
     return r
 
 

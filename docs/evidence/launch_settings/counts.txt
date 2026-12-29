@@ -1,0 +1,58 @@
+$ python docs/evidence/launch_settings/capped.py   (2026-12-29)
+aacps-ai-policy: launches 11, with a Stop gate 11, last verdict {'pass': 11}
+   most refusals in one launch: 0
+ai-readiness-kg: launches 88, with a Stop gate 20, last verdict {'pass': 20}
+   most refusals in one launch: 0
+arnold: launches 86, with a Stop gate 85, last verdict {'pass': 84, 'no_progress': 1}
+   most refusals in one launch: 1
+critical-thinking-ai: launches 280, with a Stop gate 274, last verdict {'pass': 266, 'no_progress': 8}
+   most refusals in one launch: 2
+factory: launches 1472, with a Stop gate 1444, last verdict {'pass': 1432, 'no_progress': 11, 'block': 1}
+   20519714 2026-12-14T04:07:39.859294Z block run 12 of 12 | finish [('2026-12-14T04:07:45.832807Z', 'stop_gate_unpassed', False, None, 0), ('2026-12-14T04:16:15.510177Z', 'merge_blocked', False, None, 0), ('2026-12-14T04:55:03.421843Z', 'merged', True, None, 0)] | logs/dispatch/2026-12-14_DIAG-028_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only.log
+   most refusals in one launch: 12
+hazbrief-mcp: launches 198, with a Stop gate 195, last verdict {'pass': 195}
+   most refusals in one launch: 1
+health-sync: launches 5, with a Stop gate 5, last verdict {'pass': 5}
+   most refusals in one launch: 0
+icsp_notebook: launches 47, with a Stop gate 46, last verdict {'pass': 45, 'block': 1}
+   a8db62a1 2026-12-14T00:56:47.890939Z block run 27 of 27 | finish [('2026-12-14T00:56:48.571849Z', 'session_stopped', False, None, 0)] | logs/dispatch/2026-12-13_ICSP-019_the_conflict_stage_runs_for_foia_and_eia_title15_and_v7_30_is_released.log
+   most refusals in one launch: 27
+red-green-button: launches 6, with a Stop gate 6, last verdict {'pass': 6}
+   most refusals in one launch: 1
+seldon: launches 479, with a Stop gate 441, last verdict {'pass': 435, 'block': 1, 'no_progress': 5}
+   175ab9d7 2026-10-20T16:51:41.704318Z block run 22 of 22 | finish [('2026-10-20T16:51:42.578514Z', 'stop_gate_unpassed', False, None, 0), ('2026-10-20T22:37:32.383466Z', 'merged', True, None, 0)] | logs/dispatch/2026-10-19_PA-002_receipts_verify_against_the_release_they_name.log
+   most refusals in one launch: 22
+slosh-pipe: launches 13, with a Stop gate 12, last verdict {'pass': 12}
+   most refusals in one launch: 1
+squiddy: launches 313, with a Stop gate 299, last verdict {'pass': 292, 'no_progress': 6, 'block': 1}
+   6b67c507 2026-12-25T13:24:25.613885Z block run 10 of 10 | finish [('2026-12-25T13:24:30.797348Z', 'stop_gate_unpassed', False, None, 0)] | logs/dispatch/2026-12-24_REVIEW-015-F1_a_server_error_a_silent_lookup_and_an_unasked_converter_conclude_nothing.log
+   most refusals in one launch: 10
+
+$ python -I docs/evidence/launch_settings/logs.py   (2026-12-29; counts only, the lists of single commands left out)
+counts: 2 kind(s), 6385 in all
+   3230 launches
+   3155 results
+system records: 12 kind(s), 5030 in all
+   3170 init
+   608 api_retry
+   379 status
+   352 vcs_state_changed
+   148 notification
+   110 compact_boundary
+   97 permission_denied
+   92 commands_changed
+   60 permission_check_status
+   6 background_tasks_changed
+   5 informational
+   3 dev_intent
+fast_mode_state: 2 kind(s), 6325 in all
+   3170 ('init', 'off')
+   3155 ('result', 'off')
+fast_mode_disabled_reason: 1 kind(s), 3155 in all
+   3155 sdk_opt_in_required
+asking tools offered at init: 3 kind(s), 0 in all
+   0 AskUserQuestion
+   0 ExitPlanMode
+   0 EnterPlanMode
+calls of a tool that asks: 0 kind(s), 0 in all
+permission_denials: 303 kind(s), 312 in all

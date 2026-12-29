@@ -4145,6 +4145,12 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
              f"{UL.USAGE_LIMIT}: {(finish.get('usage_limit') or {}).get('rate_limit_type')} refused until "
              f"{(finish.get('usage_limit') or {}).get('resets_at')}"
              if outcome == UL.USAGE_LIMIT else outcome)
+    # AD-035 ADDENDUM 05: a launch never falls back to another model, so a refused model ends the session, and the block,
+    # the kept record and the notification name the model.
+    refused = (finish.get("model_receipt") or {}).get("refused") if outcome == FR.SESSION_FAILED else None
+    if refused:
+        label = (f"{outcome}: {S.models.UNAVAILABLE}: the vendor refused {refused['model']} ({refused['status']}); "
+                 f"no other model was used")
     S._emit(project_dir, session_id, D.EVENT_FINISHED, record)
     S._block(project_dir, driver, database, domain_config, session_id, task_id, state,
              finish.get("exit_code"), finish["log_path"],
@@ -4182,7 +4188,7 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
                    f"result={finish.get('result_present')} -> {after}; worktree "
                    f"{finish['worktree']} {'kept' if kept else 'never created'}", err=True)
     S._notify(project_dir, session_id, cfg, {**record, "wall_clock_s": record["wall_clock_s"]
-                                             or 0}, name, outcome=outcome)
+                                             or 0}, name, outcome=outcome, message=label if refused else None)
     S._record_and_push(project_dir, config, cfg)
 
 

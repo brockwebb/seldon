@@ -616,7 +616,7 @@ def test_the_launch_command_is_the_protocol_sentence_with_the_permission_mode():
     # and the lock's id for `primary` with `switchModelsOnFlag: false`; AD-036-R8 adds the role's
     # declared effort.
     assert cmd == [spec["cli_path"], "-p", prompt, "--output-format", "stream-json", "--verbose",
-                   "--permission-mode", "bypassPermissions",
+                   "--permission-mode", "bypassPermissions", "--permission-prompts", "none",
                    "--model", "claude-opus-5-5", "--settings", '{"switchModelsOnFlag":false}',
                    "--effort", "medium"]
     assert prompt == (

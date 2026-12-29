@@ -68,7 +68,7 @@ def test_the_launcher_env_block_carries_all_four_lock_ids(home):
                    "ANTHROPIC_DEFAULT_HAIKU_MODEL": FIXTURE_IDS["haiku"],
                    "ANTHROPIC_DEFAULT_FABLE_MODEL": FIXTURE_IDS["fable"]}
     spec = M.launch_spec("extractor")
-    assert spec["env"] == {**env, M.EFFORT_ENV: spec["effort"]}
+    assert spec["env"] == {**env, M.EFFORT_ENV: spec["effort"], "CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK": "1"}
     assert spec["args"][:2] == ["--model", FIXTURE_IDS["sonnet"]]
     assert json.loads(spec["args"][3]) == {"switchModelsOnFlag": False}
 
@@ -330,7 +330,7 @@ def test_refresh_off_the_commit_branch_writes_nothing_and_probes_nothing(refresh
 def test_probe_env_drops_credentials_and_family_pins(monkeypatch):
     base = {"ANTHROPIC_API_KEY": "k", "ANTHROPIC_DEFAULT_OPUS_MODEL": "x", "CLAUDECODE": "1",
             "CLAUDE_CODE_ENTRYPOINT": "cli", "PATH": "/bin"}
-    assert M.probe_env(base) == {"PATH": "/bin"}
+    assert M.probe_env(base) == {"PATH": "/bin", "CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK": "1"}
 
 
 def test_ensure_fresh_is_off_when_the_registry_says_so(home):

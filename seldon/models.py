@@ -81,6 +81,12 @@ FAMILY_ENV = {
 #: R6: a safety-classifier flag becomes a visible refusal instead of a silent re-run on another
 #: model. Passed through `--settings`, which takes inline JSON.
 LAUNCH_SETTINGS = {"switchModelsOnFlag": False}
+#: AD-035 ADDENDUM 05: a model the vendor refuses this account ends the request, instead of the CLI picking another
+#: model (code.claude.com/docs/en/model-config, "When a model is not available to your account", read 2026-12-29; CLI
+#: 2.1.285 or later). Every launch and every lock probe carries it, over any inherited value.
+ACCESS_FALLBACK_OFF = {"CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK": "1"}
+#: The CLI's own `error` on the message it writes when the vendor refuses the model (seen on 2.1.358).
+_MODEL_REFUSED_ERROR = "model_not_found"
 EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
 #: The registry value AD-035 allowed and AD-036-R8 refuses: it passed no `--effort` flag, so the
 #: level was whatever the served model's own default was. Kept as a name only for the refusal.
@@ -590,7 +596,7 @@ def launch_spec(role: str, home: Path | None = None) -> dict:
     Returns ``{role, family, effort, model, cli_path, cli_version, resolved_on, evidence, env,
     args, settings}``. `args` is ``["--model", id, "--settings", json, "--effort", level]``:
     effort is always passed when the model takes one (AD-036-R8), and `env` carries the same level
-    in ``CLAUDE_CODE_EFFORT_LEVEL`` beside the four family ids. A model whose profile is
+    in ``CLAUDE_CODE_EFFORT_LEVEL`` beside the four family ids and :data:`ACCESS_FALLBACK_OFF`. A model whose profile is
     `effort: []` launches with neither, and `effort` None (AD-035-R11). A launcher execs
     ``cli_path`` with its own flags and `args`, with `env` laid over the child's environment, and
     records :func:`receipt` with ``effort=spec["effort"]``.
@@ -606,7 +612,7 @@ def launch_spec(role: str, home: Path | None = None) -> dict:
 
 def _spec(*, role, family, effort, model, cli_path, cli_version, resolved_on, evidence,
           home) -> dict:
-    env = launch_env(home)
+    env = {**launch_env(home), **ACCESS_FALLBACK_OFF}
     args = ["--model", model, "--settings", settings_json()]
     if effort is not None:
         env[EFFORT_ENV] = effort
@@ -711,6 +717,27 @@ def own_turn_models(text: str) -> list:
         if model and model != SYNTHETIC_MODEL:
             seen.setdefault(model)
     return list(seen)
+
+
+def model_refusal(text: str) -> dict | None:
+    """`{status}` when a session's stream ends on the vendor refusing its model, else None (AD-035 ADDENDUM 05).
+
+    The CLI writes that refusal itself, as an own :data:`SYNTHETIC_MODEL` turn whose `error` names it; an own turn a
+    model answered after it means the session went on.
+    """
+    refused = False
+    for line in (text or "").splitlines():
+        if not line.startswith("{") or '"assistant"' not in line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and obj.get("type") == "assistant" and not obj.get("parent_tool_use_id"):
+            message = obj.get("message")
+            refused = (obj.get("error") == _MODEL_REFUSED_ERROR and isinstance(message, dict)
+                       and message.get("model") == SYNTHETIC_MODEL)
+    return {"status": (last_result_envelope(text) or {}).get("api_error_status")} if refused else None
 
 
 def receipt(requested: str, envelope: dict, effort: str | None = None, own_turns: list | None = None) -> dict:
@@ -885,11 +912,13 @@ def _now() -> str:
 
 
 def probe_env(base: dict | None = None) -> dict:
-    """A probe child's environment: no credentials, no parent session, no family pin."""
+    """A probe child's environment: no credentials, no parent session, no family pin, and no fallback to another model,
+    which would be written into the lock (AD-035 ADDENDUM 05)."""
     env = dict(os.environ if base is None else base)
     for k in list(env):
         if k in _PROBE_SCRUB_EXACT or k.startswith(_PROBE_SCRUB_PREFIX):
             env.pop(k)
+    env.update(ACCESS_FALLBACK_OFF)
     return env
 
 

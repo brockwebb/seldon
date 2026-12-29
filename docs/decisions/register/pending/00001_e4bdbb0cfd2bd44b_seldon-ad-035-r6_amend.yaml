@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-035-R6
+date: '2026-12-29'
+decided_by: cc:83e5f1ed
+operator_stated: false
+receipts:
+- docs/evidence/launch_settings/readings.md
+- docs/design/AD-035_ADDENDUM_05_a_launch_refuses_a_silent_change_of_model.md
+reason: 'SEL-361, filing 44f81a01: the CLI can replace a model the vendor refuses the account, and the receipt caught it only after the other model had done the work'
+amendment:
+  clause: how a launch prevents a change of model
+  text: Every launched process, and every probe that writes the lock, shall carry `CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1` over any inherited value, so that a model the vendor refuses this account ends the request and is never replaced. When a dispatched session ends on that refusal, its receipt shall carry `refused` with the model and the status, and the block, the kept record and the notification shall name the model as `model_unavailable`. The comparison of the served model with the requested one stands unchanged.
+written_by: seldon decision 0.1.0
+provisional_id: e4bdbb0cfd2bd44bf1bc6607646da957f20347e9ae5a810521b1f7142e47ff3d

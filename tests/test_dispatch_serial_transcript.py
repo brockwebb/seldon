@@ -184,6 +184,9 @@ the tool gate's command line gains `--deny-path`, and `limits_tried` names the f
 The scenario's default is one folder that is on no machine (`GUARDED`), so the fixture holds nobody's
 home directory. Re-recorded, and equal to the fixture before it once those are removed
 (`docs/evidence/shared_secrets_folder/transcript_check.py`, `True`; its planted control reads unequal).
+
+**Erratum, SEL-361 (AD-035 ADDENDUM 05, 2026-12-29).** The launch command gains `--permission-prompts none`. Re-recorded, and
+equal to the fixture before it once the flag's six occurrences are removed (`True`).
 """
 from __future__ import annotations
 
