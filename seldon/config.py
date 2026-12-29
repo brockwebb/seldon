@@ -318,20 +318,28 @@ def get_shared_ontology_source(config: dict, project_dir: Path) -> Optional[Path
     return next(iter(get_shared_ontology_sources(config, project_dir)), None)
 
 
+def shared_ontology_vocabularies(config: dict) -> list[str]:
+    """The vocabulary files `shared_ontology.vocabularies` lists, each relative to the source folder, as every command reads
+    them: a project that lists none means the default ones (SEL-360, REVIEW-026 F-05)."""
+    from seldon.paths import DEFAULT_VOCABULARIES
+
+    return list((config.get("shared_ontology") or {}).get("vocabularies") or DEFAULT_VOCABULARIES)
+
+
 def get_shared_ontology_sources(config: dict, project_dir: Path) -> list[Path]:
     """Every vocabulary file the project's shared_ontology config names, whether or not it exists.
 
     `seldon.paths.configured_ontology_dir` says which folder shared_ontology.source is; `project_dir` is the
-    directory holding seldon.yaml. Empty when the project names no source or no vocabularies.
+    directory holding seldon.yaml, and `shared_ontology_vocabularies` which files in it. Empty when the project names no
+    source.
     """
     from seldon.paths import configured_ontology_dir
 
-    shared = config.get("shared_ontology") or {}
-    source, vocabs = shared.get("source"), shared.get("vocabularies")
-    if not source or not vocabs:
+    source = (config.get("shared_ontology") or {}).get("source")
+    if not source:
         return []
     root = configured_ontology_dir(source, project_dir)
-    return [root / v for v in vocabs]
+    return [root / v for v in shared_ontology_vocabularies(config)]
 
 
 def missing_shared_ontology_dir(config: dict, project_dir: Path) -> Optional[Path]:

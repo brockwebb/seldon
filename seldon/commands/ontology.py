@@ -175,7 +175,7 @@ def _resolve_vocabulary_paths() -> list[Path]:
     Resolution order:
     1. SELDON_ONTOLOGY_PATH env var — explicit override, single file, takes
        precedence over config (used in tests and CI scripts).
-    2. Project seldon.yaml shared_ontology.vocabularies, joined to the ontology
+    2. The files `seldon.config.shared_ontology_vocabularies` lists, joined to the ontology
        root that :func:`seldon.paths.resolve_ontology_root` derives from
        shared_ontology.source and the project directory. An absent source tree
        falls back to the ontology tree shipped beside the installed package, and
@@ -184,8 +184,8 @@ def _resolve_vocabulary_paths() -> list[Path]:
 
     Returns list of existing vocabulary paths in config order.
     """
-    from seldon.config import load_project_config
-    from seldon.paths import DEFAULT_VOCABULARIES, configured_ontology_dir, resolve_ontology_root
+    from seldon.config import load_project_config, shared_ontology_vocabularies
+    from seldon.paths import configured_ontology_dir, resolve_ontology_root
 
     # Env var override takes precedence — enables test isolation and CI use.
     # Note this variable names a single vocabulary FILE here, whereas
@@ -207,8 +207,7 @@ def _resolve_vocabulary_paths() -> list[Path]:
         shared = config.get("shared_ontology") or {}
         root = resolve_ontology_root(shared.get("source"), project_dir)
         if root is not None:
-            vocabs = shared.get("vocabularies") or list(DEFAULT_VOCABULARIES)
-            existing = [p for p in (root / v for v in vocabs) if p.exists()]
+            existing = [p for p in (root / v for v in shared_ontology_vocabularies(config)) if p.exists()]
             if existing:
                 source = shared.get("source")
                 named = configured_ontology_dir(source, project_dir) if source else None

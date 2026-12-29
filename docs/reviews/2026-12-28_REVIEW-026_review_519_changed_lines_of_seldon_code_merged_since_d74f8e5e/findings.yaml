@@ -56,9 +56,9 @@ findings:
   sources:
   - L2-4
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-28_SEL-360_a_dispatch_block_that_is_no_mapping_is_refused_in_words_and_a_source_with_no_vocabularies_names_one_file
-  test: docs/reviews/2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e/red_tests_queued.py::test_f04_a_dispatch_block_that_is_no_mapping_is_refused_with_a_reason
+  test: tests/test_sel360_two_settings_read_the_same_way_everywhere.py::test_f04_a_dispatch_block_that_is_no_mapping_is_refused_with_a_reason
 - id: F-05
   severity: minor
   verdict: CONFIRMED
@@ -69,9 +69,9 @@ findings:
   sources:
   - L2-5
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-28_SEL-360_a_dispatch_block_that_is_no_mapping_is_refused_in_words_and_a_source_with_no_vocabularies_names_one_file
-  test: docs/reviews/2026-12-28_REVIEW-026_review_519_changed_lines_of_seldon_code_merged_since_d74f8e5e/red_tests_queued.py::test_f05_verify_does_not_say_no_ontology_is_configured_when_one_is
+  test: tests/test_sel360_two_settings_read_the_same_way_everywhere.py::test_f05_verify_does_not_say_no_ontology_is_configured_when_one_is
 - id: F-06
   severity: note
   verdict: CONFIRMED

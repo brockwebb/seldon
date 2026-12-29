@@ -1485,6 +1485,11 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
         raise DispatchConfigError(
             f"{project_dir}/seldon.yaml has no `dispatch:` block; the dispatcher is opt-in per "
             f"project and refuses to guess one")
+    # SEL-360 (REVIEW-026 F-04): asked before any key is looked for. `yes` or a number has no keys to look among, and a
+    # word or a list was told that one is missing.
+    if not isinstance(block, dict):
+        raise DispatchConfigError(
+            f"seldon.yaml `dispatch:` must be a mapping of settings, got {block!r} ({type(block).__name__})")
     # SEL-074 (factory 029f48fe): a copy. The loader normalises what it returns, and it used to do so in the caller's
     # dict, so a second load of the same parsed config read its own output: the loaded lane's compiled `_re` is not a
     # key `load_lane` accepts, and `seldon verify`'s protected-paths check, loaded after an earlier check, was refused in
