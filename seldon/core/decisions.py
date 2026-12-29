@@ -411,6 +411,46 @@ def is_linked_worktree(root: Path) -> bool:
     return len(lines) == 2 and Path(lines[0]).resolve() != Path(lines[1]).resolve()
 
 
+def pending_dir(config: Optional[dict]) -> Optional[str]:
+    """`<register_dir>/pending/` as `config` names the register, or None when it declares none (SEL-359). The planner
+    is given it (`dispatch.register_pending`): each task writes only new files there, under names of their own."""
+    block = (config or {}).get("decisions")
+    if not isinstance(block, dict) or not block:
+        return None
+    return f"{str(block.get('register_dir') or DEFAULT_REGISTER_DIR).rstrip('/')}/{PENDING_DIR}/"
+
+
+# SEL-359 (AD-033-R17): an id is taken when its record is written, in any open checkout. Each branch reads only its own
+# copy of the register, so two sessions side by side would each find the same number free, and the second would learn it
+# at its merge. The pattern is `seldon.core.numbering`'s: read what is taken in every checkout and propose the next, and
+# check again where the key is written, here under one lock for all of a repository's checkouts.
+
+#: The lock every checkout of one repository takes to look for an id and write it, in git's common directory.
+IDS_LOCK = "seldon_decision_ids.lock"
+
+
+def _checkouts(root: Path) -> tuple[Optional[Path], list[tuple[Path, bool]]]:
+    """`(git's common directory, [(the project's root in a checkout, is it the primary)])` for `root`'s repository, this
+    checkout included. `(None, [(root, True)])` for a directory git does not know.
+
+    Raises:
+        RegisterError: git knows the directory and cannot list its worktrees: an unread checkout is not a free id."""
+    from seldon.core import numbering
+    root = Path(root).resolve()
+    r = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir",
+                        "--show-toplevel"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return None, [(root, True)]
+    common, top = r.stdout.splitlines()[:2]
+    sub = root.relative_to(Path(top).resolve())
+    try:
+        trees = numbering.worktrees(root)
+    except numbering.NumberingError as exc:
+        raise RegisterError(f"cannot see which ids are taken: {exc}") from exc
+    # git lists the primary first; a tree whose directory is gone is listed until it is pruned.
+    return Path(common), [(t / sub, n == 0) for n, t in enumerate(trees) if (t / sub).is_dir()]
+
+
 # ---------------------------------------------------------------------------
 # One repository's register
 # ---------------------------------------------------------------------------
@@ -536,6 +576,15 @@ class Register:
                                f"decided the same id)")
                 created.add(str(data.get("id")))
         return out
+
+    def in_checkouts(self) -> list["Register"]:
+        """This register in every open checkout of its repository, this one included."""
+        return [Register(self.repository, tree, self.register_dir) for tree, _ in _checkouts(self.root)[1]]
+
+    def written_slugs(self) -> list[tuple[str, Path]]:
+        """`(id-slug, file)` of every event here, from the file names alone: the chain's and the pending ones."""
+        out = [(m.group(2), p) for p in self.files() if (m := _FILE_RE.match(p.name))]
+        return out + [(m.group(3), p) for p in self.pending_files() if (m := _PENDING_RE.match(p.name))]
 
     def numbered_ids(self) -> dict[str, int]:
         """provisional id -> seq, for every chain record that was numbered from a pending one."""
@@ -820,10 +869,8 @@ def lesson_record(project_dir: Path, config: dict, statement: str, applies_to: l
     a, b = lines
     if not 1 <= a <= b <= len(text_lines):
         raise RegisterError(f"--lines {a}-{b} is not a span of {source_path} ({len(text_lines)} lines)")
-    reg = Register(s.repository, s.root, s.register_dir)
-    taken = {r.id for r in fold(reg.events()).values()} if reg.exists() else set()
-    seq = 1 + sum(1 for q in taken if q.split(":", 1)[1].startswith(LESSON_PREFIX))
-    return {"id": f"{s.repository}:{LESSON_PREFIX}{seq:03d}", "kind": "lesson", "status": "accepted",
+    # SEL-359: the next number over every open checkout, not a count of this one's.
+    return {"id": f"{s.repository}:{next_id(Universe(s), LESSON_PREFIX, width=3)}", "kind": "lesson", "status": "accepted",
             "statement": statement, "applies_to": keys,
             "source": {"path": source_path, "lines": [a, b], "text": "\n".join(text_lines[a - 1:b])},
             "scope": [s.repository], "rationale": {"path": source_path}, "consumer": [LESSON_CONSUMER]}
@@ -1136,6 +1183,77 @@ def _check_shape_or_refuse(data: dict) -> None:
         raise RegisterError(f"refused {data.get('event')} {data.get('id')}: " + "; ".join(bad))
 
 
+@contextlib.contextmanager
+def _ids_held(u: Universe, qids: Iterable[str]):
+    """One writer at a time over every checkout of each repository `qids` live in, from the look for a taken id to the
+    file that takes it. The locks are taken in one order, so two writers that need two of them never wait for each other."""
+    roots = {u.register(split_id(q)[0]).root for q in qids}
+    commons = sorted({c for c in (_checkouts(r)[0] for r in roots) if c is not None})
+    with contextlib.ExitStack() as stack:
+        for common in commons:
+            fh = stack.enter_context(open(common / IDS_LOCK, "a+"))
+            fcntl.flock(fh, fcntl.LOCK_EX)          # closing the file gives it back
+        yield
+
+
+def _event_key(ev: dict) -> Any:
+    """What one event is known by on its branch and on main: the merge keeps `provisional_id` when it numbers it."""
+    return ev.get("provisional_id") or ev.get("record_hash")
+
+
+def _refuse_taken(u: Universe, qid: str, *, new: bool) -> None:
+    """Refuse a write that a checkout this one has not seen already made (SEL-359): with `new`, a record under the same
+    id; otherwise a change of the same record's status. Two amendments of one record are both kept, so neither refuses.
+    Caller holds `_ids_held`."""
+    reg = u.register(split_id(qid)[0])
+    own = u.get(qid)
+    seen = {_event_key(e) for e in own.events} if own else set()
+    want = slug(qid)
+    for other in reg.in_checkouts():
+        for name, path in other.written_slugs():
+            if name != want:
+                continue
+            ev = _load_quiet(path)
+            if not isinstance(ev, dict) or ev.get("id") != qid or _event_key(ev) in seen:
+                continue
+            if new and event_form(ev) == "DecisionRecord":
+                m = re.match(r"^(.*\D)\d+[a-z]?$", split_id(qid)[1])
+                then = f"; the next free one is {next_id(u, m.group(1), reg.repository)}" if m else ""
+                raise RegisterError(f"id {qid} is already taken in {other.root} ({path.name}){then}. Nothing was "
+                                    f"written (AD-033-R17)")
+            if not new and event_form(ev) != "DecisionRecord" and ev.get("event") != "amend":
+                raise RegisterError(f"{qid} already has the event `{ev.get('event')}` in {other.root} ({path.name}), which this "
+                                    f"checkout does not hold. Nothing was written (AD-033-R17)")
+
+
+def next_id(u: Universe, prefix: str, repo: Optional[str] = None, width: int = 1) -> str:
+    """The next unused local id under `prefix` (`R-` gives `R-509`): one more than the highest number any open checkout's
+    register holds or, for this repository, any of its design notes labels. It reserves nothing: the write takes the id
+    and refuses one taken meanwhile (`_refuse_taken`). `width` pads the first number; later ones keep the widest used.
+
+    Raises:
+        RegisterError: An empty prefix, or one that ends in a digit (that is an id, not a prefix)."""
+    repo = repo or u.s.repository
+    if not prefix or not re.search(r"\D$", prefix) or re.search(r"[\s:/]", prefix):
+        raise RegisterError(f"{prefix!r} is not an id prefix: give an id without its number and its repository "
+                            f"(`R-`, `AD-034-R`)")
+    by_name = re.compile(re.escape(slug(f"{repo}:{prefix}0")[:-1]) + r"(\d+)[a-z]?$")
+    by_label = re.compile(re.escape(f"{repo}:{prefix}") + r"(\d+)[a-z]?$")
+    found: list[str] = []
+    for reg in u.register(repo).in_checkouts():
+        found += [m.group(1) for name, _ in reg.written_slugs() if (m := by_name.match(name))]
+        if repo != u.s.repository:
+            continue
+        for fam in u.s.design_notes:
+            for p in reg.root.glob(fam["glob"]):
+                if p.is_file():
+                    text = p.read_text(encoding="utf-8", errors="replace")
+                    found += [m.group(1) for q in family_labels(u.s, fam, p.relative_to(reg.root).as_posix(), text)
+                              if (m := by_label.match(q))]
+    n = max((int(d) for d in found), default=0) + 1
+    return f"{prefix}{n:0{max([width, *map(len, found)])}d}"
+
+
 def _write(u: Universe, data: dict) -> Path:
     """Append one event to its home register and fold it into the cached records.
 
@@ -1203,12 +1321,17 @@ def create(u: Universe, event: str, record: dict, *, date: str, decided_by: str,
         _require_exists(u, c, "constrains target")
     if data.get("rationale"):
         _rationale_resolves(u, qid, data["rationale"], refuse=True)
-    written = [_write(u, data)]
-    for t in data.get("supersedes") or []:
-        tr = _base("supersede", t, date=date, decided_by=decided_by, operator_stated=operator_stated,
-                   receipts=receipts, reason=reason or f"superseded by {qid}")
-        tr["superseded_by"] = qid
-        written.append(_write(u, tr))
+    targets = data.get("supersedes") or []
+    with _ids_held(u, [qid, *targets]):
+        _refuse_taken(u, qid, new=True)
+        for t in targets:
+            _refuse_taken(u, t, new=False)
+        written = [_write(u, data)]
+        for t in targets:
+            tr = _base("supersede", t, date=date, decided_by=decided_by, operator_stated=operator_stated,
+                       receipts=receipts, reason=reason or f"superseded by {qid}")
+            tr["superseded_by"] = qid
+            written.append(_write(u, tr))
     return written
 
 
@@ -1242,7 +1365,9 @@ def transition(u: Universe, event: str, qid: str, *, date: str, decided_by: str,
     else:
         raise RegisterError(f"{event} is not a transition")
     _check_shape_or_refuse(data)
-    return [_write(u, data)]
+    with _ids_held(u, [qid]):
+        _refuse_taken(u, qid, new=False)
+        return [_write(u, data)]
 
 
 def amend(u: Universe, qid: str, *, date: str, decided_by: str, reason: str,

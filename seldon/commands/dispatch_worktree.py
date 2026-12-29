@@ -635,7 +635,8 @@ def _plan(ready: list, running: list, cfg: dict, lane) -> dict:
         [{"task_id": r["task_id"], "concurrency": r["concurrency"], "lane": bool(r.get("lane")),
           "writes_with": r.get("writes_with") or []} for r in ready],
         [{"task_id": r["task_id"], "concurrency": r["concurrency"], "lane": bool(r.get("lane"))} for r in running],
-        cfg["max_parallel"], cfg["resources"], lane=lane, one_at_a_time=cfg["one_at_a_time"])
+        cfg["max_parallel"], cfg["resources"], lane=lane, one_at_a_time=cfg["one_at_a_time"],
+        register_pending=cfg["register_pending"])
     _apply_plan(ready, plan)
     return plan
 
@@ -3588,14 +3589,24 @@ def project_imports(project_dir: Path, config: dict, cfg: dict, *, driver, datab
 
 def commit_register(project_dir: Path, paths: list, message: str) -> dict:
     """Commit the register directory and REGISTER.md as they stand, deletions included (`D.commit_paths` drops a
-    path that no longer exists, and numbering removes the pending files)."""
-    added = WT.git(project_dir, "add", "-A", "--", *paths)
+    path that no longer exists, and numbering removes the pending files).
+
+    SEL-359 ADDENDUM 01: each git write waits up to `filings.index_lock_wait_s` for an index another writer holds, as
+    `commit_paths_on_main` does (squiddy 2026-12-28T04:06:44Z: a filing's commit held it, the add failed at once, and the
+    pending files' deletions refused the queue). What still fails is finished by the next pass (`reconcile.classify`)."""
+    from seldon.core import filing as F   # here, as `commit_paths_on_main` imports it
+    wait_s = F.settings(D._project_config(project_dir))["index_lock_wait_s"]
+
+    def run(*args: str):
+        return F.git_index_waiting(project_dir, *args, wait_s=wait_s, git=WT.git)
+
+    added = run("add", "-A", "--", *paths)
     if added.returncode != 0:
         click.echo(f"register: NOT committed (git add): {added.stderr.strip()}", err=True)
         return {"committed": False, "reason": "git_add_failed", "stderr": added.stderr.strip()}
-    done = WT.git(project_dir, "commit", "-q", "-m", message, "--", *paths)
+    done = run("commit", "-q", "-m", message, "--", *paths)
     if done.returncode != 0:
-        WT.git(project_dir, "reset", "-q", "--", *paths)
+        run("reset", "-q", "--", *paths)
         err = (done.stderr or done.stdout).strip()
         click.echo(f"register: NOT committed: {err}", err=True)
         return {"committed": False, "reason": "git_commit_failed", "stderr": err[-500:]}

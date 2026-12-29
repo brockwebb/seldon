@@ -1405,10 +1405,8 @@ def operator_catch_record(project_dir: Path, config: dict, task_ref: str, catch_
     n = next((i for i, ln in enumerate(lines, 1) if ln.strip()), None)
     if n is None:
         raise RecallError(f"{source_file} is empty; a catch's source is the task file's title line")
-    reg = dr.Register(s.repository, s.root, s.register_dir)
-    taken = {r.id for r in dr.fold(reg.events()).values()} if reg.exists() else set()
-    seq = 1 + sum(1 for q in taken if q.split(":", 1)[1].startswith(CATCH_PREFIX))
-    return {"id": f"{s.repository}:{CATCH_PREFIX}{seq:03d}", "kind": "catch", "status": "accepted",
+    # SEL-359: the next number over every open checkout, not a count of this one's.
+    return {"id": f"{s.repository}:{dr.next_id(dr.Universe(s), CATCH_PREFIX, width=3)}", "kind": "catch", "status": "accepted",
             "statement": " ".join(text.split()), "catch_class": catch_class, "task": task_id,
             "source": {"path": source_file, "lines": [n, n], "text": lines[n - 1]},
             "scope": [s.repository], "rationale": {"path": source_file}, "review_only": "rationale"}

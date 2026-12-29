@@ -1,0 +1,12 @@
+event: amend
+id: seldon:AD-038-R1
+date: '2026-12-29'
+decided_by: cc:SEL-359
+operator_stated: false
+reason: 'SEL-359 ADDENDUM 01: squiddy''s queue was refused on 2026-12-28T04:07:40Z over the two pending files its own numbering had deleted'
+amendment:
+  clause: the decision register
+  text: The deletion of a pending record is committed as the numbering's own when the register holds the same record under its number (the same provisional id, recomputed, and an intact record hash). Any other deleted register file is left for c7. The numbering's own git writes wait up to filings.index_lock_wait_s for a held index and never remove a lock.
+  by: seldon:AD-033-R17
+written_by: seldon decision 0.1.0
+provisional_id: 90006dd23e91640ac1e394fe6c0c9943c25497ad1a443ac830d781b5efa35375

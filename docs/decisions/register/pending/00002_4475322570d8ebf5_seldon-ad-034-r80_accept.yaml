@@ -1,0 +1,29 @@
+event: accept
+id: seldon:AD-034-R80
+date: '2026-12-29'
+decided_by: cc:SEL-359
+operator_stated: false
+receipts:
+- docs/evidence/pending_register_holds_no_task_apart/replay.md
+reason: 'SEL-359 step 5: the wait left squiddy''s second lane empty in 25 of 36 passes and protected no file (factory DIAG-049)'
+kind: decision
+status: accepted
+statement: Two tasks that share only the decision register's pending directory are not held apart. The directory is `pending/` under the project's own `decisions.register_dir`, and a declaration counts as inside it when it names the directory, a glob in it or a file in it. A declaration that can reach anything else, such as the register's numbered files or a directory above, is held apart on every path as before, and so are two that name one same file. The rule is read where `dispatch.max_parallel` is above 1. It holds because an id is taken when its record is written (AD-033-R17).
+source:
+  path: docs/design/AD-034_ADDENDUM_67_the_registers_pending_directory_holds_no_two_tasks_apart.md
+  lines:
+  - 35
+  - 35
+  sha256: 4188debf242585d364cf02b1cdeedf1f9ca9d13ec4826d9edc3d5b901f5335c1
+  text: '**AD-034-R80.** Two tasks that share only the decision register''s pending directory are not held apart. The directory is `pending/` under the project''s own `decisions.register_dir`, and a declaration counts as inside it when it names the directory, a glob in it or a file in it. A declaration that can reach anything else, such as the register''s numbered files or a directory above, is held apart on every path as before, and so are two that name one same file. The rule is read where `dispatch.max_parallel` is above 1. It holds because an id is taken when its record is written (AD-033-R17).'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_67_the_registers_pending_directory_holds_no_two_tasks_apart.md
+  anchor: 3. The ruling
+consumer:
+- seldon/core/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- tests/test_two_tasks_that_each_add_a_decision_record_run_side_by_side.py
+written_by: seldon decision 0.1.0
+provisional_id: 4475322570d8ebf596890660066e6665c33895d5fae7c5a266c6be085bb99147

@@ -699,16 +699,31 @@ def _all_paths(conc: dict, resources: dict) -> list:
     return paths
 
 
-def touches_overlap(a: dict, b: dict, resources: dict) -> list:
+def _only_new_files(x: str, y: str, register_pending: str | None) -> bool:
+    """Do both globs stay inside the register's pending directory (SEL-359, AD-034-R80)? Each task writes only new files
+    there, under names that carry their content's hash (`decisions.pending_name`), so two that both stay inside never
+    write one file. A glob that can reach anything outside it does not count, nor do two that name one file."""
+    if not register_pending:
+        return False
+    home = _normalize_glob(register_pending).rstrip("/")
+    x, y = _normalize_glob(x), _normalize_glob(y)
+    if any(".." in g.split("/") or not (g == home or g.startswith(home + "/")) for g in (x, y)):
+        return False
+    one_file = x == y and x.rstrip("/") != home and not x.endswith("/") and not any(c in x for c in _GLOB_CHARS)
+    return not one_file
+
+
+def touches_overlap(a: dict, b: dict, resources: dict, register_pending: str | None = None) -> list:
     """What two non-exclusive declarations share: resource names, then `glob ~ glob` pairs.
 
     A named resource's configured paths take part in the path comparison, so `views` and a
-    raw `site/app.js` collide when `views` names `site/`.
+    raw `site/app.js` collide when `views` names `site/`. With `register_pending`, two globs inside that
+    directory are not shared (`_only_new_files`).
     """
     shared = [r for r in a.get("resources") or [] if r in (b.get("resources") or [])]
     for x in _all_paths(a, resources):
         for y in _all_paths(b, resources):
-            if globs_may_overlap(x, y):
+            if globs_may_overlap(x, y) and not _only_new_files(x, y, register_pending):
                 pair = f"{x + '**' if x.endswith('/') else x} ~ {y}"
                 if pair not in shared:
                     shared.append(pair)
@@ -720,7 +735,7 @@ def _reached(conc: dict, resources: dict, named: list) -> list:
     return [n for n in named if any(globs_may_overlap(n, p) for p in _all_paths(conc, resources))]
 
 
-def _held_apart(holders: list, conc: dict, resources: dict, named: list) -> tuple:
+def _held_apart(holders: list, conc: dict, resources: dict, named: list, register_pending: str | None = None) -> tuple:
     """What keeps `conc` from running beside `holders`: `(deferral, one)`.
 
     `deferral` is `{reason, with, overlap}`, or None when nothing does: `overlap` where a Touches pair or a resource is
@@ -729,7 +744,8 @@ def _held_apart(holders: list, conc: dict, resources: dict, named: list) -> tupl
     mine, ids, pairs, paths = _reached(conc, resources, named), [], [], []
     for h in holders:
         # What waits for a named path holds only named paths: it is met on those, never as a file of its own.
-        shared = [] if h.get("waits_for_path") else touches_overlap(h["concurrency"], conc, resources)
+        shared = [] if h.get("waits_for_path") else touches_overlap(h["concurrency"], conc, resources,
+                                                                              register_pending)
         both = [n for n in _reached(h["concurrency"], resources, named) if n in mine]
         if shared or both:
             ids.append(h["task_id"])
@@ -742,7 +758,8 @@ def _held_apart(holders: list, conc: dict, resources: dict, named: list) -> tupl
 
 
 def plan_launches(candidates: list, running: list, max_parallel: int, resources: dict,
-                  lane: dict | None = None, one_at_a_time: list | None = None) -> dict:
+                  lane: dict | None = None, one_at_a_time: list | None = None,
+                  register_pending: str | None = None) -> dict:
     """Which of the otherwise-eligible candidates launch this pass, and why the rest wait.
 
     Args:
@@ -752,6 +769,8 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
         max_parallel: `dispatch.max_parallel`.
         resources: `dispatch.resources`.
         one_at_a_time: `dispatch.one_at_a_time` (SEL-310). None or empty: planned as before that key existed.
+        register_pending: the decision register's pending directory (`decisions.pending_dir`; SEL-359). None: a
+            directory like any other.
 
     Returns:
         `{"launch": [task_id, ...], "deferred": {task_id: {reason, with, overlap}}}`.
@@ -778,6 +797,11 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
     slot still goes to a task that does not, also where the two share a record folder. It loses its place there only
     while it could not have started anyway: once nobody holds the path, it reserves all it declared again.
 
+    **The register's pending directory holds no two tasks apart (SEL-359, AD-034-R80).** Two declarations that share
+    only `register_pending` run together: each writes new files there and nothing else, and an id one of them took is
+    refused to the other when it writes (AD-033-R17). One that reaches the register's numbered files, or a directory
+    above it, is held apart as on any path. Read at `max_parallel` above 1, so a one-lane project plans as before.
+
     **The coordination lane (SEL-054, AD-038-R40 as amended by ADDENDUM 17).** With `lane` given, a row marked
     `lane: True` (its name matches the lane's pattern) takes one of `lane["slots"]` reserved slots and no `max_parallel`
     slot, and is exempt from exclusive holds only: it is not held by an exclusive task, running or waiting, and holds
@@ -790,6 +814,8 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
     from seldon.core import lane as LN
     lane_held: list = []
     named = list(one_at_a_time or ())
+    if max_parallel <= 1:
+        register_pending = None
     if lane:
         lane_decl = {"exclusive": False, "paths": list(lane["writes"]), "resources": []}
         lane_running = [r["task_id"] for r in running if r.get("lane")]
@@ -809,7 +835,7 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
             if lane and cand.get("lane"):
                 lane_held.append({"task_id": cand["task_id"], "concurrency": lane_decl})
             else:
-                _why, one = _held_apart(held + lane_held, c, resources, named)
+                _why, one = _held_apart(held + lane_held, c, resources, named, register_pending)
                 held.append(_waiting_for_a_path(cand, resources, named) if one and not c["exclusive"] else cand)
             continue
         if lane and cand.get("lane"):
@@ -818,7 +844,8 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
             # overlap and `slots` above 1 never act. Lane tasks are bounded by `slots`; the merge is serial and refuses
             # a lane branch's write outside `writes` (R41), so two lane branches meet only at the rebase.
             why, _one = _held_apart([h for h in held if not h["concurrency"]["exclusive"]
-                                     and h["task_id"] != cand["task_id"]], lane_decl, resources, named)
+                                     and h["task_id"] != cand["task_id"]], lane_decl, resources, named,
+                                    register_pending)
             if len(lane_running) >= lane["slots"]:
                 deferred[cand["task_id"]] = {"reason": LN.DEFERRED_LANE_SLOTS, "with": list(lane_running),
                                              "overlap": []}
@@ -844,7 +871,7 @@ def plan_launches(candidates: list, running: list, max_parallel: int, resources:
         if excl:
             deferred[cand["task_id"]] = {"reason": "exclusive", "with": excl, "overlap": []}
         else:
-            why, one = _held_apart(held + lane_held, c, resources, named)
+            why, one = _held_apart(held + lane_held, c, resources, named, register_pending)
             if why:
                 deferred[cand["task_id"]] = why
                 if one:
@@ -1591,6 +1618,9 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     if not isinstance(xbranch, str) or not xbranch.strip():
         raise DispatchConfigError(f"dispatch.cross_repo_branch must be a branch name, got {xbranch!r}")
     block["cross_repo_branch"] = xbranch
+    # SEL-359 (AD-034-R80): not a key of this block. The planner's reading of the project's own `decisions:` setting.
+    from seldon.core import decisions as DEC
+    block["register_pending"] = DEC.pending_dir(config)
     # SEL-054 (AD-038-R40 to R44): the coordination lane, the project's own premises, the session's board identity and
     # the session guard. Each optional; absent changes nothing, and a malformed one refuses here, not at a launch.
     from seldon.core import controls as CT

@@ -1,0 +1,30 @@
+event: accept
+id: seldon:AD-033-R17
+date: '2026-12-29'
+decided_by: cc:SEL-359
+operator_stated: false
+receipts:
+- docs/evidence/pending_register_holds_no_task_apart/how_ids_are_taken.md
+reason: 'SEL-359 step 4: factory DIAG-049 found that only the planner''s wait on the pending directory kept two sessions from taking one id'
+kind: decision
+status: accepted
+statement: A new record's id is taken when its record is written, in any open checkout of the repository. `propose`, `accept` and `supersede` read the register's files in the primary checkout and in every open worktree, committed or not, and refuse an id one of them holds, naming where and the next free id. Accepting, rejecting, deprecating or superseding an existing record is refused the same way when another checkout holds such a change to it that this one does not. The look and the write are one step under one lock for all the repository's checkouts. `seldon decision next <prefix>` prints the next unused id, read from the same registers and from the design notes' labels; it reserves nothing. The merge's own refusal of a second record under one id stays as the last check.
+source:
+  path: docs/design/AD-033_ADDENDUM_05_an_id_is_taken_when_its_record_is_written.md
+  lines:
+  - 41
+  - 41
+  sha256: 097de3fbbd952d88f33c02324a07d05aab361e95beaba6531f34b1aa38e1cff5
+  text: '**AD-033-R17.** A new record''s id is taken when its record is written, in any open checkout of the repository. `propose`, `accept` and `supersede` read the register''s files in the primary checkout and in every open worktree, committed or not, and refuse an id one of them holds, naming where and the next free id. Accepting, rejecting, deprecating or superseding an existing record is refused the same way when another checkout holds such a change to it that this one does not. The look and the write are one step under one lock for all the repository''s checkouts. `seldon decision next <prefix>` prints the next unused id, read from the same registers and from the design notes'' labels; it reserves nothing. The merge''s own refusal of a second record under one id stays as the last check.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-033_ADDENDUM_05_an_id_is_taken_when_its_record_is_written.md
+  anchor: 3. The ruling
+consumer:
+- seldon/core/decisions.py
+- seldon/commands/decision.py
+- seldon/core/recall.py
+- tests/test_two_tasks_that_each_add_a_decision_record_run_side_by_side.py
+written_by: seldon decision 0.1.0
+provisional_id: 76af2bf318dd2d1fe2e7f8ebc4fb098ec4f660d0c9adeb51ac1538987e742cd5

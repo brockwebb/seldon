@@ -173,10 +173,12 @@ def test_a_record_already_numbered_keeps_its_number(repo):
     assert dr.number_register(repo, _cfg(repo)) == {"numbered": [], "already": [], "rendered": None}
 
 
-def test_two_branches_creating_one_id_are_refused_before_the_merge(repo):
+def test_two_branches_creating_one_id_are_refused_before_the_merge(repo, monkeypatch):
     wa, wb = repo.parent / "wt-a", repo.parent / "wt-b"
     _accept(wa, "R-2", 7, "The multiple stays as a reported number under a control chart.")
     _commit_on(wa, "a: R-2")
+    # The write itself refuses b's id since SEL-359 (AD-033-R17); this holds the merge's own check behind it.
+    monkeypatch.setattr(dr, "_refuse_taken", lambda *a, **k: None)
     _accept(wb, "R-2", 7, "The multiple stays as a reported number under a control chart, from b.")
     _commit_on(wb, "b: R-2")
     _merge(repo, "a")

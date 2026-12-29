@@ -12,6 +12,7 @@
                                                            (a lesson, AD-036-R54; SEL-223R)
     seldon decision show      <id>
     seldon decision list      [--status S] [--repo R]
+    seldon decision next      <prefix>                     (the next unused id, `R-` or `AD-034-R`; SEL-359)
     seldon decision check
     seldon decision project   (replay the register into `Decision` nodes; render REGISTER.md)
 
@@ -319,6 +320,22 @@ def list_cmd(status, repo):
     """List records (this repository and its imports)."""
     try:
         click.echo(run_read(Path.cwd(), "list", status=status, repo=repo))
+    except dr.RegisterError as exc:
+        _fail(exc)
+
+
+@decision_group.command("next")
+@click.argument("prefix")
+def next_cmd(prefix):
+    """Print the next unused id under PREFIX (`R-`, `AD-034-R`), read from the register and the design notes of every
+    open checkout of this repository.
+
+    AD-033-R17. It reserves nothing: the id is taken when its record is written, and `propose`, `accept` and
+    `supersede` refuse an id another open checkout took meanwhile, naming the next free one.
+    """
+    project_dir = Path.cwd()
+    try:
+        click.echo(dr.next_id(dr.universe(project_dir, load_project_config(project_dir)), prefix))
     except dr.RegisterError as exc:
         _fail(exc)
 

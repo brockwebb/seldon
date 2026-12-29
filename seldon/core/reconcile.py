@@ -19,7 +19,8 @@ class                     paths                                                 
 ========================  ==============================================================  ==========================
 ``event_store``           the tracked event store (``event_store.path``)                  append-only, every line parses
 ``prior_art``             the prior-art query log and the verdict ledger (AD-036-R3, R4)  append-only, every line parses
-``decision_register``     a NEW record under the register dir; the rendered REGISTER.md   a new record file; any render
+``decision_register``     a NEW record under the register dir; the rendered REGISTER.md;  a new record file; any render;
+                          a pending record the merge numbered (SEL-359)                   its deletion
 ``cadence``               ``seldon.yaml``                                                 only ``last_instance:`` lines
 ``task_files``            an untracked registered task file, its untracked addendum, or   registration output
                           its untracked ``_OODA.md`` record (AD-038-R10); an untracked
@@ -59,6 +60,10 @@ import re
 import subprocess
 import time
 from pathlib import Path
+
+import yaml
+
+from seldon.core.decisions import PENDING_DIR
 
 #: The classes, in the order their commits are made. The event store first: every other class's writer also appended
 #: to it, and a reader of `git log` finds each record before the files it records. `desktop_write` last (R50).
@@ -211,6 +216,29 @@ def writer_of(row: dict) -> str:
     return "unknown"
 
 
+def _numbered_twin(project_dir: Path, register_dir: str, rel: str) -> bool:
+    """SEL-359 ADDENDUM 01: does the register hold, under a number, the record HEAD holds at the deleted pending path
+    `rel`? The numbered file must be whole: its content hashes to the same provisional id and to its own record hash."""
+    from seldon.core import decisions as DEC
+    raw = _head_bytes(project_dir, rel)
+    try:
+        was = yaml.safe_load(raw.decode("utf-8")) if raw is not None else None
+    except (UnicodeDecodeError, yaml.YAMLError):
+        return False
+    pid = was.get("provisional_id") if isinstance(was, dict) else None
+    if not pid or pid != DEC.provisional_id(was):
+        return False
+    want = DEC.slug(str(was.get("id", "")))
+    for name, path in DEC.Register("", Path(project_dir), register_dir).written_slugs():
+        if name != want or path.parent.name == DEC.PENDING_DIR:
+            continue
+        now = DEC._load_quiet(path)
+        if isinstance(now, dict) and now.get("provisional_id") == pid == DEC.provisional_id(now) \
+                and now.get("record_hash") == DEC.digest(now):
+            return True
+    return False
+
+
 def cadence_only(project_dir: Path, rel: str) -> bool:
     """Does `rel` differ from HEAD only in `last_instance:` lines, line for line? The cadence's write-back
     (`write_last_instance`) edits that one line in place, and nothing else in seldon.yaml is machine-written."""
@@ -316,7 +344,8 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
             ignored by `reconcile`.
 
     Returns:
-        `{"classes": {class: {"paths": [...], "writers": [...], "rows": [...]}}, "unreconciled": [{path, why}]}`.
+        `{"classes": {class: {"paths": [...], "writers": [...], "rows": [...]}}, "unreconciled": [{path, why}]}`;
+        `decision_register` also holds `deletions`, those of its paths that are numbered pending records.
 
     Raises:
         ReconcileConfigError: `desktop_write` is asked about and the `reconcile:` block is malformed.
@@ -333,6 +362,7 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
             jsonl[gp[key]] = "prior_art"
     reg_dir = gp["register_dir"].rstrip("/") + "/"
     classes = {c: {"paths": [], "writers": [], "rows": []} for c in CLASSES}
+    classes["decision_register"]["deletions"] = []
     unreconciled = []
     from seldon.core.hooks import seldon_hook_scripts
     hook_scripts = seldon_hook_scripts()
@@ -344,12 +374,26 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
         classes[cls]["writers"].extend(w for w in writers if w not in classes[cls]["writers"])
         classes[cls]["rows"].extend(rows)
 
+    def numbered(rel):
+        return rel.startswith(f"{reg_dir}{PENDING_DIR}/") and _numbered_twin(project_dir, gp["register_dir"], rel)
+
     for e in entries:
         path, status = e["path"], e["status"]
+        if status == "R " and path.startswith(reg_dir) and numbered(e["from"]):
+            # The same numbering, staged by a commit that then failed: git pairs the two files as a rename.
+            admit("decision_register", path, ["seldon decision (numbering)"])
+            admit("decision_register", e["from"], [])
+            classes["decision_register"]["deletions"].append(e["from"])
+            continue
         if status[0] in "RC":
             unreconciled.append({"path": path, "why": f"renamed or copied from {e.get('from')}"})
             continue
         if "D" in status:
+            if numbered(path):
+                # SEL-359 ADDENDUM 01: the numbering's own deletion, whose commit met git's lock.
+                admit("decision_register", path, ["seldon decision (numbering)"])
+                classes["decision_register"]["deletions"].append(path)
+                continue
             unreconciled.append({"path": path, "why": "deleted"})
             continue
         if path in jsonl:
@@ -363,7 +407,7 @@ def classify(project_dir: Path, config: dict, registered: set, entries: list | N
             admit("decision_register", path, ["seldon decision (render)"])
             continue
         if path.startswith(reg_dir):
-            if e["tracked"]:
+            if e["tracked"] and status != "A ":       # "A ": new, and staged by a commit that then failed
                 unreconciled.append({"path": path, "why": "a register record edited in place (one file per record "
                                                           "event, never edited: AD-033-R2)"})
             else:
@@ -509,7 +553,8 @@ def reconcile(project_dir: Path, config: dict, registered: set, classes=CLASSES,
         # that arrived with its base rides in the base's commit.
         for entry in (_filing_groups(whole) if cls == "filing" else [whole]):
             message = message_for(cls, entry)
-            outcome = commit(project_dir, entry["paths"], message)
+            gone = entry.get("deletions")
+            outcome = commit(project_dir, entry["paths"], message, **({"deletions": gone} if gone else {}))
             commits.append({"class": cls, "paths": entry["paths"], "writers": entry["writers"],
                             "message": message, **outcome})
             if not outcome.get("committed"):
