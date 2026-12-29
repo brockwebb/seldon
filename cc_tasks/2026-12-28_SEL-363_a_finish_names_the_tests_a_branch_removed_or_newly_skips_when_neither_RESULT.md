@@ -54,6 +54,13 @@ The whole suite was not run; the merge gate selects for this change.
 because the test database they read does not exist (`DatabaseNotFound`). The starting commit `239ef318` fails the same three in the
 same way. It seems another file has to create the database first. I did not fix it.
 
+**The Stop gate refused this session once, and the fault was in my tests.** They ran the Stop hook with no Neo4j password, so it
+offered a default one. Three wrong logins lock Neo4j for every process on the machine for 5 seconds, and one test met that lock. The
+hook's scratch project now names an address nothing listens on, as `tests/test_init.py` does. I fixed the same fault in
+`tests/test_a_session_is_told_of_a_part_it_did_not_record.py`. Three runs side by side then passed, with no new failed login in
+Neo4j's log. `tests/test_friction002_stop_hook_gate.py` and `tests/test_sel124_answering_session_stops_with_its_consumer_section.py`
+start the hook with a like environment; I did not check or change them.
+
 **The number to watch:** finishes with a non-empty `tests_removed_unsaid`, read 30 days after this is released, beside the count of
 merges that removed a test (`count.py` gives it). The replay's 59 is what sessions wrote when nobody asked them, so it should fall.
 

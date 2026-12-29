@@ -45,6 +45,11 @@ Acceptance:
 NO_HEADER = TWO_PARTS.replace("**Parts:** A 0.5, B 0.5.\n", "")
 
 
+#: Port 1 never listens. The hook runs here with no password, and each wrong one it would offer counts toward Neo4j's
+#: lockout, which refuses every process on the machine for 5 s (as `tests/test_init.py` records).
+NO_NEO4J = "bolt://127.0.0.1:1"
+
+
 def _launch(p, child=CHILD):
     append_event(p, make_event(D.EVENT_LAUNCHED, "dispatcher", "accepted",
                                {"task_id": TASK_ID, "source_file": "cc_tasks/t.md", "child_session_id": child,
@@ -52,7 +57,9 @@ def _launch(p, child=CHILD):
 
 
 def _project(tmp_path, text=TWO_PARTS, result=True, launch=True):
-    p = make_project(tmp_path)
+    with pytest.MonkeyPatch.context() as env:
+        env.setenv("NEO4J_URI", NO_NEO4J)
+        p = make_project(tmp_path)
     (p / "cc_tasks" / "t.md").write_text(text, encoding="utf-8")
     (p / "logs" / "dispatch").mkdir(parents=True)
     (p / "logs" / "dispatch" / "t.log").write_text("", encoding="utf-8")

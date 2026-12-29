@@ -195,9 +195,16 @@ def test_the_line_gives_the_count_and_the_first_few_and_does_not_claim_it_is_sai
 
 # ------------------------------------------------------------------------------------- the finish
 
+#: Port 1 never listens. The hook runs here with no password, and each wrong one it would offer counts toward Neo4j's
+#: lockout, which refuses every process on the machine for 5 s (as `tests/test_init.py` records).
+NO_NEO4J = "bolt://127.0.0.1:1"
+
+
 def _project(tmp_path, *, result: str | None = "# RESULT\n") -> Path:
     """A dispatched project on the session's branch, whose test `GONE_NAME` the branch removed."""
-    p = make_project(tmp_path)
+    with pytest.MonkeyPatch.context() as env:
+        env.setenv("NEO4J_URI", NO_NEO4J)
+        p = make_project(tmp_path)
     add_task(p, STEM)
     _write(p, {F: OLD + KEPT}, "tests")
     git(p, "checkout", "-q", "-b", "worktree-w")
