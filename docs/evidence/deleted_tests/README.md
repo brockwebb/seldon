@@ -57,3 +57,21 @@ A task's branch can land in another task's merge. SEL-292's 5 tests are explaine
 ## Run it again
 
 `PYTHONPATH=. python docs/evidence/deleted_tests/count.py <GitHub folder>` writes `rows.csv`, one row each (output kept in `count.txt`; 25 to 65 s). Its columns `in_task` and `in_result` find names by word only; who said what was then read. `crosscheck.py` takes 10 s.
+
+## The rule built from it (SEL-363)
+
+`seldon/core/removed_tests.py` makes this comparison at every finish (`tests_removed_unsaid`) and at the Stop gate, and refuses
+nothing. A test is said by its function's name; its file's name is enough only when the whole file went. So the field means
+"not said by name", not "said nowhere".
+
+| Replay (`replay.py`, `replay.txt`, `replay.csv`) | Expected | Got |
+|---|---|---|
+| Merges named, of the 78 that removed a test or newly skipped an old one | 59 | 59 |
+| Of the 7 silent ones, with their tests | 7, 13 | 7, 13 |
+| Tests named | 409 | 411 |
+
+- **The 2 more tests** are HB-175's: it put an `xfail` on the whole of `tests/test_hb151_nearby_recorded.py`. This count lists
+  that as one module row; the rule names each old test the mark reaches.
+- **Of the 1,238 other merges that touch a test file, 4 are named.** ICSP-057 is the same kind of mark (4 tests). CTAI-211,
+  FAC-721 and SQ-315 removed tests and merged after this count was taken, so `rows.csv` does not have them.
+- `red_finish.txt` holds the tests before the code; `transcript_check.py` compares the re-recorded serial transcript.
