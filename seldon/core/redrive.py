@@ -42,6 +42,7 @@ started a new session in a new tree off main.
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 from seldon.core import interruption as INT
@@ -306,7 +307,7 @@ def redriven_line(task_id: str, out: dict) -> str:
 
 def redrive(project_dir: Path, driver, database: str, domain_config, task_id: str, actor: str,
             session_id: str | None = None, events: list | None = None, stop: dict | None = None,
-            ask: str | None = None) -> dict:
+            ask: str | None = None, over: str | None = None) -> dict:
     """Walk a blocked task back to `accepted`, recording the stop it answers.
 
     SEL-344: a task whose merge was blocked, whose kept branch a new gate can answer for, is not walked: the record alone
@@ -325,6 +326,8 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
         stop: The stop this redrive answers, `{event_id, event_type, reason}`, when the caller knows it better than
             :func:`answered_stop` does (a declared block has no session records to read it from).
         ask: `ROUTE_MERGE` or `ROUTE_FRESH` when the person named the route of a merge block (`kept_route`).
+        over: The declared block's reason the dispatcher judged to be for its waits, which this redrive lifts
+            (:func:`lift_satisfied_waits`). A reason a person has stored since then stands (REVIEW-027 F-03).
 
     Returns:
         The `dispatch_redrive` payload.
@@ -332,12 +335,12 @@ def redrive(project_dir: Path, driver, database: str, domain_config, task_id: st
     Raises:
         RedriveRefused: When the task does not exist, is not `blocked`, already waits for the pass to merge its kept
             branch, or cannot take the route `ask` names; or when the dispatcher redrives by itself a task a person
-            holds (:func:`unless_held`; a declared block it lifts for its waits comes with its `stop`).
+            holds (:func:`unless_held`), but over the hold named in `over`.
     """
     from seldon.core.artifacts import StateMoved, commit_writes, ledger_only, plan_task_transition, plan_update_artifact
     from seldon.core.events import make_event, read_events
 
-    guard = unless_held(project_dir, task_id) if actor == DISPATCHER and stop is None else None
+    guard = unless_held(project_dir, task_id, over=over) if actor == DISPATCHER else None
     with driver.session(database=database) as s:
         row = s.run("MATCH (t:ResearchTask {artifact_id: $id}) RETURN t.state AS state, t.claimed_by AS claimed_by, "
                     "t.source_file AS source_file, t.block_reason AS block_reason", id=task_id).single()
@@ -641,6 +644,11 @@ def lift_satisfied_waits(project_dir: Path, driver, database: str, domain_config
             continue
         stop = {"event_id": block and block.get("event_id"), "event_type": "artifact_state_changed",
                 "reason": WAITS_SATISFIED}
-        done.append(redrive(project_dir, driver, database, domain_config, tid, "dispatcher", session_id,
-                            events=events, stop=stop))
+        # REVIEW-027 F-03: the waits were read from other projects' graphs since this reason was, and a person may have
+        # replaced it. Only the reason judged above is lifted; the refusal is this task's, not the ones' after it.
+        try:
+            done.append(redrive(project_dir, driver, database, domain_config, tid, "dispatcher", session_id,
+                                events=events, stop=stop, over=r["block_reason"]))
+        except RedriveRefused as exc:
+            print(f"redrive: {tid[:8]} is not lifted for its waits: {exc}", file=sys.stderr)
     return done

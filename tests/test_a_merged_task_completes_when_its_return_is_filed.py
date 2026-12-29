@@ -222,6 +222,25 @@ def test_a_block_a_person_wrote_is_never_touched(held, monkeypatch, how):
 
 
 @neo4j_tests
+def test_a_hold_set_while_the_filing_is_closed_is_not_completed_over(held, monkeypatch, capsys):
+    """REVIEW-027 F-04: the consumer is read and the filing closed between the block's reason and the completion."""
+    h, word = held(), "held for the operator's word"
+    h.file_return(monkeypatch)
+    close = RT.close_at_merge
+
+    def held_meanwhile(*a, **k):
+        update_artifact(project_dir=h.p, driver=h.driver, database=NEO4J_DB, artifact_id=h.tid,
+                        properties={"block_reason": word}, actor="human", authority="accepted")
+        return close(*a, **k)
+    monkeypatch.setattr(RT, "close_at_merge", held_meanwhile)
+    (row,) = h.act()
+    assert row["completed"] is False
+    assert h.prop("state") == "blocked" and h.prop("block_reason") == word
+    assert word in capsys.readouterr().err, "the pass says whose word stopped it"
+    assert h.act() == [], "the next pass leaves it to the person too"
+
+
+@neo4j_tests
 def test_an_unreadable_consumer_changes_nothing_and_does_not_stop_the_next_task(held, monkeypatch, capsys):
     h = held()
     h.file_return(monkeypatch)

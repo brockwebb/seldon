@@ -4046,7 +4046,7 @@ def complete_returned(project_dir, config, driver, database, domain_config, sess
                                          authority="accepted", session_id=session_id)
             walk_to_completed(project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
                               artifact_id=task_id, current_state="blocked", actor=S.ACTOR, session_id=session_id,
-                              before=[stamp], compare=True)
+                              before=[stamp], compare=True, guard=RD.unless_held(project_dir, task_id))
         except Exception as exc:                                    # noqa: BLE001  (said; the next pass reads it again)
             out.append({"task_id": task_id, "completed": False, "error": f"{type(exc).__name__}: {exc}"})
             click.echo(f"{task_id[:8]} is merged and held for its return; not completed on this pass: "

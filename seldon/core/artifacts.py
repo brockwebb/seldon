@@ -1071,6 +1071,7 @@ def walk_to_completed(
     completion: Optional[Dict[str, Any]] = None,
     compare: bool = False,
     closing_note: Optional[str] = None,
+    guard: Optional[Callable[[], Optional[str]]] = None,
 ) -> list[str]:
     """Walk a ResearchTask from current_state to completed.
 
@@ -1105,6 +1106,7 @@ def walk_to_completed(
         compare: As :func:`transition_task`'s: raise :class:`StateMoved`, with nothing written, when the task has
             left ``current_state`` since the caller read it (REVIEW-019 F-01).
         closing_note: Why the task is closed (SEL-354), stored with the walk's last step.
+        guard: :func:`commit_writes`', for a walk the dispatcher makes by itself out of ``blocked`` (REVIEW-027 F-04).
 
     Returns:
         List of 'from → to' transition strings performed.
@@ -1155,7 +1157,7 @@ def walk_to_completed(
         state = next_state
 
     commit_writes(project_dir, driver, database, writes + list(after),
-                  expect={artifact_id: current_state} if compare else None)
+                  expect={artifact_id: current_state} if compare else None, guard=guard)
     if on_warning is not None:
         for line in warnings:
             on_warning(line)

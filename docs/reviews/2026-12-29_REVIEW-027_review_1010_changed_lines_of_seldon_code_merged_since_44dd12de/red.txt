@@ -1,0 +1,27 @@
+Red runs on 938c4a82's code (error lines only).
+
+== F-03, F-04, before their fix
+E       AssertionError: assert ['72c5deb1-55...6139c4acfe87'] == ['7f2c8080-c4...6139c4acfe87']
+E
+E         At index 0 diff: '72c5deb1-55f2-4db8-88a3-35542f58a8d1' != '7f2c8080-c40f-4ff0-a6f4-6139c4acfe87'
+E         Left contains one more item: '7f2c8080-c40f-4ff0-a6f4-6139c4acfe87'
+E         Use -v to get more diff
+E       assert True is False
+FAILED tests/test_a_declared_hold_is_not_lifted_by_its_waits.py::test_a_hold_set_while_the_waits_are_read_stands_and_the_next_task_is_still_lifted
+FAILED tests/test_a_merged_task_completes_when_its_return_is_filed.py::test_a_hold_set_while_the_filing_is_closed_is_not_completed_over
+2 failed, 34 deselected in 26.07s
+EXIT 1
+
+== F-01, F-02, F-05 (red_tests_queued.py; these stay red until SEL-368)
+E       AssertionError: not redriven: 21e1a839 is held by a person (operator: hold, do not merge). Nothing was written.
+E       assert 'not redriven: 21e1a839 is held by a person (operator: hold, do not merge). Nothing was written.' is None
+E       AssertionError: the path ended the step
+E       assert 'surrogates not allowed' is None
+E           seldon.core.cadence.CadenceConfigError: dispatch.cadence must be a list of entries, got int
+E           seldon.core.cadence.CadenceConfigError: dispatch.cadence must be a list of entries, got int
+FAILED docs/reviews/2026-12-29_REVIEW-027_review_1010_changed_lines_of_seldon_code_merged_since_44dd12de/red_tests_queued.py::test_f05_one_task_held_during_its_probe_does_not_end_the_redrive_of_the_next
+FAILED docs/reviews/2026-12-29_REVIEW-027_review_1010_changed_lines_of_seldon_code_merged_since_44dd12de/red_tests_queued.py::test_f02_a_dirty_path_that_is_not_utf8_stops_only_its_own_candidate
+FAILED docs/reviews/2026-12-29_REVIEW-027_review_1010_changed_lines_of_seldon_code_merged_since_44dd12de/red_tests_queued.py::test_f01_a_cadence_that_does_not_load_is_the_loaders_own_error
+FAILED docs/reviews/2026-12-29_REVIEW-027_review_1010_changed_lines_of_seldon_code_merged_since_44dd12de/red_tests_queued.py::test_f01_a_cadence_on_main_that_does_not_load_keeps_the_sessions_settings
+4 failed in 24.36s
+EXIT 1

@@ -157,3 +157,27 @@ def test_a_dispatcher_claimed_block_keeps_r2s_rule(neo4j_driver, waiting, other,
     assert RD.auto_redrive(waiting, neo4j_driver, TEST_DATABASE, domain_config) == []
     assert _node(neo4j_driver, TEST_DATABASE, tid)["state"] == "blocked"
     assert _hold_records(waiting) == []
+
+
+@neo4j_tests
+def test_a_hold_set_while_the_waits_are_read_stands_and_the_next_task_is_still_lifted(
+        neo4j_driver, waiting, other, domain_config, monkeypatch, capsys):
+    """REVIEW-027 F-03: the other projects' graphs are read between a block's reason and its lift. A person who holds the
+    task in that time is not overruled, and one task's refusal does not end the step for the tasks after it."""
+    target = _task(other, neo4j_driver, OTHER_DB, domain_config, "SQ-048", state="completed")
+    held, free = (_task(waiting, neo4j_driver, TEST_DATABASE, domain_config, name) for name in ("HB-20", "HB-21"))
+    for tid in (held, free):
+        assert _invoke("wait-on", tid[:8], f"other:{target[:8]}").exit_code == 0
+        assert _invoke("update", tid[:8], "--state", "blocked", "--reason", f"waits on other:{target[:8]}").exit_code == 0
+    read = X.read_targets
+
+    def held_meanwhile(*a, **k):
+        assert _invoke("update", held[:8], "--state", "blocked", "--reason", OPERATOR_HOLD).exit_code == 0
+        return read(*a, **k)
+    monkeypatch.setattr(X, "read_targets", held_meanwhile)
+
+    done = RD.auto_redrive(waiting, neo4j_driver, TEST_DATABASE, domain_config)
+    assert [d["task_id"] for d in done] == [free]
+    node = _node(neo4j_driver, TEST_DATABASE, held)
+    assert node["state"] == "blocked" and node["block_reason"] == OPERATOR_HOLD
+    assert OPERATOR_HOLD in capsys.readouterr().err, "the pass says whose word stopped it"
