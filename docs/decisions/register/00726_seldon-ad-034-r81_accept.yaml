@@ -1,3 +1,4 @@
+seq: 726
 event: accept
 id: seldon:AD-034-R81
 date: '2026-12-29'
@@ -29,3 +30,5 @@ consumer:
 - tests/test_a_sessions_own_runs_are_named_and_stopped.py
 written_by: seldon decision 0.1.0
 provisional_id: 51a7a9bf7a379767535368ec8561d7610fb0c06b56026db9e11d8695d897bd71
+prev_hash: a8678d4e4e0e81b8a9980c9e7e37013b5da783c0cae6768225ae008ba5d5d8ca
+record_hash: 1f27984fb9056b3a16e2e4766460de5307da4388298cc855fc13b6e9eda0e692
