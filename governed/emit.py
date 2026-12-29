@@ -49,6 +49,14 @@ _DOUBLE_QUOTE_RE = re.compile(r"[“\"]([^“”\"]{%d,})[”\"]" % MIN_QUOTE_CH
 #: Block kinds the emitter reads as prose that can carry a ruling, an identifier or a citation.
 _PROSE_KINDS = ("paragraph", "list_item", "blockquote", "table")
 
+#: The longest Document key, in bytes: squiddy's `MAX_ID_BYTES` in `squiddy/manifest.py` (SQ-305). Files
+#: are named by a whole id, a file name holds 255 bytes, and the kit adds up to 47. `squiddy catalog`
+#: refuses a new id over this, and with it every other candidate in the same file.
+MAX_DOC_ID_BYTES = 208
+
+#: How much of the whole id's sha256 a shortened id ends in: squiddy's `NAME_DIGEST_CHARS` (`squiddy/exports.py`).
+_DOC_ID_DIGEST_CHARS = 8
+
 
 def slug(s: str) -> str:
     """Lowercase, ASCII-folded, non-alphanumerics collapsed to `_`.
@@ -69,13 +77,22 @@ def doc_id_for(rel_path: str) -> str:
     The key is derived from the path because that is what a reader has in hand; identity still
     rests on `content_hash` (AD-030-R4), and a governed document does not move.
 
+    A slug over `MAX_DOC_ID_BYTES` is shortened by the kit's own rule (`squiddy.exports.fit_name`): its
+    start, `-`, and the first 8 hex of the whole slug's sha256. That is the same id every time, and
+    another one for a path that differs anywhere. A slug holds no `-`, so a shortened id is never some
+    other document's whole one. The rule is written here because the pinned kit may be older than it.
+
     Args:
         rel_path: Repo-relative path, e.g. `docs/design/AD-030_governed.md`.
 
     Returns:
-        A stable slug, e.g. `docs_design_ad_030_governed`.
+        A stable slug, e.g. `docs_design_ad_030_governed`, of at most `MAX_DOC_ID_BYTES` bytes.
     """
-    return slug(rel_path.rsplit(".", 1)[0])
+    whole = slug(rel_path.rsplit(".", 1)[0])
+    if len(whole) <= MAX_DOC_ID_BYTES:  # a slug is ASCII, so its characters are its bytes
+        return whole
+    digest = hashlib.sha256(whole.encode("ascii")).hexdigest()[:_DOC_ID_DIGEST_CHARS]
+    return f"{whole[:MAX_DOC_ID_BYTES - _DOC_ID_DIGEST_CHARS - 1]}-{digest}"
 
 
 def section_id_for(doc_id: str, section_path: str | None, ordinal: int) -> str:
