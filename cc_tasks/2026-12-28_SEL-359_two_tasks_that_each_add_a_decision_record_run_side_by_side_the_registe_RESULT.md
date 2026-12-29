@@ -73,9 +73,10 @@ change for a case not seen, so nothing was filed.
 - The new file: 32 tests. 28 failed before the change. The other 4 hold behaviour that was already right: two amendments kept, and a
   deletion without its numbered twin left for c7 (3 cases).
 - Acceptance: the new file passes, `tests/test_two_code_tasks_never_run_at_once.py` passes (21), and `replay.md` is there.
-- 44 test files that touch the planner, the register, the reconciler or the merge were run one by one. All pass but one test in
+- 46 test files that touch the planner, the register, the reconciler or the merge were run one by one. All pass but one test in
   `test_dispatch_stuck_and_journal.py`, which failed on the word "uncommitted" in seldon's own output while the code was not committed. It
   passes since the commit. The whole suite was not run.
+- `seldon prior-art verify` on ADDENDUM 67 was stopped after about 20 minutes, unfinished. The commit gate accepted both notes.
 
 ## Files outside Touches
 
