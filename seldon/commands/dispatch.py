@@ -803,6 +803,22 @@ def _addenda_reading(project_dir, payload) -> dict:
     return {ADDENDA_NOT_GIVEN: late}
 
 
+def _tests_reading(project_dir, payload) -> dict:
+    """SEL-363: `{tests_removed_unsaid: [{test, how}]}` for every finish, by whichever of its writers: the tests its
+    branch removed or newly skips that its task's texts do not say by name; `[]` when there are none. It changes no
+    outcome. A branch that could not be compared is None with the reason beside it, never raised."""
+    from seldon.core import removed_tests as RT
+    try:
+        rows = RT.of_finish(Path(project_dir), payload, D.load_dispatch_config(Path(project_dir))["branch"])
+    except Exception as exc:                                        # noqa: BLE001 - recorded on the finish, and said
+        error = f"{type(exc).__name__}: {str(exc)[:300]}"
+        click.echo(f"tests: could not compare the branch's tests with main's: {error}", err=True)
+        return {RT.FIELD: None, f"{RT.FIELD}_error": error}
+    if rows:
+        click.echo(f"tests: {str(payload.get('task_id'))[:8]}: {RT.line(rows)}", err=True)
+    return {RT.FIELD: rows}
+
+
 @STEPS.timed()
 def _emit(project_dir, session_id, event_type, payload):
     payload = _with_load(project_dir, event_type, payload)
@@ -812,7 +828,7 @@ def _emit(project_dir, session_id, event_type, payload):
         reading = _unrunnable_reading(project_dir, payload.get("child_session_id"))
         payload = {"checks_unrunnable": reading["checks_unrunnable"],
                    "parts_with_no_check_run": reading["parts_with_no_check_run"],
-                   **_addenda_reading(project_dir, payload), **payload}
+                   **_addenda_reading(project_dir, payload), **_tests_reading(project_dir, payload), **payload}
     append_event(project_dir, make_event(event_type=event_type, actor=ACTOR,
                                          authority="accepted", payload=payload,
                                          session_id=session_id))

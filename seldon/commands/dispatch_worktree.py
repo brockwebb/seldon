@@ -3168,7 +3168,10 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
                 # AD-034-R20 (SEL-038): the files git named, so the Issue names them (HB-155's said "none named").
                 last = ("ff_refused", WT.files_named(said), {"attempts": attempt, "stderr": said[-500:]})
                 continue
-            merge = {"commit": tip, "attempts": attempt, "regated": regated, "gate": gate, "writes": writes,
+            # SEL-363: `merged_onto`, main as the branch was put onto it: once main holds the branch, their merge base is
+            # the branch's own tip, and the finish could not say what the branch changed.
+            merge = {"commit": tip, "merged_onto": main_sha, "attempts": attempt, "regated": regated, "gate": gate,
+                     "writes": writes,
                      "undeclared_writes": _undeclared(project_dir, cfg, rel, writes),
                      # SEL-017 Part A (AD-034-R13): the links the session made itself, which the dirt check counted
                      # clean as it counts the configured `linked`.

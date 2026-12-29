@@ -606,6 +606,34 @@ def _session_merges(project_dir: Path, cfg: dict, tree: dict) -> list | None:
         return None
 
 
+def _says_it_is_done(tree: dict, launch: dict, events: list) -> bool:
+    """Whether the session has a RESULT at the path the finish reads and no stop was written for it since its launch."""
+    from seldon.commands import dispatch as C            # in the function: it imports this module
+    lp = launch["payload"]
+    return (Path(tree["cwd"]) / C.finish_result_rel(Path(lp["source_file"]).stem)).is_file() and not any(
+        e.get("event_type") == S.EVENT_SESSION_STOP
+        for e in S.task_records(events, lp["task_id"], launch["timestamp"]))
+
+
+def _tests_unsaid(cfg: dict, tree: dict, launch: dict, events: list) -> list | None:
+    """SEL-363: the tests this session's branch removed or newly skips that its task's texts do not say by name, with the
+    finish's own reading (`removed_tests.unsaid`), at the commit the session would end on.
+
+    None (not judged) as `_unrecorded_parts` is not. A failed read is said aloud and never holds the session: the
+    finish records why it could not be compared."""
+    from seldon.commands import dispatch as C
+    from seldon.core import removed_tests as RT
+    if not _says_it_is_done(tree, launch, events):
+        return None
+    rel = launch["payload"]["source_file"]
+    try:
+        return RT.unsaid(Path(tree["cwd"]), cfg["branch"], "HEAD", rel, C.finish_result_rel(Path(rel).stem))
+    except Exception as exc:                                        # noqa: BLE001
+        click.echo(f"stop gate: the branch's tests were not compared with main's ({type(exc).__name__}: {exc}); the "
+                   f"finish says why", err=True)
+        return None
+
+
 def _unrecorded_parts(project_dir: Path, cfg: dict, tree: dict, launch: dict, events: list) -> list | None:
     """SEL-298 (AD-037-R38): the declared Parts the finish would find missing if this session's branch merged now.
 
@@ -622,10 +650,7 @@ def _unrecorded_parts(project_dir: Path, cfg: dict, tree: dict, launch: dict, ev
     from seldon.core import worktree as WT
 
     lp = launch["payload"]
-    if not (Path(tree["cwd"]) / C.finish_result_rel(Path(lp["source_file"]).stem)).is_file():
-        return None
-    if any(e.get("event_type") == S.EVENT_SESSION_STOP
-           for e in S.task_records(events, lp["task_id"], launch["timestamp"])):
+    if not _says_it_is_done(tree, launch, events):
         return None
     try:
         reading = W.parts_reading(project_dir, cfg, {"task_id": lp["task_id"], "source_file": lp["source_file"],
@@ -647,7 +672,8 @@ def stop_gate_command(project):
     Runs the `check:` criteria of every Part the session declared complete, in the session's tree, and records
     `stop_gate`. While a check fails it prints the CLI's block decision (`{"decision": "block", "reason": ...}`), so
     the session keeps working; two rounds with the same output let it end (`no_progress`). A session ending with a RESULT
-    and a declared Part unrecorded is told so once (SEL-298). It has no token ceiling (SEL-170: no session is failed
+    and a declared Part unrecorded is told so once (SEL-298), and so is one whose branch removed or newly skips a test
+    its RESULT does not name (SEL-363). It has no token ceiling (SEL-170: no session is failed
     for spend). A session the dispatcher did not launch ends untouched."""
     hook = _hook_input()
     project_dir = Path(project).resolve()
@@ -677,7 +703,8 @@ def stop_gate_command(project):
                       else None,
                       emit=lambda t, p: _emit(project_dir, t, p, actor=resolve_cli_actor()),
                       merges=_session_merges(project_dir, cfg, tree), main=cfg["branch"],
-                      unrecorded=_unrecorded_parts(project_dir, cfg, tree, launch, events))
+                      unrecorded=_unrecorded_parts(project_dir, cfg, tree, launch, events),
+                      unsaid=_tests_unsaid(cfg, tree, launch, events))
     gate = _emit(project_dir, S.EVENT_STOP_GATE, out["record"], actor=resolve_cli_actor())
     if out["hard_stop"]:
         stop = _emit(project_dir, S.EVENT_SESSION_STOP, {**out["hard_stop"], "stop_gate_event_id": gate["event_id"]})

@@ -2242,7 +2242,8 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
               run: Callable[..., dict] = run_check, stop_hook_active: bool = False,
               floor: dict | None = None, gate: dict | None = None, dirt: list | None = None,
               read_dirt: Callable[[], list | None] | None = None, emit: Emit | None = None,
-              merges: list | None = None, main: str | None = None, unrecorded: list | None = None) -> dict:
+              merges: list | None = None, main: str | None = None, unrecorded: list | None = None,
+              unsaid: list | None = None) -> dict:
     """FRICTION-002 Part C: the Stop hook's decision for a dispatched session that is trying to end.
 
     Runs the `check:` criteria of every Part the session has declared complete (`part_complete` since its launch)
@@ -2306,11 +2307,16 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     `stop_gate_unpassed`, and the next Stop does not repeat it, so a session told to stop after Part A can end.
     Recorded as `parts_unrecorded` (`missing`, `asked`). None: not judged.
 
+    `unsaid` (SEL-363) is `removed_tests.unsaid` of the session's branch: the tests it removed or newly skips that its
+    texts do not say by name. Told once per launch in the same way, and never a failed check. Recorded as
+    `tests_removed_unsaid` (`tests`, `asked`). None: not judged.
+
     SEL-095 (AD-034 ADDENDUM 23, factory DN-013): each check runs under its computed limit (`check_limits`), not
     `check_timeout_s` alone; `emit`, when given, appends each `limit_look` and `limit_outcome` row as it happens.
 
     Returns ``{"record": <stop_gate payload>, "block": bool, "reason": str | None, "hard_stop": payload | None}``.
     """
+    from seldon.core import removed_tests as RT
     from seldon.core.dispatch import spend_tokens, parse_headers, HEADER_SPEND
 
     lp = launch["payload"]
@@ -2442,6 +2448,10 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
         (g.get("parts_unrecorded") or {}).get("asked") for g in prior)
     if unrecorded is not None:
         record["parts_unrecorded"] = {"missing": list(unrecorded), "asked": ask}
+    tell = bool(unsaid) and verdict != "no_progress" and not any(
+        (g.get(RT.FIELD) or {}).get("asked") for g in prior)
+    if unsaid is not None:
+        record[RT.FIELD] = {"tests": list(unsaid), "asked": tell}
     reason, hard = None, None
     if verdict == "block":
         reason = ("FRICTION-002 stop gate: this session may not end while a declared Part's check fails"
@@ -2462,7 +2472,9 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
                     f"branch is NOT merged.")
     if ask:
         reason = " ".join(filter(None, (reason, unrecorded_parts_message(unrecorded))))
-    return {"record": record, "block": verdict == "block" or ask, "reason": reason, "hard_stop": hard}
+    if tell:
+        reason = " ".join(filter(None, (reason, RT.ask(unsaid))))
+    return {"record": record, "block": verdict == "block" or ask or tell, "reason": reason, "hard_stop": hard}
 
 
 def gate_reading(records: list, part_event_id: str) -> dict | None:

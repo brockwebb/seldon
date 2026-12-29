@@ -187,6 +187,10 @@ home directory. Re-recorded, and equal to the fixture before it once those are r
 
 **Erratum, SEL-361 (AD-035 ADDENDUM 05, 2026-12-29).** The launch command gains `--permission-prompts none`. Re-recorded, and
 equal to the fixture before it once the flag's six occurrences are removed (`True`).
+
+**Erratum, SEL-363 (2026-12-29).** Each `dispatch_finished` carries `tests_removed_unsaid`, empty in both here, and the merge
+record `merged_onto`. Re-recorded, and equal to the fixture before it once those are removed and HEX tokens are read without
+their numbers (`docs/evidence/deleted_tests/transcript_check.py`, `True`; its planted control reads unequal).
 """
 from __future__ import annotations
 

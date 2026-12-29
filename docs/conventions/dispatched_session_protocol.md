@@ -90,7 +90,10 @@ huddle (QC-002 Part A, the first one recorded).
   session's tree when it tries to end. While one fails, the end is refused and the failing commands come back as the next
   instruction. A round whose checks fail exactly as the round before did may end (`no_progress`), and its branch is not
   merged. A session ending with a RESULT and a declared Part it has not recorded is told once, with each Part's
-  command (SEL-298, AD-037-R38); its next Stop does not ask again. No token count ends it. The
+  command (SEL-298, AD-037-R38); its next Stop does not ask again. In the same way it is told once of the tests its
+  branch removed or newly skips that neither the task file, an addendum nor the RESULT says by function name (SEL-363; for
+  a test file deleted whole, the file's name is enough). That refuses nothing: the finish records what is left as
+  `tests_removed_unsaid`, which means "not said by name", not "said nowhere". No token count ends it. The
   milestone station runs no check of its own, so a failed check is a defect on the record, not a line stop.
 - **Auto mode** (seldon). Sessions run with `--permission-mode auto`. Each classifier block is a `classifier_block`
   record (the `PermissionDenied` hook). The CLI's breaker (3 consecutive or 20 total) aborts the session, and the
