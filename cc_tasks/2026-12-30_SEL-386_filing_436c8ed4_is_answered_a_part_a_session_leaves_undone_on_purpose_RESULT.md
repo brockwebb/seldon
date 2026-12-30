@@ -37,7 +37,7 @@ to read it is in `docs/evidence/part_left_on_purpose/prediction.md`. No task is 
 
 - **The new tests:** 11, all pass. On the old code 10 fail (`red.txt`); the eleventh checks that a forgotten Part keeps its redrive.
 - **SEL-298's tests** pass with them (26 in the two files).
-- **Neighbouring tests:** 21 more files pass. The whole suite was not run, as the task says.
+- **Neighbouring tests:** 24 more files pass. The whole suite was not run, as the task says.
 - **The changed queue query** was run once, read only, on squiddy's live graph: 23 tasks in 0.1 s.
 
 ## Limits
@@ -70,6 +70,6 @@ to read it is in `docs/evidence/part_left_on_purpose/prediction.md`. No task is 
 **The age watch.** A `carried:` block can stand for as long as its carrying task waits. It should be aged by that task, not as a block nobody acts on.
 
 **Release:** the first seldon release built after this task merges. The change is live in a repository once its own release link holds SEL-386.
-**Touches:** the tick's words and the watch's reading of a block, in factory. **Network:** none. **Exclusive:** no.
+**Touches:** scripts/coordinator_tick.py, scripts/coordinator_tick.yaml, scripts/age_watch.py, scripts/age_watch.yaml, scripts/silent_intervals.py, tests/test_a_block_for_a_part_left_on_purpose_is_told_from_a_forgotten_one.py
 
 **AI use:** a Claude session did this work and wrote this RESULT. No person has reviewed it.

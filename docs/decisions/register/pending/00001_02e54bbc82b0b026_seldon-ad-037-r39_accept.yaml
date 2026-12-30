@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-037-R39
+date: '2026-12-30'
+decided_by: cc:SEL-386
+operator_stated: false
+receipts:
+- docs/evidence/part_left_on_purpose/reading.md
+reason: 'SEL-386, factory filing 436c8ed4: four merged tasks from 2026-12-25 to 12-29 were blocked for a Part left on purpose; a redrive fitted one, the record would have ended two with no person, and squiddy SQ-304 was refused by c2 for the task it was to end. Not taken: new words alone (the finish cannot see why a Part is missing) and no change.'
+kind: decision
+status: accepted
+statement: Where a dispatched session leaves a declared Part undone on purpose, it shall record the Part as left, with its reason and, where an open registered task of the same repository does the rest, that task; the record shall never make a Part complete. Where every Part a merge lacks was so recorded by the merging session, the block shall name the carrying task or say that one is owed, and shall offer no redrive. A task that carries such a Part shall not wait for the blocked task. The dispatcher shall supersede the blocked task by its carrying task once every left Part has a completed one, and shall otherwise keep the block and its reason true, a carrying task that was withdrawn, superseded or rejected included. A missing Part not so recorded shall keep the block and the redrive.
+source:
+  path: docs/design/AD-037_ADDENDUM_24_a_part_left_on_purpose_is_told_from_one_forgotten.md
+  lines:
+  - 51
+  - 51
+  sha256: 25bc9a8989c0f1fd6ac5760e9491f56f6d96934f32fe14dc0502fc2e80cba4d8
+  text: '- <a id="AD-037-R39"></a>**AD-037-R39. A Part a session leaves undone on purpose is recorded as left, and its block ends when the task that carries it completes.** A dispatched session records it with `seldon dispatch part-left --part <name> --reason <why>`, and `--carried-by <task>` when an open registered task of the same repository does the rest. The record never makes a Part complete. When every Part a merge lacks was left by the session that merged, the block says so and offers no redrive: it names the carrying task, or says that one is owed. A Part is also carried by a task given a `lands` edge to the blocked task after the block, which the `**Lands:**` header writes. A task that carries a Part does not wait for the blocked task. On each pass the dispatcher supersedes the blocked task by its carrying task once every left Part has a completed one, and otherwise keeps the reason true. A carrying task that is withdrawn, superseded or rejected leaves the block standing, and the reason says so. A missing Part that was not recorded as left keeps today''s block and its redrive. The dispatcher touches only a block it wrote and no person has written over.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-037_ADDENDUM_24_a_part_left_on_purpose_is_told_from_one_forgotten.md
+  anchor: 4. The ruling
+consumer:
+- seldon/commands/dispatch_stations.py
+- seldon/core/stations.py
+- seldon/core/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- seldon/commands/dispatch.py
+- tests/test_a_part_left_on_purpose_is_told_from_one_forgotten.py
+written_by: seldon decision 0.1.0
+provisional_id: 02e54bbc82b0b026e4cf3fdc997fcde2319eda0901e9aa826c4098c129a527a6
