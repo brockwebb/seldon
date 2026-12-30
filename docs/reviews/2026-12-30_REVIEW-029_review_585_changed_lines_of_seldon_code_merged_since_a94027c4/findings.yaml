@@ -6,7 +6,7 @@ findings:
 - id: F-01
   severity: major
   verdict: CONFIRMED
-  location: seldon/commands/dispatch_worktree.py:1205
+  location: seldon/commands/dispatch_worktree.py:1204
   summary: 'A session whose supervisor died was left running and spending when one helper reading failed: the process table not read,
     or the saved list of its processes damaged, unreadable or not writable. Its task was ended all the same, so no later pass tried
     again. Before SEL-364 it was always signalled. A look whose list could not be saved also lost the names it had found, and no test
@@ -23,7 +23,7 @@ findings:
 - id: F-02
   severity: minor
   verdict: CONFIRMED
-  location: seldon/commands/dispatch_worktree.py:1180
+  location: seldon/commands/dispatch_worktree.py:1182
   summary: 'A dead supervisor''s process group was sent SIGTERM by its bare number. After a restart, or once the number was given again,
     that is another process group: a dispatched session, or the operator''s shell job. It was so before this span, and AD-034-R81 now
     says it never happens. The lease records when the supervisor started, and a live leader that does not match is left alone.'
@@ -36,7 +36,7 @@ findings:
 - id: F-03
   severity: minor
   verdict: CONFIRMED
-  location: seldon/commands/dispatch.py:4397
+  location: seldon/commands/dispatch.py:4444
   summary: The whole process table was read between a session's start and the lease that names it, and the lease then waited for a second
     ps. A supervisor that died in that time left a session that the next pass names as a run left going and does not stop. The lease
     is now written first, with the pid alone. No case was seen.
