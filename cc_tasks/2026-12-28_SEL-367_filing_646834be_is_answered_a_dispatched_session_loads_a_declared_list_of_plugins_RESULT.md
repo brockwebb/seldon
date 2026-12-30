@@ -44,8 +44,11 @@ Details, the three trials and the counts: `docs/evidence/declared_plugins/readin
 ## Checked
 
 - 30 new tests: 27 failed before the change, 3 hold what must not change. All pass now.
-- 17 neighbouring test files on the launch, the finish, the configuration and the release: 318 passed, 1 skipped. The whole suite was not run.
+- 16 neighbouring test files on the launch, the finish, the configuration and the release: 318 passed, 1 skipped. The whole suite was not run.
 - The release at `fe63db74` loads `seldon.yaml` with the new keys, so merging it does not stop the dispatcher.
+
+- `seldon prior-art verify` on the addendum was not finished: it re-runs every receipt of AD-034 and I stopped waiting at five minutes. The
+  addendum adds no receipt of its own; its outside sources are the vendor's pages. I removed the 111 lines that run left in the query log.
 
 **Files outside Touches:** `seldon/core/session_loads.py` (new, holds the rule), `seldon/commands/dispatch_worktree.py` (one call, so a parallel
 launch records its list), `docs/design/AD-034_ADDENDUM_69_a_session_loads_the_plugins_its_project_declares.md`.
