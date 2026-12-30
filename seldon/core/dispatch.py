@@ -3092,6 +3092,40 @@ def finish_merge_reasons(events: list, task_ids) -> dict:
     return out
 
 
+#: SEL-386 (AD-037-R39): how the reason of a merged task opens when every Part it lacks was left undone on purpose: the
+#: outcome, as every dispatcher block does, then whether an open task carries the rest. `held_remedy`, c2's reading
+#: (`commands.dispatch._tasks`) and `dispatch_worktree.settle_left_parts` all read the block by these openings.
+LEFT_OPENING = "parts_not_in_merge (merged): left on purpose, "
+LEFT_CARRIED = f"{LEFT_OPENING}carried: "
+LEFT_OWED = f"{LEFT_OPENING}owed: "
+#: How much of a session's own words for leaving a Part a block's reason holds; the RESULT holds the rest.
+LEFT_REASON_CHARS = 200
+
+
+def carrier_words(carrier: dict) -> str:
+    return f"{carrier.get('name') or '?'} ({str(carrier.get('task_id'))[:8]})"
+
+
+def left_block_reason(task_id: str, readings: list) -> str:
+    """The reason of a block whose missing Parts were all left on purpose. `readings` has one row per Part: `{part,
+    reason, open, done, gone}`, the last three the carrying tasks (`{task_id, name, state}`) by how each stands."""
+    owed, said = False, []
+    for r in readings:
+        why = " ".join(str(r.get("reason") or "").split())[:LEFT_REASON_CHARS]
+        if r["done"]:
+            how = f"done by {carrier_words(r['done'][0])}"
+        elif r["open"]:
+            how = f"carried by {', '.join(carrier_words(c) for c in r['open'])}"
+        else:
+            owed = True
+            how = "".join(f"{carrier_words(c)}, which carried it, is {c.get('state') or 'not in the graph'}; "
+                          for c in r["gone"]) + "no task carries it"
+        said.append(f"Part {r['part']}: {how} (left because: {why})")
+    tail = (f"a task that does the rest is owed, with `**Lands:** {task_id[:8]}` in its header; a redrive meets the "
+            f"same stop" if owed else "the pass ends this block when the carrying work completes")
+    return f"{BLOCK_REASON_PREFIX}{LEFT_OWED if owed else LEFT_CARRIED}{'; '.join(said)}. {tail}"
+
+
 def held_remedy(task_id: str, reason: str | None, source_file: str | None = None, *, merge_reason: str | None = None,
                 evidence_commands=None) -> str:
     """What clears a block, said in the ring itself so the banner alone is enough to act on (SEL-052).
@@ -3124,6 +3158,12 @@ def held_remedy(task_id: str, reason: str | None, source_file: str | None = None
                 f"`seldon dispatch redrive {short}`")
     if r.startswith("stop_gate_unpassed"):
         return f"make the RESULT and its checks pass in the kept worktree, then `seldon dispatch regate {short}`"
+    if r.startswith(LEFT_CARRIED):
+        return "nothing to do: the task that carries the rest completes, and the next pass then ends this one"
+    if r.startswith(LEFT_OWED):
+        return (f"register the task that does the rest, with `**Lands:** {short}` in its header (or, for one that is "
+                f"registered, `seldon link create <its full id> lands {task_id}`); this block then ends when that "
+                f"task completes")
     if r.startswith(f"{RETURN_UNFILED} (merged): {RETURN_IS_FILED}"):
         return (f"its merge stands and its return is filed; what is left is what the reason says. When that is evidence, "
                 f"`seldon gate main`, then `seldon cc complete {source_file or '<its task file>'}` while main has not "
@@ -4106,15 +4146,22 @@ def c2_criterion(preds: list) -> dict:
     predecessor's completion; `plan_launches` holds the two apart instead. `reads` and `order`, and an edge with no
     kind, keep finish-to-start. `writes_not_waited` is present only when the task has a `writes` predecessor, so a
     task with none records c2 exactly as before.
+
+    SEL-386 (AD-037-R39): nor does it wait for a merged task whose left Parts it carries (`carried_here`, set by
+    `commands.dispatch._tasks`): that task ends when this one completes, so each would wait on the other.
     """
     from seldon.core.precedence import KIND_WRITES, edge_kind
     writes_preds = [p for p in preds if edge_kind(p.get("kind")) == KIND_WRITES]
-    unsatisfied = [p for p in preds if p.get("state") not in PREDECESSOR_SATISFIED and p not in writes_preds]
+    carried = [p for p in preds if p.get("carried_here")]
+    unsatisfied = [p for p in preds if p.get("state") not in PREDECESSOR_SATISFIED and p not in writes_preds
+                   and p not in carried]
     out = {"predecessors": len(preds),
            "unsatisfied": [{"id": p.get("artifact_id"), "state": p.get("state")} for p in unsatisfied],
            "ok": not unsatisfied}
     if writes_preds:
         out["writes_not_waited"] = [{"id": p.get("artifact_id"), "state": p.get("state")} for p in writes_preds]
+    if carried:
+        out["carried_not_waited"] = [{"id": p.get("artifact_id"), "state": p.get("state")} for p in carried]
     return out
 
 

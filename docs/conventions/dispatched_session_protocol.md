@@ -16,6 +16,9 @@ three lines below in every Claude Code session.
    write the RESULT with what stands and end the session. When the session tries to end, its Stop hook runs the
    `check:` criteria of every Part it declared complete (FRICTION-002 Part C, below); the dispatcher records
    `milestone` with the CPI from that record.
+   **A Part left undone on purpose** is never recorded complete. When a redrive would meet the same stop, record it with
+   `seldon dispatch part-left --part <name> --reason "<why>"`, and `--carried-by <task>` when a registered task of the
+   repository does the rest (AD-037-R39).
 2. **After the first unit of a loop the task marks `**First article:**`:** `seldon dispatch first-article --loop
    <name> --output <path>`. It appends `first_article` and waits on the dispatcher's verdict. Continue the loop only
    on exit 0 (`first_article_pass`). Exit 3 is a stop, or no verdict within `first_article_polls` polls (a huddle).

@@ -1241,8 +1241,8 @@ relationship_types:
         description: "The blocked task's kept branch (its newest `worktree_kept` record), when one is recorded"
       via:
         required: false
-        values: [header, branch]
-        description: "header: the `**Lands:**` header named the task; branch: the text named its kept branch"
+        values: [header, branch, part]
+        description: "header: the `**Lands:**` header named the task; branch: the text named its kept branch; part: the merged task's session named it as doing a Part left on purpose (SEL-386)"
 
   corrects:
     # AD-028: an erratum note that corrects an earlier note or a published Result.

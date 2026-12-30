@@ -52,6 +52,8 @@ from seldon.core.timestamps import parse_ts as _parse_ts  # SEL-077 (REVIEW-004 
 # ------------------------------------------------------------------------------------------- the records
 
 EVENT_PART_COMPLETE = "part_complete"
+#: SEL-386 (AD-037-R39): a session says a declared Part was left undone on purpose, why, and which task carries it.
+EVENT_PART_LEFT = "part_left"
 EVENT_MILESTONE = "milestone"
 EVENT_FIRST_ARTICLE = "first_article"
 EVENT_FIRST_ARTICLE_PASS = "first_article_pass"
@@ -1930,6 +1932,21 @@ def parts_in_merge(events: list, task_id: str, child_session_id: str | None, par
             "launch_child_session_id": child_session_id if merging is not None else None}
 
 
+def parts_left(events: list, task_id: str, child_session_id: str | None) -> dict:
+    """SEL-386 (AD-037-R39): the Parts this launch's session said it left undone on purpose, `{part: {reason,
+    carried_by}}`, the newest `part_left` record of each. Read in the launch's own window, as `parts_in_merge` reads
+    `part_complete`: what an earlier launch left says nothing of what a redrive did. It never makes a Part complete."""
+    out: dict = {}
+    within = False
+    for e in sorted((e for e in events if (e.get("payload") or {}).get("task_id") == task_id), key=_ts):
+        p = e["payload"]
+        if e.get("event_type") == "dispatch_launched":
+            within = bool(child_session_id) and p.get("child_session_id") == child_session_id
+        elif within and e.get("event_type") == EVENT_PART_LEFT:
+            out[p.get("part")] = {"reason": p.get("reason"), "carried_by": p.get("carried_by")}
+    return out
+
+
 def log_growth_s(log: Path | None, now: datetime) -> float | None:
     """Seconds since the session's log last grew (its mtime), or None with no log to read."""
     if log is None or not Path(log).is_file():
@@ -2234,8 +2251,11 @@ def unrecorded_parts_message(missing: list) -> str:
             f"header have no `part_complete` record. Every declared Part is owed one, also when there is only one; "
             f"without it the task is blocked `parts_not_in_merge` after the merge (SEL-111). For each Part that is "
             f"finished, run its command from here: {commands}. If a Part is not finished, or this session was to stop "
-            f"before it, do not record it: say why in the RESULT, commit that, and end again. This is asked once; the "
-            f"next Stop does not ask again.")
+            f"before it, do not record it as complete: say why in the RESULT and commit that. When a redrive of this "
+            f"task would meet the same stop, also record the Part as left: `seldon dispatch part-left --part <name> "
+            f"--reason \"<why>\"`, with `--carried-by <task>` when a registered task of this repository does the rest. "
+            f"When it waits only for an answer, record nothing. Then end again. This is asked once; the next Stop does "
+            f"not ask again.")
 
 
 def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Path, branch: str | None, *,

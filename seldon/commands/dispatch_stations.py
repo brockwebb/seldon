@@ -365,6 +365,68 @@ def part_complete_command(part, task):
     _halt_if_stopped(project_dir, read_events(project_dir), task_id, launch["timestamp"], f"Part {part}")
 
 
+def _carrying_task(project_dir: Path, ref: str, own_id: str) -> dict:
+    """The registered, open task of this repository `ref` (a number, an 8-hex id or a stem) names, as `{task_id, name,
+    source_file}`; a refusal that says what to do instead otherwise."""
+    from seldon.config import get_neo4j_driver
+    from seldon.core import filing as F
+    config = load_project_config(project_dir)
+    driver = get_neo4j_driver(config)
+    try:
+        with driver.session(database=config["neo4j"]["database"]) as s:
+            rows = s.run("MATCH (t:ResearchTask) WHERE t.source_file IS NOT NULL RETURN t.artifact_id AS id, "
+                         "t.source_file AS f, t.name AS name, t.state AS state, t.task_kind AS kind").data()
+    finally:
+        driver.close()
+    rows = [r for r in rows if not D.is_addendum_name(Path(r["f"]).name)]
+    full = F.resolve_ref(ref, rows)
+    hit = next((r for r in rows if r["id"] == full), None)
+    why = (f"names no one registered task of this repository. Work in another repository cannot carry a Part here: say "
+           f"it in --reason, leave --carried-by out, and give the task that later does the rest a "
+           f"`**{F.LANDS_HEADER}:** {own_id[:8]}` header" if hit is None
+           else "is this task itself" if hit["id"] == own_id
+           else "is a filing, which asks and does not do the work" if hit["kind"] == D.KIND_FILING
+           else f"is {hit['state']}, so it has nothing left to do" if hit["state"] in F.LANDING_ENDED_STATES else None)
+    if why:
+        raise click.ClickException(f"--carried-by {ref!r} {why}. Nothing is recorded")
+    return {"task_id": hit["id"], "name": hit["name"], "source_file": hit["f"]}
+
+
+@dispatch_group.command("part-left")
+@click.option("--part", required=True, help="the Part left undone, as named in the task's **Parts:** header")
+@click.option("--reason", required=True, help="why it was left, in one line; the RESULT says it in full")
+@click.option("--carried-by", "carried_by", default=None,
+              help="the registered task of this repository that does the rest: its number, 8-hex id or stem")
+@click.option("--task", default=None, help="task id or stem; default: this session's launch")
+def part_left_command(part, reason, carried_by, task):
+    """Record a Part this session leaves undone on purpose (SEL-386, AD-037-R39). It does not complete the Part.
+
+    For a Part a redrive of this task would stop at again. The merge still blocks the task; the block then says why, and
+    the pass ends it when the carrying task completes. With no `--carried-by` it says that such a task is owed. A Part
+    that waits for an answer, or was not finished in time, is not left: record nothing and say so in the RESULT."""
+    here = _session_tree(Path.cwd())
+    project_dir = here["primary"]
+    events = read_events(project_dir)
+    launch = _session_task(project_dir, events, task)
+    lp = launch["payload"]
+    parts = S.task_parts((project_dir / lp["source_file"]).read_text(encoding="utf-8", errors="surrogateescape"))
+    names = [p["name"] for p in parts["parts"]]
+    if part not in names:
+        raise click.ClickException(f"Part {part!r} is not in the task's **Parts:** header ({parts['error'] or names})")
+    if not reason.strip():
+        raise click.ClickException("--reason is empty: say why the Part was left. Nothing is recorded")
+    if any(e.get("event_type") == S.EVENT_PART_COMPLETE and e["payload"].get("part") == part
+           for e in S.task_records(events, lp["task_id"], launch["timestamp"])):
+        raise click.ClickException(f"Part {part} is recorded complete by this session. Nothing is recorded")
+    carrier = _carrying_task(project_dir, carried_by, lp["task_id"]) if carried_by else None
+    _emit(project_dir, S.EVENT_PART_LEFT,
+          {"task_id": lp["task_id"], "part": part, "reason": reason.strip(), "carried_by": carrier,
+           "cwd": str(here["cwd"]), "branch": here["branch"]}, actor=resolve_cli_actor())
+    click.echo(f"part_left {lp['task_id'][:8]} Part {part}: "
+               + (f"carried by {D.carrier_words(carrier)}" if carrier else "no task carries it yet, so one is owed")
+               + "; the Part is not complete")
+
+
 @dispatch_group.command("boundary")
 @click.option("--task", default=None, help="task id or stem; default: this session's launch")
 @click.option("--at", "where", default="loop boundary", help="where the session is, for the halt record")
@@ -660,7 +722,8 @@ def _unrecorded_parts(project_dir: Path, cfg: dict, tree: dict, launch: dict, ev
         click.echo(f"stop gate: the recorded Parts were not read ({type(exc).__name__}: {exc}); the finish still "
                    f"judges them", err=True)
         return None
-    return None if reading is None else reading["missing"]
+    # SEL-386: a Part the session said it left on purpose is answered; it is still missing to the finish.
+    return None if reading is None else [m for m in reading["missing"] if m not in (reading.get("left") or {})]
 
 
 @dispatch_group.command("stop-gate", hidden=True)

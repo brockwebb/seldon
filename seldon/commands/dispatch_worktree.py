@@ -3876,8 +3876,18 @@ def parts_reading(project_dir: Path, cfg: dict, finish: dict, events: list | Non
         # SEL-233: not an ancestor, so read patch equivalence; any `+` commit (no patch on main) keeps the Part out.
         return any(branch_on_main(Path(project_dir), tip, branch)[0] for tip in landed_on)
 
-    return QS.parts_in_merge(read_events(project_dir) if events is None else events, finish["task_id"],
-                             finish.get("child_session_id"), parsed["parts"], contained, branch=finish.get("branch"))
+    events = read_events(project_dir) if events is None else events
+    out = QS.parts_in_merge(events, finish["task_id"], finish.get("child_session_id"), parsed["parts"], contained,
+                            branch=finish.get("branch"))
+    # SEL-386 (AD-037-R39): still missing, and said to be left on purpose. Absent when no missing Part was.
+    left = QS.parts_left(events, finish["task_id"], out["launch_child_session_id"])
+    left = {name: left[name] for name in out["missing"] if name in left}
+    return {**out, **({"left": left} if left else {})}
+
+
+def _left_on_purpose(parts: dict | None) -> bool:
+    """Whether every Part the merge lacks was left on purpose. One that was not keeps the redrive as the remedy."""
+    return bool((parts or {}).get("missing")) and all(m in (parts.get("left") or {}) for m in parts["missing"])
 
 
 def _finish_merged_parts_missing(project_dir, config, driver, database, domain_config, session_id, cfg, finish, name,
@@ -3886,7 +3896,10 @@ def _finish_merged_parts_missing(project_dir, config, driver, database, domain_c
     whose branch landed. The merge stands (the RESULT on main is a true record of what the round did); the task is
     blocked `parts_not_in_merge` naming the missing Parts, never completed, and its return is neither filed nor closed
     (Part B: a filing is answered when its answer is on main). The fix is a redrive: the next launch records the
-    missing Parts, and this launch's Parts count then, because its finish says it landed."""
+    missing Parts, and this launch's Parts count then, because its finish says it landed.
+
+    SEL-386 (AD-037-R39): when the session recorded every missing Part as left on purpose, a redrive would stop at the
+    same place, so the reason names the task that carries the rest, or says that one is owed (`settle_left_parts`)."""
     task_id = finish["task_id"]
     missing = ", ".join(parts["missing"])
     update_artifact(project_dir=project_dir, driver=driver, database=database, artifact_id=task_id,
@@ -3895,6 +3908,10 @@ def _finish_merged_parts_missing(project_dir, config, driver, database, domain_c
     reason = (f"{D.BLOCK_REASON_PREFIX}{PARTS_NOT_IN_MERGE} (merged): Part(s) {missing} of the **Parts:** header have "
               f"no part_complete in the merging launch or in any earlier launch whose branch is on main; the merge "
               f"stands and the task is not complete")
+    if _left_on_purpose(parts):
+        reason = D.left_block_reason(task_id, [
+            {"part": m, "reason": parts["left"][m]["reason"], "done": [], "gone": [],
+             "open": [c for c in [parts["left"][m]["carried_by"]] if c]} for m in parts["missing"]])
     S._block(project_dir, driver, database, domain_config, session_id, task_id, state, finish.get("exit_code"),
              finish["log_path"], reason=reason)
     done = {**finish, "ok": False, "outcome": PARTS_NOT_IN_MERGE, "parts": parts,
@@ -3904,11 +3921,110 @@ def _finish_merged_parts_missing(project_dir, config, driver, database, domain_c
     GATE.resolve_at_landing(project_dir, driver, database, domain_config, session_id, done)
     click.echo(f"MERGED {task_id[:8]} {finish.get('branch')} at {merge['commit'][:8]}, but Part(s) {missing} were not "
                f"recorded by the launch that merged, so it is blocked {PARTS_NOT_IN_MERGE}, not completed (SEL-111). "
-               f"Fix: `seldon dispatch redrive {task_id[:8]}`", err=True)
+               + (f"{reason.removeprefix(D.BLOCK_REASON_PREFIX)}" if _left_on_purpose(parts) else
+                  f"Fix: `seldon dispatch redrive {task_id[:8]}`"), err=True)
     S._notify(project_dir, session_id, cfg, {**done, "wall_clock_s": done.get("wall_clock_s") or 0}, name,
               outcome=PARTS_NOT_IN_MERGE)
     sweep_at_finish(project_dir, session_id, merge, finish, removals)
     S._record_and_push(project_dir, config, cfg)
+
+
+def _landing_edges(events: list, task_id: str, since: str) -> list:
+    """The tasks a `lands` edge written since `since` joins to `task_id` and that stand unremoved, oldest first. An edge
+    of an earlier block belongs to a replay of that block, whose completion says nothing of a Part left since."""
+    from seldon.core import filing as F
+    out: list = []
+    for e in events:
+        p = e.get("payload") or {}
+        if e.get("event_type") not in ("link_created", "link_removed") or p.get("rel_type") != F.LANDS_REL \
+                or p.get("to_id") != task_id or (e.get("timestamp") or "") < since:
+            continue
+        if e["event_type"] == "link_removed":
+            out = [x for x in out if x != p.get("from_id")]
+        elif p.get("from_id") not in out:
+            out.append(p.get("from_id"))
+    return out
+
+
+def settle_left_parts(project_dir, driver, database, domain_config, session_id) -> list:
+    """SEL-386 (AD-037-R39; factory filing 436c8ed4): for each task this dispatcher merged and blocked for Parts its
+    session left on purpose, end the block when the tasks that carry them have completed, else keep its reason true.
+
+    A Part is carried by the task its `part_left` record names, or by one registered or linked since the block with a
+    `lands` edge to it (`**Lands:**`). When every missing Part has a completed carrier the task is superseded by it,
+    which hands on any filing still open (SEL-342); it is never completed, because its Parts are not in its merges
+    (SEL-111). A carrier that was withdrawn, superseded or rejected carries nothing, and the reason says so. The edge of
+    a recorded carrier is written here, so the queue (c2, `finished_first`) and the held notice read one relation.
+
+    Only the dispatcher's own block is touched, as in `complete_returned`. Returns `{task_id, ended, by | reason |
+    error}` for each task read. Called with the pass lease held."""
+    from seldon.core import filing as F
+    from seldon.core.artifacts import transition_task
+    from seldon.core.completion_gate import blocked_after, newest_finish
+    from seldon.core.cross_project import SATISFIED_STATES
+    from seldon.core.events import read_events
+
+    with driver.session(database=database) as s:
+        rows = [dict(r) for r in s.run(
+            "MATCH (t:ResearchTask {state: 'blocked'}) WHERE t.block_reason STARTS WITH $opening "
+            "RETURN t.artifact_id AS id, t.block_reason AS reason ORDER BY t.created_at",
+            opening=f"{D.BLOCK_REASON_PREFIX}{D.LEFT_OPENING}")]
+    out = []
+    for row in rows:
+        task_id, events = row["id"], read_events(project_dir)
+        try:
+            finish = newest_finish(events, task_id)
+            parts, block = ((finish or {}).get("payload") or {}).get("parts"), RD._last_block_event(events, task_id)
+            if not _left_on_purpose(parts) or blocked_after(events, task_id, finish) \
+                    or (block or {}).get("actor") != S.ACTOR or RD.held_by_hand(events, task_id):
+                continue
+            named = {m: (parts["left"][m]["carried_by"] or {}).get("task_id") for m in parts["missing"]}
+            edges = _landing_edges(events, task_id, block["timestamp"])
+            ids = {i for i in [*named.values(), *edges] if i}
+            with driver.session(database=database) as s:
+                found = {r["task_id"]: dict(r) for r in s.run(
+                    "MATCH (t:ResearchTask) WHERE t.artifact_id IN $ids RETURN t.artifact_id AS task_id, "
+                    "t.name AS name, t.state AS state", ids=sorted(ids))}
+            readings = []
+            for m in parts["missing"]:
+                mine = [named[m]] if named[m] else []
+                mine += [i for i in edges if i not in named.values()]
+                carriers = [found.get(i) or {"task_id": i, "name": None, "state": None} for i in mine]
+                done = [c for c in carriers if c["state"] in SATISFIED_STATES]
+                gone = [c for c in carriers if c["state"] is None
+                        or c["state"] in F.LANDING_ENDED_STATES and c not in done]
+                readings.append({"part": m, "reason": parts["left"][m]["reason"], "done": done, "gone": gone,
+                                 "open": [c for c in carriers if c not in done and c not in gone]})
+            unlinked = {c["task_id"] for r in readings for c in r["open"]} - set(edges)
+            for carrier in sorted(unlinked):
+                F.write_lands_edges(project_dir=project_dir, driver=driver, database=database,
+                                    domain_config=domain_config, task_id=carrier,
+                                    targets=[{"task_id": task_id, "via": "part"}], actor=S.ACTOR,
+                                    session_id=session_id)
+            if all(r["done"] for r in readings):
+                by = readings[-1]["done"][0]
+                said = "; ".join(f"Part {r['part']} by {D.carrier_words(r['done'][0])}" for r in readings)
+                for line in transition_task(
+                        project_dir=project_dir, driver=driver, database=database, domain_config=domain_config,
+                        artifact_id=task_id, current_state="blocked", new_state="superseded", actor=S.ACTOR,
+                        session_id=session_id, superseded_by=by["task_id"], compare=True,
+                        terminal_reason=f"what it left undone on purpose is done: {said} (AD-037-R39)",
+                        guard=RD.unless_held(project_dir, task_id)):
+                    click.echo(line)
+                click.echo(f"ended {task_id[:8]}: what it left undone on purpose is done: {said} (AD-037-R39)")
+                out.append({"task_id": task_id, "ended": True, "by": by["task_id"]})
+                continue
+            reason = D.left_block_reason(task_id, readings).strip()
+            if reason != row["reason"]:
+                set_block_reason(project_dir=project_dir, driver=driver, database=database, artifact_id=task_id,
+                                 current_state="blocked", block_reason=reason, actor=S.ACTOR, session_id=session_id)
+                click.echo(f"{task_id[:8]} stays blocked: {reason}", err=True)
+            out.append({"task_id": task_id, "ended": False, "reason": reason})
+        except Exception as exc:                                    # noqa: BLE001  (said; the next pass reads it again)
+            out.append({"task_id": task_id, "ended": False, "error": f"{type(exc).__name__}: {exc}"})
+            click.echo(f"{task_id[:8]} is blocked for a Part left on purpose; not settled on this pass: "
+                       f"{type(exc).__name__}: {str(exc)[:300]}", err=True)
+    return out
 
 
 #: SEL-114 (AD-037-R29): the paths whose change at a merge in seldon's own checkout ends the pass that made it.

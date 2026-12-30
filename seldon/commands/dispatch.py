@@ -178,6 +178,9 @@ def _tasks(driver, database, include_future: bool = False) -> list:
          "OPTIONAL MATCH (p:ResearchTask)-[e:PRECEDES|precedes]->(t) "
          "WITH t, collect({artifact_id: p.artifact_id, state: p.state, name: p.name, "
          "                 source_file: p.source_file, updated_at: p.updated_at, kind: e.kind}) AS predecessors "
+         # SEL-386 (AD-037-R39): the merged tasks whose left Parts this one carries, which c2 does not wait for.
+         "OPTIONAL MATCH (t)-[:LANDS]->(b:ResearchTask {state: 'blocked'}) WHERE b.block_reason STARTS WITH $left "
+         "WITH t, predecessors, collect(DISTINCT b.artifact_id) AS carries "
          "OPTIONAL MATCH (t)-[w:PRECEDES|precedes]-(o:ResearchTask) WHERE w.kind = $writes "
          "RETURN t.artifact_id AS artifact_id, t.name AS name, t.state AS state, "
          "       t.source_file AS source_file, t.created_at AS created_at, "
@@ -185,13 +188,16 @@ def _tasks(driver, database, include_future: bool = False) -> list:
          # SEL-023 (AD-036-R17, AD-038-R19): what the task is and who launches it, read before its file.
          "       t.task_kind AS task_kind, t.dispatch_mode AS dispatch_mode, "
          "       t.dispatch_launcher AS dispatch_launcher, "
-         "       predecessors, collect(DISTINCT o.artifact_id) AS writes_with "
+         "       predecessors, carries, collect(DISTINCT o.artifact_id) AS writes_with "
          "ORDER BY created_at")
     from seldon.core.precedence import KIND_WRITES
     with driver.session(database=database) as s:
-        rows = [dict(r) for r in s.run(q, states=list(D.DISPATCHABLE_STATES), writes=KIND_WRITES)]
+        rows = [dict(r) for r in s.run(q, states=list(D.DISPATCHABLE_STATES), writes=KIND_WRITES,
+                                        left=f"{D.BLOCK_REASON_PREFIX}{D.LEFT_OPENING}")]
     for r in rows:
-        r["predecessors"] = [p for p in r["predecessors"] if p.get("artifact_id")]
+        carries = set(r.pop("carries"))
+        r["predecessors"] = [{**p, "carried_here": True} if p["artifact_id"] in carries else p
+                             for p in r["predecessors"] if p.get("artifact_id")]
         r["writes_with"] = sorted(w for w in r["writes_with"] if w)
     if not include_future:
         rows = [r for r in rows if not is_future(r.get("description"))]
@@ -1137,6 +1143,18 @@ def _complete_returned(project_dir, config, driver, database, domain_config, ses
         W.complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg)
     except Exception as exc:                                            # noqa: BLE001
         click.echo(f"complete returned: NOT done: {type(exc).__name__}: {exc}", err=True)
+
+
+@STEPS.timed()
+def _settle_left(project_dir, config, driver, database, domain_config, session_id, cfg) -> None:
+    """SEL-386 (AD-037-R39): end the block of each merged task whose left Parts another task has done, and keep the
+    others' reasons true (`dispatch_worktree.settle_left_parts`). Before the queue is evaluated, so a carrying task is
+    read with its edge. Reported, not raised, as the steps beside it are."""
+    from seldon.commands import dispatch_worktree as W
+    try:
+        W.settle_left_parts(project_dir, driver, database, domain_config, session_id)
+    except Exception as exc:                                            # noqa: BLE001
+        click.echo(f"left Parts: NOT settled: {type(exc).__name__}: {exc}", err=True)
 
 
 @STEPS.timed("record")
@@ -2892,6 +2910,7 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         # queue by itself, before the reconcile so its lines are committed in this pass.
         _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)
         _complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg)
+        _settle_left(project_dir, config, driver, database, domain_config, session_id, cfg)
         done = _reconcile(project_dir, config, cfg, driver, database)
         # AD-038-R16 (SEL-014R): the OODA knowledge source fires on the board's state, under this pass's lease and
         # before candidacy, so no successor is evaluated ahead of its predecessor's OODA; its records and any
@@ -3883,7 +3902,8 @@ def _held(project_dir, session_id, cfg, driver, database, dry_run) -> list:
         # replay, is the coordinator's, and is not sent to the operator; a redrive is what the replay says would block
         # the same way, so the remedy names the replay instead.
         landers = landed.get(task_id) or []
-        if landers:
+        # SEL-386: a block for Parts left on purpose already says what carries them, and the pass ends it.
+        if landers and not str(row.get("reason") or "").startswith(f"{D.BLOCK_REASON_PREFIX}{D.LEFT_OPENING}"):
             remedy = D.landed_remedy(landers)
         # SEL-074 (factory b5456536, AD-038-R36 as amended by AD-038 ADDENDUM 22): a coordination-lane task waits on
         # the coordinator that owns the lane, not on a person. Its ring is the recorded event, which the coordinator
