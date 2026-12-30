@@ -75,3 +75,29 @@ nothing. A test is said by its function's name; its file's name is enough only w
 - **Of the 1,238 other merges that touch a test file, 4 are named.** ICSP-057 is the same kind of mark (4 tests). CTAI-211,
   FAC-721 and SQ-315 removed tests and merged after this count was taken, so `rows.csv` does not have them.
 - `red_finish.txt` holds the tests before the code; `transcript_check.py` compares the re-recorded serial transcript.
+
+## One added test for one removed test (SEL-373)
+
+REVIEW-028 F-01 and F-04: one added test excused every removed test it was like, and any of the same name; a test that was moved or
+renamed and switched off in one branch was named in no way. Now each added test stands for at most one removed one (equal
+bodies first, then the most alike, 0.7 as before; a same name alone is not enough), and the skips of such a pair are compared.
+`replay.txt` and `replay.csv` hold the replay after the change; the table above is SEL-363's.
+
+| Replay | Before | After |
+|---|---|---|
+| Merges named, of the 78 | 59, with 411 tests | 59, with 412 |
+| The 7 silent ones | 7, with 13 tests | 7, with 13 |
+| Other merges named, of 1,238 | 4, with 40 tests | 5, with 42 |
+| Longest comparison | 6.0 s | 9.3 s, beside test runs |
+
+- **The longest comparison is no longer than before.** Old and new code run by turns on the merges with the most test files,
+  on a loaded machine: 10.4 s and 10.1 s at most (critical-thinking-ai `d0f49f476e`).
+- **Three tests are newly named, and I read each: all three are right.** Comparing every one of 1,381 merges by both rules, no
+  other test differs.
+  - hazbrief-mcp `55b23c79b1` (HB-252): `test_check_without_the_graph_is_asked_for_and_says_so` and
+    `test_check_against_the_committed_snapshots_passes` went with the switches `--no-graph` and `--snapshot`. Both had been
+    excused by new tests that check something else.
+  - hazbrief-mcp `96ec9c31c7` (HB-193): `test_the_two_parts_are_told_apart_without_colour`. A test of that name in another
+    file checks the reverse of the old rule; the old file's own notes list it as retired and replaced.
+- **A same name alone hid one test in the whole record**, that last one, so asking for alike bodies as well costs no wrong name.
+- `red_one_for_one.txt` holds the new tests' failures on the code before.

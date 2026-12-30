@@ -24,7 +24,8 @@ The cascade, in its order (the first that holds decides):
 6. the Stop gate did not pass or the exit was not 0, and the session was cut off by its transport: `interrupted`,
    or `interrupted_thrice` once two redrives came before it (SEL-040, AD-034-R21, R22). SEL-286 (AD-034-R69): so is a
    session that had worked, whose host slept and which woke to a 401 on its sign-in; the interruption reading decides;
-7. the Stop gate did not pass: `stop_gate_unpassed` (FRICTION-002 Part C);
+7. the Stop gate did not pass: `stop_gate_unpassed` (FRICTION-002 Part C). A model the vendor refused is no outcome of
+   its own (SEL-373): the outcome says what answers the block, and `_finish_unmerged` names the model under every one;
 8. the exit was not 0, the RESULT is not committed, or the task is neither `in_progress` nor `completed`:
    `session_failed` (DN-006 decision 4, AD-034-R6);
 9. the model receipt is not verified: `model_substituted` (AD-035-R6);

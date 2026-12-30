@@ -4241,11 +4241,13 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
              f"{(finish.get('usage_limit') or {}).get('resets_at')}"
              if outcome == UL.USAGE_LIMIT else outcome)
     # AD-035 ADDENDUM 05: a launch never falls back to another model, so a refused model ends the session, and the block,
-    # the kept record and the notification name the model.
-    refused = (finish.get("model_receipt") or {}).get("refused") if outcome == FR.SESSION_FAILED else None
+    # the kept record and the notification name the model. SEL-373: under any outcome, after the outcome's own words. The
+    # outcome stays the first word, because it says what answers the block (a regate, a redrive, a reset).
+    refused = (finish.get("model_receipt") or {}).get("refused")
+    unavailable = (f"{S.models.UNAVAILABLE}: the vendor refused {refused['model']} ({refused['status']}); "
+                   f"no other model was used") if refused else None
     if refused:
-        label = (f"{outcome}: {S.models.UNAVAILABLE}: the vendor refused {refused['model']} ({refused['status']}); "
-                 f"no other model was used")
+        label = f"{label}: {unavailable}"
     S._emit(project_dir, session_id, D.EVENT_FINISHED, record)
     S._block(project_dir, driver, database, domain_config, session_id, task_id, state,
              finish.get("exit_code"), finish["log_path"],
@@ -4253,6 +4255,8 @@ def _finish_unmerged(project_dir, config, driver, database, domain_config, sessi
     reason = (merge or {}).get("reason") or label
     if outcome == "stop_gate_unpassed":
         reason = f"stop_gate_unpassed: {(finish.get('stop_gate') or {}).get('why')}"
+    if refused and unavailable not in reason:
+        reason = f"{reason}; {unavailable}"
     _record_kept(project_dir, session_id, finish, outcome, reason)
     if outcome == HARD_STOPPED:
         # SEL-170 ADDENDUM 01 section 2: a session stopped at the spend kill point gets one read-only investigation.

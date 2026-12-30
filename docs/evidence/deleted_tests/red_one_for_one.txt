@@ -1,0 +1,11 @@
+tests/test_sel372_a_finish_names_what_went.py on the code before SEL-373 (c79f938d): 12 failed, 2 passed
+The 2 that pass guard what must stay: a test that moves with the skip it had, and an annotation with no value.
+
+one_new_test_does_not_stand_for_several_removed_ones: named 0, not 3
+an_unrelated_test_of_the_same_name_in_another_class_is_not_the_removed_one: [] where TestA::test_empty is removed
+the_same_body_is_paired_before_one_that_is_only_alike: []
+the_most_alike_pair_is_taken_first: []
+of_equal_bodies_the_one_of_the_same_name_is_the_moved_one: []
+a_test_switched_off_as_it_moves_is_named_as_skipped_under_its_new_id [renamed, moved, annotated_pytestmark, annotated_mark_name, dunder_test]: [] five times
+a_class_pytest_no_longer_collects_is_named: []
+a_refused_model_is_named_when_an_earlier_launch_recorded_a_part: kept reason "stop_gate_unpassed: ... no stop gate ran", with no model

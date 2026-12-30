@@ -14,9 +14,9 @@ findings:
   - L2-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-29_SEL-373_a_finish_names_every_test_that_went_and_the_model_that_was_refused
-  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f01_one_new_test_does_not_stand_for_several_removed_ones
+  test: tests/test_sel372_a_finish_names_what_went.py::test_one_new_test_does_not_stand_for_several_removed_ones
 - id: F-02
   severity: minor
   verdict: CONFIRMED
@@ -42,9 +42,9 @@ findings:
   - L2-2
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-29_SEL-373_a_finish_names_every_test_that_went_and_the_model_that_was_refused
-  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f03_a_refused_model_is_named_when_an_earlier_launch_recorded_a_part
+  test: tests/test_sel372_a_finish_names_what_went.py::test_a_refused_model_is_named_when_an_earlier_launch_recorded_a_part
 - id: F-04
   severity: minor
   verdict: CONFIRMED
@@ -55,9 +55,9 @@ findings:
   sources:
   - L2-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-29_SEL-373_a_finish_names_every_test_that_went_and_the_model_that_was_refused
-  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f04_a_test_switched_off_as_it_moves_is_named
+  test: tests/test_sel372_a_finish_names_what_went.py::test_a_test_switched_off_as_it_moves_is_named_as_skipped_under_its_new_id
 - id: F-05
   severity: minor
   verdict: CONFIRMED

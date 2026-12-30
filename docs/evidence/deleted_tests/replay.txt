@@ -1,4 +1,4 @@
-the 78: 78 merges, named 59 with 411 tests, not compared 0
-every other merge that touches a test file: 1238 merges, named 4 with 40 tests, not compared 0
+the 78: 78 merges, named 59 with 412 tests, not compared 0
+every other merge that touches a test file: 1238 merges, named 5 with 42 tests, not compared 0
 the 7 silent: named 7 with 13 tests
-seconds per merge: median 0.32, 99th percentile 2.81, longest 8.5
+seconds per merge: median 0.31, 99th percentile 3.25, longest 9.3

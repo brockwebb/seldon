@@ -9,7 +9,8 @@ The comparison is that count's (`docs/evidence/deleted_tests/count.py`): parsed 
 not diff lines. Its prior art is wshobson/agents `tools/verified/judge.py`, which refuses where this names.
 
 What it does not see: a test that stays and checks less, a dropped `parametrize` case, a test left out by configuration, a
-skip inside a helper or fixture, a conditional `pytest.skip` that lost its condition, and tests that are not Python.
+skip inside a helper or fixture, a conditional `pytest.skip` that lost its condition, a `__test__` set on one function or
+inherited from another class, and tests that are not Python.
 """
 from __future__ import annotations
 
@@ -32,8 +33,11 @@ RENAMED_AT = 0.7
 #: pytest's own default names for a test file (`python_files`).
 TEST_FILE = re.compile(r"(^|/)(test_[^/]*|[^/]*_test)\.py$")
 SKIP_WORDS = {"skip", "skipif", "xfail", "importorskip", "skipIf", "skipUnless", "expectedFailure", "skipTest", "SkipTest"}
+#: pytest collects nothing of a module or class that sets this to False. Counted as a skip word of its own.
+NOT_COLLECTED = "__test__"
 SKIP_OWNERS = {"pytest", "mark", "unittest", "self", "case"}        # `x.skip` of anything else is not a skip
 _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+_ASSIGNS = (ast.Assign, ast.AnnAssign)                               # `pytestmark = ...` and `pytestmark: list = ...`
 _BLOCKS = (ast.If, ast.Try, ast.With)
 
 
@@ -58,7 +62,10 @@ def _skips(node: ast.AST, marks: dict) -> Counter:
 
 
 def _targets(node: ast.AST) -> set:
-    return {t.id for t in getattr(node, "targets", []) if isinstance(t, ast.Name)}
+    """The names an assignment gives a value; an annotation alone (`x: int`) gives none."""
+    if getattr(node, "value", None) is None:
+        return set()
+    return {t.id for t in getattr(node, "targets", None) or [node.target] if isinstance(t, ast.Name)}
 
 
 def _statements(body: list):
@@ -74,12 +81,14 @@ def _statements(body: list):
 
 def _applied(body: list, marks: dict) -> Counter:
     """What a module or class skips for every test in it: its `pytestmark`, a bare `pytest.skip(...)`, an
-    `importorskip`. A mark that is only given a name there skips nothing until a test wears it."""
+    `importorskip`, a `__test__ = False`. A mark that is only given a name there skips nothing until a test wears it."""
     out = Counter()
     for n in _statements(body):
-        if isinstance(n, ast.Expr) or (isinstance(n, ast.Assign) and "pytestmark" in _targets(n)):
+        if isinstance(n, ast.Expr) or (isinstance(n, _ASSIGNS) and "pytestmark" in _targets(n)):
             out += _skips(n, marks)
-        elif isinstance(n, ast.Assign) and _skips(n, {})["importorskip"]:
+        elif isinstance(n, _ASSIGNS) and NOT_COLLECTED in _targets(n):
+            out[NOT_COLLECTED] += isinstance(n.value, ast.Constant) and n.value.value is False
+        elif isinstance(n, _ASSIGNS) and _skips(n, {})["importorskip"]:
             out["importorskip"] += 1
     return out
 
@@ -89,7 +98,7 @@ def _tests(text: str | None) -> dict:
     if text is None:
         return {}
     tree = ast.parse(text)
-    marks = {name: words for n in _statements(tree.body) if isinstance(n, ast.Assign)
+    marks = {name: words for n in _statements(tree.body) if isinstance(n, _ASSIGNS)
              for name in _targets(n) - {"pytestmark"} if (words := _skips(n.value, {})) and not words["importorskip"]}
     out = {}
 
@@ -105,15 +114,41 @@ def _tests(text: str | None) -> dict:
     return out
 
 
-def _alike(a: str, b: str) -> bool:
-    if a == b:
-        return True
-    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
-    return m.real_quick_ratio() >= RENAMED_AT and m.quick_ratio() >= RENAMED_AT and m.ratio() >= RENAMED_AT
-
-
 def _name(test: str) -> str:
     return test.split("::")[-1]
+
+
+def _pairs(removed: list, added: list) -> dict:
+    """`{removed key: added key}`: which added test each removed one became. Both lists hold `(key, body)`, a key being
+    `(file, Class::name)`. An added test stands for at most one removed test: equal bodies first, then the most alike,
+    down to `RENAMED_AT`; between equals the one of the same name. The order is git's own for renamed files (diffcore:
+    exact matches, then by similarity, each target used once)."""
+    out, by_body = {}, {}
+    for new, body in added:
+        by_body.setdefault(body, []).append(new)
+    for same_name in (True, False):
+        for old, body in removed:
+            free = by_body.get(body, [])
+            hit = next((n for n in free if not same_name or _name(n[1]) == _name(old[1])), None)
+            if old not in out and hit:
+                out[old] = hit
+                free.remove(hit)
+    taken, found = set(out.values()), []
+    left = [(old, body) for old, body in removed if old not in out]
+    for new, text in added:
+        if new in taken:
+            continue
+        m = difflib.SequenceMatcher(None, autojunk=False)
+        m.set_seq2(text)                                            # its index is kept between comparisons
+        for old, body in left:
+            m.set_seq1(body)
+            if m.real_quick_ratio() >= RENAMED_AT and m.quick_ratio() >= RENAMED_AT and (r := m.ratio()) >= RENAMED_AT:
+                found.append((-r, _name(old[1]) != _name(new[1]), old, new))
+    for _r, _other_name, old, new in sorted(found):
+        if old not in out and new not in taken:
+            out[old] = new
+            taken.add(new)
+    return out
 
 
 def _changed(repo: Path, fork: str, tip: str) -> list:
@@ -128,7 +163,8 @@ def _changed(repo: Path, fork: str, tip: str) -> list:
 def compare(repo: Path, base: str, tip: str) -> list:
     """`[{test, how, file_gone}]`: the tests of the commit the branch left `base` at that `tip` no longer has (`removed`)
     or has with a skip or xfail it did not have (`skipped`). A test that moved to another file, or stands under a new name
-    with the same or nearly the same body, is neither. `test` is pytest's own id, `file::Class::name`."""
+    with the same or nearly the same body (`_pairs`), is not removed; its skips are compared as well, and a new one is
+    named under the new id. `test` is pytest's own id, `file::Class::name`."""
     r = WT.git(repo, "merge-base", base, tip)
     fork = r.stdout.strip()
     if r.returncode != 0 or not fork:
@@ -145,18 +181,16 @@ def compare(repo: Path, base: str, tip: str) -> list:
             except (SyntaxError, ValueError, RecursionError) as exc:
                 raise NotCompared(f"{f} at {ref[:12]} could not be parsed: {exc}") from exc
         sides[f] = (status, *pair)
-    added = [(_name(t), text) for _, old, new in sides.values() for t, (text, _) in new.items() if t not in old]
-    names = {n for n, _ in added}
+    became = _pairs([((f, t), text) for f, (_, old, new) in sides.items() for t, (text, _) in old.items() if t not in new],
+                    [((f, t), text) for f, (_, old, new) in sides.items() for t, (text, _) in new.items() if t not in old])
     out = []
     for f, (status, old, new) in sides.items():
-        for t, (text, skips) in old.items():
-            how = None
-            if t in new:
-                how = SKIPPED if new[t][1] - skips else None
-            elif _name(t) not in names and not any(_alike(text, other) for _, other in added):
-                how = REMOVED
-            if how:
-                out.append({"test": f"{WT.spelled(f)}::{t}", "how": how, "file_gone": status == "D"})
+        for t, (_text, skips) in old.items():
+            at, now = (f, t) if t in new else became.get((f, t), (None, None))
+            if at is None:
+                out.append({"test": f"{WT.spelled(f)}::{t}", "how": REMOVED, "file_gone": status == "D"})
+            elif sides[at][2][now][1] - skips:
+                out.append({"test": f"{WT.spelled(at)}::{now}", "how": SKIPPED, "file_gone": False})
     return out
 
 
