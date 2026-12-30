@@ -2804,7 +2804,10 @@ def _held_to_one_lane(project_dir, config, session_id, cfg) -> dict:
 
 def pass_stretch(project_dir, cfg, stretch: str):
     """SEL-375 (AD-037 ADDENDUM 23): name a stretch of this pass on its lease for the block, so another project's
-    station (a) does not hold its launches for it. What may run inside one is stated at `D.STRETCH_QUEUE`."""
+    station (a) does not hold its launches for it. What may run inside one is stated at `D.STRETCH_OPENING`. A
+    configuration that names no lease file has no lease to mark, as `dispatch_worktree._mark` has it."""
+    if not cfg.get("lease_file"):
+        return nullcontext()
     return D.in_stretch(D.config_path(project_dir, cfg["lease_file"]), stretch)
 
 
