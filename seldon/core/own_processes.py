@@ -15,6 +15,11 @@ Three facts say that a process is a session's, joined by `Watch.look`:
 
 **What it misses:** a run of hidden programs only, whose parent ended between two looks.
 
+Inside a session a run is told from one of the CLI's helpers by where it came from (`Watch._from_calls`, SEL-377): it was
+started from a Bash call when it, one of its parents, or a member of its group carries the mark of one. A process that
+lacks the mark may have been given a cleaned environment, so the lack alone says nothing. What was once seen as started
+from a call stays so when its parents end; the list keeps that too.
+
 A process whose environment names another session is that session's, whoever started it, and nothing is read through it.
 The caller and its ancestors are never returned. Names are the kernel's short names; a command line or an environment is
 never returned, written or printed, since both hold secrets.
@@ -52,7 +57,8 @@ PS_TIMEOUT_S = 20
 #: Where a watch keeps what it saw, under the project's dispatch log directory: `<child session id>.json`.
 SUBDIR = "own"
 SESSION_VAR = b"SELDON_SESSION_ID"
-#: The Claude CLI sets this in the environment of its Bash calls and not of its own helpers (seen in 2.1.358).
+#: The Claude CLI sets this, to its own pid, in the environment of its Bash calls and not of its own helpers (seen in
+#: 2.1.358). A helper does hold the session's id: the CLI hands its environment on (seen for each one, 2026-12-30).
 TOOL_CALL_VAR = b"CLAUDE_PID"
 #: REVIEW-030 F-01: a supervisor is started with this set to its session's id, and what it starts inherits it.
 SUPERVISOR_VAR = "SELDON_SUPERVISOR_OF"
@@ -152,12 +158,13 @@ def _environment(pid: int) -> list:
 
 
 def _mark(pid: int) -> tuple:
-    """`(session id or None, is it from a Bash call or None when nothing is shown)` from a process's environment."""
+    """`(session id or None, the pid of the CLI whose Bash call it is from)` from a process's environment. The second is
+    empty when it names none, and None when nothing is shown."""
     held = dict(e.split(b"=", 1) for e in _environment(pid) if b"=" in e)
     if not held:
         return None, None
     session = held.get(SESSION_VAR)
-    return (session.decode("utf-8", "replace") if session else None), TOOL_CALL_VAR in held
+    return (session.decode("utf-8", "replace") if session else None), held.get(TOOL_CALL_VAR, b"").decode("utf-8", "replace")
 
 
 def session_of(pid: int) -> str | None:
@@ -210,26 +217,40 @@ class Stopped:
     left: list = field(default_factory=list)
 
 
+@dataclass
+class Division:
+    """What a caller inside a session finds of it: its runs, the CLI's own helpers, and what is in the group of the
+    caller's own shell call (`| tail` is), each a list of `Proc`; and the pids of the caller and its ancestors."""
+    runs: list
+    helpers: list
+    call: list
+    above: frozenset
+
+
 class Watch:
     """One session's processes. `known` is what was seen: `{(pid, start time): name}`, read from `path` when given, and
-    written back there unless `keep` is false (the reader is not the process that waits on the session).
+    written back there unless `keep` is false (the reader is not the process that waits on the session). `from_call` holds
+    those of them that were started from a Bash call.
 
     The file is a help and never a condition (REVIEW-029 F-01): one that cannot be read or written is said on stderr, and
     the look goes by the process table. `unread` then holds why it was not read, for what a finish says."""
 
     def __init__(self, session_id: str, path: Path | None = None, keep: bool = True):
         self.session_id, self.path, self.keep, self.known = session_id, path, keep, {}
+        self.from_call: set = set()
         self._marks: dict = {}
-        self._saved: dict = {}
+        self._saved: tuple = ({}, set())
         self.unread: str | None = None
         self._unwritten = False
         if path is not None:
             try:
                 seen = json.loads(path.read_text(encoding="utf-8"))["seen"]
                 self.known = {(int(r["pid"]), r["started"]): r["name"] for r in seen}
+                # A list written before SEL-377 does not say it.
+                self.from_call = {(int(r["pid"]), r["started"]) for r in seen if r.get("from_call")}
             except FileNotFoundError:
                 pass
-            except (OSError, ValueError, KeyError, TypeError) as exc:
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
                 self.unread = f"{path}: {type(exc).__name__}: {exc}"
                 _say(f"the list of session {session_id[:8]}'s processes was not read, and a run only it names is missed "
                      f"({self.unread})")
@@ -250,17 +271,29 @@ class Watch:
         named = {pid: m[0] for pid, m in self._marks.items() if m[0]}
         # The caller's groups are not the session's to widen by: a session started without a group of its own shares one.
         shared = {by_pid[p].pgid for p in me}
-        pids = _closure(rows, [p for p, s in named.items() if s == self.session_id]
-                        + [r.pid for r in rows if r.key in self.known],
-                        barred={p for p, s in named.items() if s != self.session_id},
-                        groups=lambda p: p.pgid not in shared) - set(me)
-        found = sorted((by_pid[p] for p in pids), key=lambda r: (-len(_lineage(by_pid, r.pid)), r.pid))
+        others = {p for p, s in named.items() if s != self.session_id}
+        reached = _closure(rows, [p for p, s in named.items() if s == self.session_id]
+                           + [r.pid for r in rows if r.key in self.known],
+                           barred=others, groups=lambda p: p.pgid not in shared)
+        called = self._from_calls(rows, reached, others, shared)
+        found = sorted((by_pid[p] for p in reached - set(me)), key=lambda r: (-len(_lineage(by_pid, r.pid)), r.pid))
         self.known = {r.key: r.name for r in found}
+        self.from_call = {r.key for r in found if r.pid in called}
         self._save()
         return found
 
+    def _from_calls(self, rows: list, reached: set, others: set, shared: set) -> set:
+        """Those of `reached` that were started from a Bash call of the CLI: each that carries the mark of one or was
+        seen as such before, with its children and its group. Never through the CLI itself or the CLI's own group, where
+        its helpers are."""
+        marked = {p: self._marks[p][1] for p in reached if self._marks.get(p, (None, None))[1]}
+        clis = {p for p in reached if str(p) in marked.values() and p not in marked}
+        kept = shared | {r.pgid for r in rows if r.pid in clis}
+        seeds = [r.pid for r in rows if r.pid in reached and (r.key in self.from_call or r.pid in marked)]
+        return reached & _closure(rows, seeds, barred=others | clis, groups=lambda p: p.pgid not in kept)
+
     def _save(self) -> None:
-        if self.path is None or not self.keep or self.known == self._saved:
+        if self.path is None or not self.keep or (self.known, self.from_call) == self._saved:
             return
         try:
             self._write()
@@ -274,10 +307,11 @@ class Watch:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         part = self.path.with_suffix(".part")
         part.write_text(json.dumps({"child_session_id": self.session_id, "seen": [
-            {"pid": pid, "started": started, "name": name} for (pid, started), name in sorted(self.known.items())]})
+            {"pid": pid, "started": started, "name": name, "from_call": (pid, started) in self.from_call}
+            for (pid, started), name in sorted(self.known.items())]})
             + "\n", encoding="utf-8")
         part.replace(self.path)
-        self._saved = dict(self.known)
+        self._saved = (dict(self.known), set(self.from_call))
 
     def forget(self) -> None:
         if self.path is not None:
@@ -296,22 +330,44 @@ class Watch:
     def runs(self) -> list:
         """For a caller inside the session: `look()` without the CLI's own helpers and without the call the caller is
         itself part of (`| tail` is in it), which a stop would cut off."""
+        return self.divide().runs
+
+    def divide(self) -> Division:
+        """`look()` for a caller inside the session, sorted into the session's runs and what is not to be stopped.
+
+        A helper is in the CLI's own group; or it was not started from a Bash call, shows an environment without the mark
+        of one, and holds the session's id or is the CLI's own child; or it is a child, or in the group, of such a one.
+        A process that shows neither the id nor the mark was given a cleaned environment by somebody: a run."""
         rows = table()
         own, by_pid = self._own(rows), {r.pid: r for r in rows}
         me = _lineage(by_pid, os.getpid())
         inside = [p for p in me if self._marks.get(p, (None, None))[0] == self.session_id]
-        cli_group = by_pid[inside[-1]].pgid if len(inside) > 1 else None
-        spared = [r.pid for r in own if r.pgid in (cli_group, by_pid[os.getpid()].pgid)]
-        if self._marks.get(os.getpid(), (None, None))[1]:
-            spared += [r.pid for r in own if self._marks.get(r.pid, (None, None))[1] is False]
+        cli = inside[-1] if len(inside) > 1 else None
+        cli_group = by_pid[cli].pgid if cli else None
         shared = {by_pid[p].pgid for p in me}
-        helpers = _closure(rows, spared, groups=lambda p: p.pgid not in shared)
-        return [r for r in own if r.pid not in helpers]
+        in_a_call = bool(self._marks.get(os.getpid(), (None, None))[1])
+
+        def is_helper(r: Proc) -> bool:
+            if r.pgid == cli_group:
+                return True
+            session, call = self._marks.get(r.pid, (None, None))
+            return in_a_call and r.key not in self.from_call and call == "" and (session is not None or r.ppid == cli)
+
+        def spread(procs: list, barred=()) -> set:
+            return _closure(rows, [r.pid for r in procs], barred=barred, groups=lambda p: p.pgid not in shared)
+
+        helpers = spread([r for r in own if is_helper(r)],
+                         {r.pid for r in own if r.key in self.from_call and r.pgid != cli_group})
+        call = spread([r for r in own if r.pgid == by_pid[os.getpid()].pgid]) - helpers
+        return Division(runs=[r for r in own if r.pid not in helpers | call],
+                        helpers=[r for r in own if r.pid in helpers],
+                        call=[r for r in own if r.pid in call], above=frozenset(me))
 
     def stop(self, grace_s: float, target: int | None = None, among=None) -> Stopped:
         """Stop what `among()` lists (by default all of the session's), or `target` with every child: SIGTERM deepest
         first, up to `grace_s` for them to end, SIGKILL, and a last look at what is left. What starts meanwhile is
-        listed by the next look and signalled too. Raises `TableUnread` before a signal it cannot place."""
+        listed by the next look and signalled too. A process is one process by its `key`: when its parent ends it has
+        another parent, and it is not signalled again for that (SEL-377). Raises `TableUnread` before a signal it cannot place."""
         among = among or self.look
         mine: set = set()
 
@@ -332,7 +388,8 @@ class Watch:
                 found = now()
                 if not found:
                     return out
-                self._signal([r for r in found if r not in sent], sig, sent)
+                done = {r.key for r in sent}
+                self._signal([r for r in found if r.key not in done], sig, sent)
                 if time.monotonic() >= end:
                     break
                 time.sleep(STOP_POLL_S)

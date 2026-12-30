@@ -57,9 +57,9 @@ findings:
   - L2-2
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-30_SEL-377_stop_own_stops_every_run_of_the_session_once_and_no_helper
-  test: docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f04_a_run_with_a_child_of_cleaned_environment_is_stopped
+  test: tests/test_stop_own_stops_every_run_once_and_no_helper.py::test_f04_a_run_with_a_child_of_cleaned_environment_is_stopped
 - id: F-05
   severity: minor
   verdict: CONFIRMED
@@ -69,9 +69,9 @@ findings:
   sources:
   - L2-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-30_SEL-377_stop_own_stops_every_run_of_the_session_once_and_no_helper
-  test: docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f05_a_child_that_outlives_its_parent_is_signalled_once
+  test: tests/test_stop_own_stops_every_run_once_and_no_helper.py::test_f05_a_child_that_outlives_its_parent_is_signalled_once
 - id: F-06
   severity: minor
   verdict: CONFIRMED
@@ -80,9 +80,9 @@ findings:
   sources:
   - L3-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-30_SEL-377_stop_own_stops_every_run_of_the_session_once_and_no_helper
-  test: docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f06_stop_own_with_the_pid_of_a_helper_refuses
+  test: tests/test_stop_own_stops_every_run_once_and_no_helper.py::test_f06_stop_own_with_the_pid_of_a_helper_refuses
 - id: F-07
   severity: minor
   verdict: CONFIRMED

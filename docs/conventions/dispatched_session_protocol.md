@@ -84,7 +84,8 @@ huddle (QC-002 Part A, the first one recorded).
   the pattern is one more pattern, which is how one `pkill` ended Neo4j on 2026-12-25. The gate does not read a script
   file, so do not put a `pkill` in one.
 - **`seldon dispatch stop-own` stops this session's runs**, or with a pid one of them with all its children (AD-034-R81). It
-  never signals another session's process. It cannot find a run made only of macOS's own programs once the call that started
+  never signals another session's process or a helper of the CLI. With no pid it leaves what is in its own shell call's
+  process group, and it names what it left. It cannot find a run made only of macOS's own programs once the call that started
   it has ended; stop that one by its group. A run still going when the session ends is not stopped: the finish names it
   (`left_running`), and a session that resumes the task is told to read its output before starting it again.
 - **A worktree whose launch left no finish** is read once its task has ended (AD-034-R68). It is removed only when it

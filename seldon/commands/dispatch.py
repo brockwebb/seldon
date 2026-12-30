@@ -4542,8 +4542,9 @@ def stop_own(pid):
     """Stop the runs this dispatched session started: PID with every child of it, or all of them.
 
     Deepest first: SIGTERM, a wait, SIGKILL, then a last look; exits 1 and names what still runs. It never signals
-    another session's process, its own ancestors, or the CLI's own helpers. Without PID it leaves alone what was started
-    in the same shell call as itself. A run made of the system's own programs only (`sh -c 'sleep 60'`) cannot be told
+    another session's process, its own ancestors, or the CLI's own helpers (a PID that is one of these is refused).
+    Without PID it leaves alone what is in the process group of its own shell call (`| tail` is), and names that and the
+    helpers it left. A run in its own shell call is stopped when PID names it. A run made of the system's own programs only (`sh -c 'sleep 60'`) cannot be told
     to be this session's once the call that started it has ended: stop that one by its group, `kill -- -PID`."""
     session = os.environ.get("SELDON_SESSION_ID")
     if not session:
@@ -4557,17 +4558,34 @@ def stop_own(pid):
                    f"going by the process table alone", err=True)
     try:
         own = OWN.Watch(session, path, keep=False)
+        now = own.divide()
         if pid is None:
             out = own.stop(STOP_OWN_GRACE_S, among=own.runs)
-        elif any(p.pid == pid for p in own.look()):
-            out = own.stop(STOP_OWN_GRACE_S, target=pid)
+        elif any(p.pid == pid for p in now.runs + now.call):
+            def stoppable():
+                again = own.divide()
+                return again.runs + again.call
+            out = own.stop(STOP_OWN_GRACE_S, target=pid, among=stoppable)
+        elif any(p.pid == pid for p in now.helpers):
+            named = OWN.line([p.row() for p in now.helpers if p.pid == pid])
+            raise click.ClickException(f"{named} is one of the Claude CLI's own helpers and not a run of this session, "
+                                       f"so it was not signalled")
+        elif pid in now.above:
+            raise click.ClickException(f"{pid} is this command's own process or one it runs under, so it was not "
+                                       f"signalled")
         else:
             raise click.ClickException(
                 f"{pid} is not shown to be a run of this session, so it was not signalled. If you started it, and it is "
                 f"the pid the start line printed, stop its group: kill -- -{pid}")
     except OWN.TableUnread as exc:
         raise click.ClickException(f"nothing more was signalled: {exc}") from exc
-    click.echo(f"stopped: {OWN.line([p.row() for p in out.signalled if p not in out.left]) or 'nothing was running'}")
+    left = {p.key for p in out.left}
+    stopped = OWN.line([p.row() for p in out.signalled if p.key not in left])
+    spared = {"the CLI's own helpers": now.helpers, "in this command's own shell call": now.call} if pid is None else {}
+    click.echo(f"stopped: {stopped or ('none' if left or any(spared.values()) else 'nothing was running')}")
+    for what, procs in spared.items():
+        if procs:
+            click.echo(f"left alone, {what}: {OWN.line([p.row() for p in procs])}")
     if out.left:
         raise click.ClickException(f"still running: {OWN.line([p.row() for p in out.left])}")
 
