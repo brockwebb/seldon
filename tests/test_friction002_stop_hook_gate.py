@@ -47,9 +47,17 @@ Acceptance:
 """
 
 
+#: Port 1 never listens. The hook runs here with no password, so the scratch project names no live server: a wrong
+#: login counts toward Neo4j's lockout, which refuses every process on the machine for 5 s (as `tests/test_init.py`
+#: records; SEL-363, SEL-371).
+NO_NEO4J = "bolt://127.0.0.1:1"
+
+
 @pytest.fixture
 def project(tmp_path):
-    p = make_project(tmp_path)
+    with pytest.MonkeyPatch.context() as env:
+        env.setenv("NEO4J_URI", NO_NEO4J)
+        p = make_project(tmp_path)
     (p / "cc_tasks" / "t.md").write_text(TASK, encoding="utf-8")
     (p / "logs" / "dispatch").mkdir(parents=True)
     (p / "logs" / "dispatch" / "t.log").write_text("", encoding="utf-8")

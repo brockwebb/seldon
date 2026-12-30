@@ -9,7 +9,9 @@ launch records a merge, on a passing, clean, full `gate_run`, whose commit is on
 dispatcher's merge; every other held task is refused as before.
 
 Synthetic event logs in a scaffold project (`tests.dispatch_scaffold.make_project`, a git repository in `tmp_path`).
-No Neo4j: `r41_completion` reads the event store and git only.
+`r41_completion` reads the event store and git, and, for a merge held `return_unfiled` on evidence narrower than a full
+gate, the task's node in the graph: whether its return is filed (`completion_gate.return_owed`, SEL-328). The tests of
+those merges ask for `neo4j_driver`, which creates this process's test database; the others read no graph.
 
 SEL-328 (ADDENDUM 59) widened the evidence: such a merge is judged as the dispatcher's own completion judged it at the
 finish, so a scoped gate, a scoped pass record and a Stop gate that deferred nothing count too. Four cases here that
@@ -141,7 +143,7 @@ def test_a_declared_pass_record_covering_the_whole_tree_counts_as_r39_reads_it(t
     assert props["completion_gate_kind"] == "ledger_commit" and props["completion_gate"] == "f" * 40
 
 
-def test_a_pass_record_scoped_by_tree_paths_counts_as_it_did_at_the_finish(tmp_path):
+def test_a_pass_record_scoped_by_tree_paths_counts_as_it_did_at_the_finish(tmp_path, neo4j_driver):
     """squiddy SQ-180's shape: R26 admitted the merge on a declared pass record scoped by `tree_paths` (SEL-328)."""
     p = make_project(tmp_path)
     _launch(p)
@@ -152,7 +154,7 @@ def test_a_pass_record_scoped_by_tree_paths_counts_as_it_did_at_the_finish(tmp_p
     assert refusal is None and props["completion_evidence"] == "gate_record", refusal
 
 
-def test_a_merge_gate_that_ran_scoped_counts_as_it_did_at_the_finish(tmp_path):
+def test_a_merge_gate_that_ran_scoped_counts_as_it_did_at_the_finish(tmp_path, neo4j_driver):
     """squiddy SQ-267's shape (SEL-328): since SEL-293 a merge gate runs a bounded set."""
     p = make_project(tmp_path)
     _launch(p)
@@ -243,7 +245,7 @@ def test_a_merge_blocked_parts_not_in_merge_is_still_refused(tmp_path):
     ({"verdict": "block"}, False),
     (None, False),                                                  # the finish names an event the store lacks
 ])
-def test_a_merge_on_stop_gate_evidence_counts_unless_its_gate_was_deferred(tmp_path, record, admitted):
+def test_a_merge_on_stop_gate_evidence_counts_unless_its_gate_was_deferred(tmp_path, neo4j_driver, record, admitted):
     """SEL-112, SEL-113, SEL-115 and SEL-116 merged on a Stop gate that had deferred its full tier: SEL-132 ruled that
     short of the gate that was due, so they still need a full gate of main (or the operator's override)."""
     p = make_project(tmp_path)

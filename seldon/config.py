@@ -100,8 +100,31 @@ LIVENESS_SETTING = "liveness_check_timeout"
 NEO4J_LIVENESS_CHECK_IDLE_S = 10.0
 
 
+def _refuse_without_a_password(_address):
+    """The driver's address resolver when no password is set (SEL-371): it raises, so no login is ever sent.
+
+    A made-up password is a wrong one, and three wrong logins lock Neo4j for every process on the machine for 5 s
+    (SEL-363). The driver calls its `resolver` when a connection is first wanted and before it opens one, so the
+    refusal comes where an unreachable Neo4j's does, and as the same `ServiceUnavailable`: a caller that goes on
+    without the graph still goes on, including one that opens its driver before its `try` (`dispatch once`). It is not
+    retryable, since no retry sets a variable. Callers read: `docs/evidence/no_password_no_login/callers.md`.
+    """
+    from neo4j.exceptions import ServiceUnavailable
+
+    class Neo4jPasswordUnset(ServiceUnavailable):
+        def is_retryable(self) -> bool:
+            return False
+
+    names = " or ".join(p for _, p in NEO4J_CREDENTIAL_ENV_PAIRS)
+    raise Neo4jPasswordUnset(f"no Neo4j password is set, so no login was tried: set {names} in the environment or in "
+                             f"the project's .env")
+
+
 def get_neo4j_driver(config: dict):
     """Create and return a Neo4j driver from project config + env variables.
+
+    With no password set the driver is made, and its first use raises `ServiceUnavailable` naming the variables to set
+    (`_refuse_without_a_password`). An unset username is `neo4j`, Neo4j's own initial user.
 
     Suppresses GQL notification noise via driver-level config (5.7+), and has the pool test a connection that has been
     idle past `NEO4J_LIVENESS_CHECK_IDLE_S`. Falls back gracefully on older drivers.
@@ -111,9 +134,9 @@ def get_neo4j_driver(config: dict):
     uri = config["neo4j"]["uri"]
     resolved_username, resolved_password = resolve_neo4j_credentials()
     username = resolved_username or "neo4j"
-    password = resolved_password or "password"
+    auth = (username, resolved_password) if resolved_password else None
 
-    extra_kwargs = {}
+    extra_kwargs = {} if auth else {"resolver": _refuse_without_a_password}
     try:
         from neo4j import NotificationMinimumSeverity
         extra_kwargs["notifications_min_severity"] = NotificationMinimumSeverity.OFF
@@ -122,13 +145,13 @@ def get_neo4j_driver(config: dict):
         pass  # older driver, live with the noise
 
     try:
-        return GraphDatabase.driver(uri, auth=(username, password), **extra_kwargs,
+        return GraphDatabase.driver(uri, auth=auth, **extra_kwargs,
                                     **{LIVENESS_SETTING: NEO4J_LIVENESS_CHECK_IDLE_S})
     except ConfigurationError as exc:
         if LIVENESS_SETTING not in str(exc):
             raise
         # A driver from before the setting refuses the unknown key: it works as it did, without the test.
-        return GraphDatabase.driver(uri, auth=(username, password), **extra_kwargs)
+        return GraphDatabase.driver(uri, auth=auth, **extra_kwargs)
 
 
 #: Environment variables that carry a session id set by the process that started this one, in

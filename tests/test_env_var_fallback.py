@@ -42,8 +42,9 @@ def test_neo4j_user_pass_fallback_when_primary_not_set(monkeypatch):
         _assert_auth(mock_driver, ("fallback_user", "fallback_pass"))
 
 
-def test_defaults_when_no_env_vars_set(monkeypatch):
-    """Default credentials used when neither env var set is present."""
+def test_no_password_is_made_up_when_no_env_vars_set(monkeypatch):
+    """With neither env var set present no login is offered (SEL-371; what is raised, and when, is in
+    `tests/test_no_login_is_tried_without_a_password.py`)."""
     monkeypatch.delenv("NEO4J_USERNAME", raising=False)
     monkeypatch.delenv("NEO4J_PASSWORD", raising=False)
     monkeypatch.delenv("NEO4J_USER", raising=False)
@@ -53,7 +54,7 @@ def test_defaults_when_no_env_vars_set(monkeypatch):
     with patch("neo4j.GraphDatabase.driver") as mock_driver:
         from seldon.config import get_neo4j_driver
         get_neo4j_driver(config)
-        _assert_auth(mock_driver, ("neo4j", "password"))
+        _assert_auth(mock_driver, None)
 
 
 def test_primary_takes_priority_over_fallback(monkeypatch):

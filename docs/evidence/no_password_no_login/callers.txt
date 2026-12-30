@@ -1,0 +1,154 @@
+## direct calls
+seldon/commands/artifact.py:99 artifact_create: -
+seldon/commands/artifact.py:172 artifact_list: -
+seldon/commands/artifact.py:229 artifact_update: -
+seldon/commands/artifact.py:274 artifact_adopt: -
+seldon/commands/artifact.py:307 artifact_show: -
+seldon/commands/cadence.py:281 _register: -
+seldon/commands/cc.py:1139 cc_complete: -
+seldon/commands/cc.py:2062 cc_register: -
+seldon/commands/cc.py:2229 cc_return: -
+seldon/commands/cc.py:2299 cc_constrain: -
+seldon/commands/cc.py:2424 cc_rederive_description: -
+seldon/commands/decision.py:403 project_cmd: -
+seldon/commands/dispatch.py:153 _open_project: -
+seldon/commands/docs.py:172 docs_check: -
+seldon/commands/docs.py:428 docs_generate: -
+seldon/commands/events.py:404 events_uncreated: -
+seldon/commands/events.py:334 events_replay_check: Exception
+seldon/commands/glossary.py:127 generate_command: -
+seldon/commands/go.py:489 _get_r9_notice: Exception
+seldon/commands/go.py:534 _get_handoff_reconciliation: Exception
+seldon/commands/go.py:712 _get_agent_roles_section: Exception
+seldon/commands/go.py:808 _get_project_state_section: FileNotFoundError, Exception
+seldon/commands/go.py:945 _open_task_ids: Exception
+seldon/commands/governed.py:125 governed_sync: -
+seldon/commands/governed.py:167 governed_search: -
+seldon/commands/governed.py:200 governed_status: -
+seldon/commands/handoff.py:139 handoff_command: -
+seldon/commands/issue.py:102 issue_create: -
+seldon/commands/issue.py:220 issue_list: -
+seldon/commands/issue.py:301 issue_update: -
+seldon/commands/issue.py:391 issue_dedupe_links: -
+seldon/commands/issue.py:425 issue_show: -
+seldon/commands/issue.py:535 issue_orphans: -
+seldon/commands/issue.py:553 issue_summary: -
+seldon/commands/link.py:51 link_create: -
+seldon/commands/paper.py:193 paper_sync: -
+seldon/commands/paper.py:288 paper_register: -
+seldon/commands/paper.py:472 paper_impact_command: -
+seldon/commands/paper.py:520 paper_context_command: -
+seldon/commands/project.py:25 _requirements: -
+seldon/commands/prune.py:170 prune_redate: -
+seldon/commands/prune.py:95 run_prune: -
+seldon/commands/rebuild.py:24 rebuild_command: -
+seldon/commands/req.py:46 _run: -
+seldon/commands/result.py:189 result_register: -
+seldon/commands/result.py:467 result_verify: -
+seldon/commands/result.py:522 result_list: -
+seldon/commands/result.py:576 result_trace: -
+seldon/commands/result.py:624 result_check_stale: -
+seldon/commands/result.py:1004 result_migrate_names: -
+seldon/commands/result.py:1291 result_backfill_provenance: -
+seldon/commands/session.py:155 briefing_command: -
+seldon/commands/session.py:295 closeout_command: -
+seldon/commands/status.py:27 status_command: -
+seldon/commands/task.py:61 _open_project: -
+seldon/commands/task.py:242 task_list: -
+seldon/commands/task.py:737 task_show: -
+seldon/commands/verify.py:188 _fix_binding_constraints: -
+seldon/commands/verify.py:515 _fix_decisions: -
+seldon/commands/verify.py:2387 verify_command: -
+seldon/core/cross_project.py:178 _open: -
+seldon/core/desktop_commit.py:474 registered_source: -
+seldon/core/desktop_commit.py:554 register_committed_tasks: Exception
+seldon/core/filing.py:856 file_task: -
+seldon/core/moving.py:172 project_moving: -
+seldon/core/portfolio.py:203 _graph: -
+seldon/core/returns.py:475 find_return: -
+seldon/core/returns.py:633 after_refusal: -
+seldon/core/returns.py:718 producer_state: -
+seldon/core/returns.py:807 close_filing: -
+seldon/core/returns.py:848 record_answers: -
+seldon/core/returns.py:1065 judge_return: -
+seldon/core/returns.py:1164 write_return: -
+seldon/core/returns.py:1294 _recorded_answers: -
+seldon/mcp_server.py:136 _resolve_project: -
+seldon/paper/build.py:782 build_paper: -
+seldon/paper/build.py:377 check_units_fallback: Exception
+## handlers around a call that leads to one
+seldon/commands/dispatch.py:1096 _record_pending: except Exception  (around record_pending, line 1093)
+seldon/commands/dispatch.py:1138 _complete_returned: except Exception  (around complete_returned, line 1137)
+seldon/commands/dispatch.py:1854 _promote_under_lease: except Exception  (around _promote_release, line 1853)
+seldon/commands/dispatch.py:1923 _release_trial: except Exception  (around trial_if_due, line 1916)
+seldon/commands/dispatch.py:2741 _create_instance: except Exception  (around register_task_file, line 2737)
+seldon/commands/dispatch.py:4001 _verdict_work: except Exception  (around act, line 3994)
+seldon/commands/dispatch.py:4816 _block: except Exception  (around transition_task, line 4812)
+seldon/commands/dispatch.py:4782 _claim: except Exception  (around transition_task, line 4775)
+seldon/commands/dispatch.py:1081 _main_red_regate: except Exception  (around _record_own_lines, line 1078)
+seldon/commands/dispatch.py:1678 _dispatch_once: except Exception  (around _release_step, line 1677)
+seldon/commands/dispatch.py:1700 _dispatch_once: except DATABASE_UNAVAILABLE  (around _release_step, line 1677)
+seldon/commands/dispatch.py:4505 _run: except BaseException  (around wait, line 4492)
+seldon/commands/dispatch_gate.py:724 _open_issue: except Exception  (around create_artifact, line 713)
+seldon/commands/dispatch_gate.py:831 maybe_run: except Exception  (around run_scheduled, line 822)
+seldon/commands/dispatch_gate.py:777 resolve_ended_issues: except Exception  (around commit_writes, line 776)
+seldon/commands/dispatch_gate.py:641 run_scheduled: except Exception  (around record_reach, line 638)
+seldon/commands/dispatch_lane.py:143 tick: except Exception  (around launch_beside, line 142)
+seldon/commands/dispatch_stations.py:164 inspect_after_exit: except Exception  (around inspect_in_flight, line 163)
+seldon/commands/dispatch_stations.py:150 inspect_once: except Exception  (around inspect_in_flight, line 149)
+seldon/commands/dispatch_stations.py:904 tool_gate_command: except Exception  (around network_refusal, line 903)
+seldon/commands/dispatch_worktree.py:1330 _launch_worktree: except Exception  (around _start_claimed, line 1328)
+seldon/commands/dispatch_worktree.py:1806 _finish_spend: except Exception  (around finish_spend, line 1804)
+seldon/commands/dispatch_worktree.py:3631 _project_register: except Exception  (around project, line 3629)
+seldon/commands/dispatch_worktree.py:4002 file_return_at_merge: except Exception  (around _file_return_at_merge, line 4001)
+seldon/commands/dispatch_worktree.py:4332 _file_spend_investigation: except Exception  (around file_for_finish, line 4325)
+seldon/commands/dispatch_worktree.py:4754 _reconcile_at_finish: except Exception  (around reconcile_kept_events, line 4753)
+seldon/commands/dispatch_worktree.py:4762 _reconcile_at_finish: except Exception  (around land_kept_registrations, line 4761)
+seldon/commands/dispatch_worktree.py:4031 _file_return_at_merge: except Exception  (around close_at_merge, line 4029)
+seldon/commands/dispatch_worktree.py:4156 complete_returned: except Exception  (around completion_refusal, line 4130)
+seldon/commands/dispatch_worktree.py:4706 land_kept_registrations: except Exception  (around transition_task, line 4686)
+seldon/commands/dispatch_worktree.py:5445 regate: except Exception  (around run_task_checks, line 5438)
+seldon/commands/events.py:335 events_replay_check: except Exception  (around get_neo4j_driver, line 334)
+seldon/commands/gate.py:230 main_command: except Exception  (around _open_project, line 229)
+seldon/commands/go.py:491 _get_r9_notice: except Exception  (around get_neo4j_driver, line 489)
+seldon/commands/go.py:563 _get_handoff_reconciliation: except Exception  (around get_neo4j_driver, line 534)
+seldon/commands/go.py:798 _get_agent_roles_section: except Exception  (around get_neo4j_driver, line 712)
+seldon/commands/go.py:825 _get_project_state_section: except Exception  (around get_neo4j_driver, line 808)
+seldon/commands/go.py:946 _open_task_ids: except Exception  (around get_neo4j_driver, line 945)
+seldon/commands/go.py:1423 _get_moving_line: except Exception  (around project_moving, line 1420)
+seldon/commands/init.py:345 initialize_project: except Exception  (around _apply_template, line 319)
+seldon/commands/init.py:331 initialize_project: except Exception  (around _do_sync, line 326)
+seldon/commands/issue.py:375 issue_update: except Exception  (around plan_trace_writes, line 334)
+seldon/commands/ontology.py:1141 _sync_one_replica: except Exception  (around _do_sync, line 1129)
+seldon/commands/release.py:213 _build_smoke_promote: except Exception  (around pin_newcomers, line 212)
+seldon/commands/result.py:510 result_verify: except Exception  (around commit_writes, line 502)
+seldon/commands/task.py:129 _terminal_transition: except Exception  (around transition_task, line 115)
+seldon/commands/task.py:517 task_close: except Exception  (around walk_to_completed, line 505)
+seldon/commands/task.py:455 task_update: except Exception  (around _retag, line 428)
+seldon/core/completion_gate.py:468 return_owed: except Exception  (around completion_refusal, line 467)
+seldon/core/controls.py:2206 spend_control: except Exception  (around _planted_inspection, line 2199)
+seldon/core/controls.py:2248 spend_look_control: except Exception  (around _planted_inspection, line 2247)
+seldon/core/controls.py:2215 spend_control: except Exception  (around _planted_inspection, line 2214)
+seldon/core/controls.py:2234 spend_control: except Exception  (around _planted_inspection, line 2229)
+seldon/core/desktop_commit.py:503 deletion_refusal: except Exception  (around registered_source, line 502)
+seldon/core/desktop_commit.py:555 register_committed_tasks: except Exception  (around get_neo4j_driver, line 554)
+seldon/core/handoff.py:1313 commit_session_files: except Exception  (around commit_governed, line 1312)
+seldon/core/instruction_context.py:46 measure: except Exception  (around assemble_go_context, line 45)
+seldon/core/portfolio.py:339 read_repository: except Exception  (around _graph, line 336)
+seldon/core/prune.py:398 prune_repository: except Exception  (around commit_writes, line 387)
+seldon/core/prune.py:420 prune_repository: except Exception  (around redate, line 411)
+seldon/core/qc.py:613 spend_rows: except Exception  (around finish_spend, line 611)
+seldon/core/reconcile.py:610 _register_committed: except Exception  (around register_committed_tasks, line 608)
+seldon/core/replay_check.py:574 replay_check: except Exception  (around full_replay, line 572)
+seldon/core/returns.py:1366 plan_carry: except Exception  (around resolve_all, line 1365)
+seldon/core/returns.py:1390 plan_carry: except Exception  (around resolve_all, line 1388)
+seldon/core/returns.py:1398 plan_carry: except Exception  (around find_return, line 1397)
+seldon/core/returns.py:1426 settle_carry: except Exception  (around completion_refusal, line 1423)
+seldon/core/stations.py:2168 answers_section_reading: except Exception  (around answering_section, line 2166)
+seldon/core/sync.py:270 _restore_ontology: except Exception  (around _do_sync, line 269)
+seldon/mcp_server.py:1658 seldon_commit_governed: except Exception  (around commit_governed, line 1656)
+seldon/mcp_server.py:1908 seldon_handoff: except Exception  (around _resolve_project, line 1907)
+seldon/mcp_server.py:2060 seldon_audit: except Exception  (around _resolve_project, line 2059)
+seldon/mcp_server.py:2220 seldon_audit_ingest: except Exception  (around _resolve_project, line 2219)
+seldon/paper/audit_ingest.py:512 write_ingest: except Exception  (around transition_state, line 504)
+seldon/paper/build.py:383 check_units_fallback: except Exception  (around get_neo4j_driver, line 377)

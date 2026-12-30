@@ -1,0 +1,40 @@
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_no_driver_is_made_with_an_invented_password[someone] ___________
+
+no_credentials = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70066f2ed0>
+username = 'someone'
+
+    @pytest.mark.parametrize("username", [None, "someone"])
+    def test_no_driver_is_made_with_an_invented_password(no_credentials, monkeypatch, username):
+        if username:
+            monkeypatch.setenv("NEO4J_USERNAME", username)
+        auth = _auth_given()
+>       assert not isinstance(auth, tuple), f"a login was made up: {auth}"
+E       AssertionError: a login was made up: ('someone', 'password')
+E       assert not True
+E        +  where True = isinstance(('someone', 'password'), tuple)
+
+tests/test_no_login_is_tried_without_a_password.py:50: AssertionError
+____________ test_no_driver_is_made_with_an_invented_password[None] ____________
+
+no_credentials = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70063af4a0>
+username = None
+
+    @pytest.mark.parametrize("username", [None, "someone"])
+    def test_no_driver_is_made_with_an_invented_password(no_credentials, monkeypatch, username):
+        if username:
+            monkeypatch.setenv("NEO4J_USERNAME", username)
+        auth = _auth_given()
+>       assert not isinstance(auth, tuple), f"a login was made up: {auth}"
+E       AssertionError: a login was made up: ('neo4j', 'password')
+E       assert not True
+E        +  where True = isinstance(('neo4j', 'password'), tuple)
+
+tests/test_no_login_is_tried_without_a_password.py:50: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_no_driver_is_made_with_an_invented_password[someone]
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_no_driver_is_made_with_an_invented_password[None]
+2 failed, 2 passed, 2 deselected in 2.27s
