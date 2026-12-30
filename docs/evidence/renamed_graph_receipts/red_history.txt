@@ -1,0 +1,8 @@
+      At index 0 diff: '1d065336f02b9118dd1c8d460b5eb7195f83469e' != 'fe84fca0c7d7336821aeb4d8e3be72636acf1e8d'
+      Use -v to get more diff)
+----------------------------- Captured stdout call -----------------------------
+tests/test_a_renamed_graph_keeps_its_receipts.py:190: AssertionError: assert (('1d065336f02...th no text'}]) == ('fe84fca0c7d...he release'}])
+=========================== short test summary info ============================
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_the_commit_that_recorded_a_release_is_found_across_the_rename
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_an_older_releases_files_are_read_where_the_graph_was_at_that_commit
+2 failed, 42 deselected in 2.96s

@@ -1,0 +1,29 @@
+event: accept
+id: seldon:AD-036-R68
+date: '2026-12-30'
+decided_by: cc:SEL-366
+operator_stated: false
+receipts:
+- docs/evidence/renamed_graph_receipts/judged.md
+reason: 'SEL-366, filing 0b1c84f4 (squiddy SQ-297): once squiddy renames graphs/library, 312 of 510 receipt lines that say `graph library` would name no graph, and squiddy would search one graph twice'
+kind: decision
+status: accepted
+statement: 'A renamed graph''s former name shall be declared in `prior_art.graphs.former_names`, as `<repository>/<former name>: <present name>`, and a receipt or a call that names the graph by it, bare or with its repository, shall reach the graph, with or without a link at the former place. New receipts shall write the present name, and no receipt shall be rewritten. A declaration shall change nothing until the folder has moved. A graph reached by two paths shall be one graph, listed and searched once under its folder''s name. A former name that also names another graph shall be refused in words and never resolved by guess. A receipt on a release from before the rename shall be judged from the commit that recorded that release, at the path the graph had then.'
+source:
+  path: docs/design/AD-036_ADDENDUM_38_a_receipt_reaches_a_graph_by_its_former_name.md
+  lines:
+  - 45
+  - 45
+  sha256: 9f5e9f6ce49241d2f07238919fa84a1809f63422e3b14627cdf8d4451453c091
+  text: '**AD-036-R68.** A renamed graph''s former name shall be declared in `prior_art.graphs.former_names`, as `<repository>/<former name>: <present name>`, and a receipt or a call that names the graph by it, bare or with its repository, shall reach the graph, with or without a link at the former place. New receipts shall write the present name, and no receipt shall be rewritten. A declaration shall change nothing until the folder has moved. A graph reached by two paths shall be one graph, listed and searched once under its folder''s name. A former name that also names another graph shall be refused in words and never resolved by guess. A receipt on a release from before the rename shall be judged from the commit that recorded that release, at the path the graph had then.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-036_ADDENDUM_38_a_receipt_reaches_a_graph_by_its_former_name.md
+  anchor: 3. The ruling
+consumer:
+- seldon/core/prior_art.py
+- seldon.yaml
+- tests/test_a_renamed_graph_keeps_its_receipts.py
+written_by: seldon decision 0.1.0
+provisional_id: d0365adb0cf130fc69b1ad6ddf044ff737556aef8611b5d473d3ca2940e5a5bd

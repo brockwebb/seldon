@@ -249,6 +249,9 @@ class Settings:
     #: AD-036-R48: the record tier's roots: every design-tier root, by the same name and path, with `record_include`
     #: in place of its own include. Empty when `record_include` is None.
     record_roots: tuple = ()
+    #: AD-036-R68 (SEL-366): `prior_art.graphs.former_names` as `((former folder, folder after the rename), ...)`,
+    #: absolute. Empty when nothing is declared.
+    former_graphs: tuple = ()
 
 
 _REQUIRED = ("log", "internal_roots", "internal", "gate")
@@ -284,6 +287,10 @@ REF_LOCAL_KEYS = {"ref": None, OWN_GRAPHS_KEY: None, "gate": ("baseline",)}
 #: every governed repository uses (`graphs/seldon-biblio`, `graphs/hazbrief-corpus`). The kit's layout, not a tunable.
 GRAPHS_DIR = "graphs"
 GRAPH_FILE = "graph.yaml"
+#: AD-036-R68 (SEL-366): the former names of renamed graphs, inside the graph arm's block: `{<repository>/<former name>:
+#: <present name>}`. Declared rather than read from the link a rename leaves, because receipts outlive the link.
+FORMER_NAMES_KEY = "former_names"
+FORMER_IN = "AD-036-R68, AD-036 ADDENDUM 38"
 #: A graph's receipt name: its directory's name, or `<repository>/<graph>` for another project's (AD-036-R26).
 _GRAPH_PART_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 
@@ -443,13 +450,15 @@ def settings(project_dir: Path, config: dict) -> Settings:
         raise PriorArtError(f"prior_art.internal_roots names are not unique: {names}")
     notes: list = []
     roots += portfolio_roots(block, corpus_dir, internal, roots, where, notes)
-    graphs = library_graphs_of(library["graph"], lambda p: at(corpus_dir, p), where, key=f"{library_key}.graph")
+    former = former_graphs_of(library.get(FORMER_NAMES_KEY), corpus_dir.parent, f"{where}.{library_key}")
+    graphs = library_graphs_of(library["graph"], lambda p: graph_now(at(corpus_dir, p), former), where,
+                               key=f"{library_key}.graph")
     # AD-036-R25: the project's own graphs live in ITS repository, at the primary checkout like every corpus path
     # (ADDENDUM 06: a worktree holds no served export, which is gitignored).
     own_repo = corpus_anchor(project_dir)
     own = None
     if block.get(OWN_GRAPHS_KEY) is not None:
-        own = library_graphs_of(block[OWN_GRAPHS_KEY], lambda p: at(own_repo, p),
+        own = library_graphs_of(block[OWN_GRAPHS_KEY], lambda p: graph_now(at(own_repo, p), former),
                                 f"{project_dir / 'seldon.yaml'} prior_art", key=OWN_GRAPHS_KEY)
 
     record_include = _record_include(internal, where)
@@ -468,7 +477,7 @@ def settings(project_dir: Path, config: dict) -> Settings:
                                                        gate["verdict_ledger_without_governed"]),
                     defined_in=defined_in, own_graphs=own, own_repo=own_repo,
                     referenced_repo=corpus_dir if defined_in else None, notes=tuple(notes),
-                    record_include=record_include, record_roots=record_roots)
+                    record_include=record_include, record_roots=record_roots, former_graphs=former)
 
 
 #: AD-036-R48 (SEL-178R): the key naming the record tier's globs, inside `prior_art.internal`. Optional: absent, there
@@ -556,12 +565,86 @@ def library_graphs_of(value, resolve, where: str = "seldon.yaml prior_art", key:
     paths = [value] if isinstance(value, str) else value
     if not isinstance(paths, list) or not paths or not all(isinstance(p, str) and p.strip() for p in paths):
         raise PriorArtError(f"{where}.{key} is a graph directory or a non-empty list of them; got {value!r}")
-    out = tuple((Path(resolve(p)).name, Path(resolve(p))) for p in paths)
+    # One graph listed by two paths (its folder and a link to it) is one graph (AD-036-R68).
+    out = tuple((p.name, p) for p in dict.fromkeys(Path(resolve(p)) for p in paths))
     names = [n for n, _p in out]
     if len(set(names)) != len(names):
         raise PriorArtError(f"{where}.{key} names two graphs with one directory name: {names}; a receipt "
                             f"names its graph by that name (AD-036-R21)")
     return out
+
+
+# ------------------------------------------------------------------------------ a renamed graph (AD-036-R68)
+
+def _holds_graph(path: Path) -> bool:
+    return (Path(path) / GRAPH_FILE).is_file()
+
+
+def _qualified(path: Path) -> str:
+    """`<repository>/<graph>` of a graph folder (`<repository>/graphs/<graph>`)."""
+    return f"{Path(path).parent.parent.name}/{Path(path).name}"
+
+
+def former_graphs_of(value, siblings: Path, where: str) -> tuple:
+    """`former_names` as `((former folder, folder after the rename), ...)`: each key is `<repository>/<former name>`,
+    a repository beside the defining one (AD-036-R26's form), and its value the folder's name after the rename.
+
+    Raises:
+        PriorArtError: the value is not such a map, or the names lead back to where they started.
+    """
+    if value is None:
+        return ()
+    said = f"{where}.{FORMER_NAMES_KEY}"
+    if not isinstance(value, dict):
+        raise PriorArtError(f"{said} is a map of `<repository>/<former name>: <present name>`; got {value!r} "
+                            f"({FORMER_IN})")
+
+    def part(x) -> bool:
+        return isinstance(x, str) and bool(_GRAPH_PART_RE.match(x)) and x not in (".", "..")
+
+    out = {}
+    for old, new in value.items():
+        parts = old.split("/") if isinstance(old, str) else []
+        if len(parts) != 2 or not all(map(part, parts)) or not part(new):
+            raise PriorArtError(f"{said} row {old!r}: {new!r} is not `<repository>/<former name>: <present name>`, each "
+                                f"a directory name ({FORMER_IN})")
+        graphs = (Path(siblings) / parts[0]).resolve() / GRAPHS_DIR
+        out[graphs / parts[1]] = graphs / new
+    for old in out:
+        seen, at = {old}, out[old]
+        while at in out and at not in seen:
+            seen.add(at)
+            at = out[at]
+        if at in seen:
+            raise PriorArtError(f"{said}: {_qualified(old)} leads back to a name it came from ({FORMER_IN})")
+    return tuple(out.items())
+
+
+def renamed_to(former: tuple, old: Path) -> Optional[Path]:
+    """The graph that was once at `old`, by the declared names, or None when `old` is not declared or no graph is at its
+    new place yet: a name declared before the rename says nothing until the folder has moved."""
+    names = dict(former)
+    at = names.get(Path(old))
+    while at is not None and not _holds_graph(at):
+        at = names.get(at)
+    return at.resolve() if at is not None else None
+
+
+def graph_now(path: Path, former: tuple) -> Path:
+    """A configured graph path, resolved; where it holds no graph and is a declared former place, the graph's present
+    one. So a path that was right before a rename stays right after the link beside the graph is gone."""
+    p = Path(path).resolve()
+    return p if _holds_graph(p) else (renamed_to(former, p) or p)
+
+
+def _name_now(s: Settings, name: str | None) -> str | None:
+    """A receipt's graph name with a declared former name replaced by the present one; any other name as it is."""
+    for old, _new in s.former_graphs:
+        if name in (old.name, _qualified(old)):
+            now = renamed_to(s.former_graphs, old)
+            if now is not None:
+                return _qualified(now) if "/" in name else now.name
+    return name
 
 
 # ------------------------------------------------------------------------------ which graphs (AD-036-R25 to R27)
@@ -615,12 +698,19 @@ def _inside(path: Path, root: Optional[Path]) -> bool:
 
 def _own_graph_dirs(s: Settings) -> list:
     """`[(name, path)]`: the declared own graphs, else every `graphs/*/graph.yaml` directory in the project's
-    repository, in directory-name order."""
+    repository, in directory-name order. A folder with a link to it beside it is one graph, under the folder's own name
+    (AD-036-R68)."""
     if s.own_graphs is not None:
         return [(n, Path(p)) for n, p in s.own_graphs]
     if s.own_repo is None:
         return []
-    return [(g.parent.name, g.parent.resolve()) for g in sorted((Path(s.own_repo) / GRAPHS_DIR).glob(f"*/{GRAPH_FILE}"))]
+    home = (Path(s.own_repo) / GRAPHS_DIR).resolve()
+    found: dict = {}
+    for g in sorted(home.glob(f"*/{GRAPH_FILE}")):
+        real = g.parent.resolve()
+        # A link to a graph kept somewhere else has no folder here, so it is known by the link's name.
+        found.setdefault(real, real.name if real.parent == home else g.parent.name)
+    return sorted((name, path) for path, name in found.items())
 
 
 def library_plan(s: Settings) -> dict:
@@ -632,12 +722,15 @@ def library_plan(s: Settings) -> dict:
     3. another project's graph: never here; only when a call names it (`Libraries(s, graphs=...)`).
 
     Returns:
-        `{"search": [{name, path, origin}], "not_searched": [{name, path, why}], "reachable": {name: path}}`.
+        `{"search": [{name, path, origin}], "not_searched": [{name, path, why}], "reachable": {name: path},
+        "former": {former name: [path, ...]}}`.
         `reachable` is every graph a receipt may name by its bare name (AD-036-R26): the searched ones, the ones
-        removed from the shared list, and the first graph listed (an unnamed receipt's).
+        removed from the shared list, and the first graph listed (an unnamed receipt's). `former` is every declared
+        former name of a reachable graph (AD-036-R68); empty until that graph's folder has been renamed.
 
     Raises:
-        PriorArtError: two searched graphs share one directory name (a receipt could not say which).
+        PriorArtError: two searched graphs share one directory name, or one has the former name of another graph
+            reachable here (a receipt could not say which).
     """
     own, skipped = [], []
     declared = s.own_graphs is not None
@@ -673,7 +766,34 @@ def library_plan(s: Settings) -> dict:
     reachable = {n: p for n, p in removed}
     reachable[s.library_graph.name] = Path(s.library_graph).resolve()
     reachable.update({g["name"]: g["path"] for g in search})
-    return {"search": search, "not_searched": skipped, "reachable": reachable}
+    former: dict = {}
+    for old, _new in s.former_graphs:
+        now = renamed_to(s.former_graphs, old)
+        if now is not None and now in reachable.values():
+            former.setdefault(old.name, []).append(now)
+    plan = {"search": search, "not_searched": skipped, "reachable": reachable, "former": former}
+    for g in search:
+        refuse_shared_name(plan, g["name"])
+    return plan
+
+
+def refuse_shared_name(plan: dict, name: str) -> None:
+    """Refuse a bare name that is a former name of one graph and also names another, present or former (AD-036-R68): a
+    receipt that says it could mean either, and which one is never guessed.
+
+    Raises:
+        PriorArtError: naming every graph the name could mean.
+    """
+    was = plan["former"].get(name, [])
+    present = {Path(p) for n, p in plan["reachable"].items() if n == name}
+    present |= {Path(g["path"]) for g in plan["not_searched"] if g["name"] == name}
+    also = sorted(str(p) for p in present if p not in was)
+    if was and (also or len(set(was)) > 1):
+        raise PriorArtError(f"{RELEASE_UNAVAILABLE}: {name!r} is a former name of "
+                            + " and of ".join(_qualified(p) for p in dict.fromkeys(was))
+                            + (f", and the name of the graph at {', '.join(also)}" if also else "")
+                            + f", so it does not say which graph is meant; rename the newer graph, or name the one meant "
+                              f"as `<repository>/<graph>` ({FORMER_IN})")
 
 
 def own_graph_notice(project_dir: Path, config: dict) -> Optional[str]:
@@ -1460,13 +1580,18 @@ class Libraries:
         """`(receipt name, path)` of a graph a receipt or a call names (AD-036-R26): one of this project's reachable
         graphs by its bare name, or `<repository>/<graph>`, which is `graphs/<graph>` in the repository of that name
         beside this project's (a qualified name for one of this project's own graphs is receipted by its bare name).
+        A declared former name, bare or qualified, gives the graph under its present name (AD-036-R68).
 
         Raises:
-            PriorArtError: `release_unavailable`, naming the graph, when the name is malformed or resolves to no graph.
+            PriorArtError: `release_unavailable`, naming the graph, when the name is malformed, resolves to no graph,
+                or is a former name that another graph also has.
         """
         reach = self.plan["reachable"]
+        refuse_shared_name(self.plan, name)
         if name in reach:
             return name, reach[name]
+        for path in self.plan["former"].get(name, []):
+            return next((n, p) for n, p in reach.items() if p == path)
         known = sorted(set(reach) | set(self.libs))
         if "/" not in name:
             raise PriorArtError(f"{RELEASE_UNAVAILABLE}: the receipt names graph {name!r}, which is not one of "
@@ -1477,14 +1602,19 @@ class Libraries:
             raise PriorArtError(f"{RELEASE_UNAVAILABLE}: {name!r} is not a graph name: expected `<graph>` or "
                                 f"`<repository>/<graph>`, each a directory name (AD-036-R26)")
         siblings = Path(self.s.own_repo or self.s.project_dir).resolve().parent
-        path = (siblings / parts[0] / GRAPHS_DIR / parts[1]).resolve()
+        home = (siblings / parts[0]).resolve() / GRAPHS_DIR
+        path, now = (home / parts[1]).resolve(), renamed_to(self.s.former_graphs, home / parts[1])
+        if now is not None and _holds_graph(path) and path != now:
+            raise PriorArtError(f"{RELEASE_UNAVAILABLE}: {name!r} is a former name of {_qualified(now)}, and {path} holds "
+                                f"another graph under it, so it does not say which graph is meant ({FORMER_IN})")
+        path = now or path
         for n, p in reach.items():
             if p == path:
                 return n, p
         if not (path / GRAPH_FILE).is_file():
             raise PriorArtError(f"{RELEASE_UNAVAILABLE}: graph {name!r} names {path}, which holds no "
                                 f"{GRAPH_FILE} (AD-036-R26)")
-        return name, path
+        return (f"{parts[0]}/{path.name}" if path.parent == home.resolve() else name), path
 
     def for_graph(self, name: str | None) -> Library:
         name = name or self.default
@@ -1492,7 +1622,9 @@ class Libraries:
             return self.libs[name]
         if name not in self._extra:
             canonical, path = self._resolve(name)
-            self._extra[name] = self.libs.get(canonical) or self._make(canonical, path)
+            self._extra[name] = (self.libs.get(canonical) or self._extra.get(canonical)
+                                 or self._make(canonical, path))
+            self._extra[canonical] = self._extra[name]        # two names of one graph open it once
         return self._extra[name]
 
     def search(self, query: str, k: int | None = None) -> list[dict]:
@@ -1543,12 +1675,21 @@ def release_commit(register: Path, sha256: str) -> str | None:
     That commit records the release, so it holds the corpus manifest the release's index was built from: on
     2026-10-19 the commit recording `20261017_sq018_02` held a `corpus/manifest.yaml` hashing to exactly the sha256
     the served index manifest records (AD-036 ADDENDUM 06)."""
+    found = release_commit_at(register, sha256)
+    return found[0] if found else None
+
+
+def release_commit_at(register: Path, sha256: str) -> tuple[str, str] | None:
+    """`(commit, path)`: `release_commit`, and the register's path in its repository at that commit.
+
+    git follows the register through a rename of its graph's folder (AD-036-R68). By its present path alone, the
+    commit that renamed the folder adds the whole register, and would be taken for the one that recorded every
+    release before it."""
     register = Path(register).resolve()
-    r = _git(register.parent, "log", "--reverse", "--format=%H", f"-S`{sha256[:16]}`", "--", register.name)
-    if r.returncode != 0:
-        return None
-    lines = r.stdout.decode().split()
-    return lines[0] if lines else None
+    r = _git(register.parent, "-c", "core.quotePath=false", "log", "--follow", "--name-only", "--format=%H",
+             f"-S`{sha256[:16]}`", "--", register.name)
+    lines = [x for x in r.stdout.decode().splitlines() if x] if r.returncode == 0 else []
+    return (lines[-2], lines[-1]) if lines else None      # newest first, two lines a commit: the last two are the first
 
 
 def rebuild_release(graph, sha256: str, work: Path) -> dict:
@@ -1691,14 +1832,20 @@ def _release_rows(graph, sha256: str, unavailable: str) -> dict:
         raise PriorArtError(f"{unavailable}: an index over ledger nodes depends on the ledger at the release, which "
                             f"this rebuild does not replay")
     register = Path(graph.path("exports_dir")) / EXPORT_REGISTER
-    commit = release_commit(register, sha256)
-    if commit is None:
+    recorded = release_commit_at(register, sha256)
+    if recorded is None:
         raise PriorArtError(f"{unavailable}: no commit of {register} carries `{sha256[:16]}`")
     top = _git(register.parent, "rev-parse", "--show-toplevel")
     repo = Path(top.stdout.decode().strip()).resolve()
+    commit, register_then = recorded
+    # The graph's folder now and at that commit: the register's two paths, less what they end in alike.
+    now, then_ = register.resolve().relative_to(repo).parts, Path(register_then).parts
+    alike = next((n for n, (x, y) in enumerate(zip(reversed(now), reversed(then_))) if x != y), min(len(now), len(then_)))
+    home, home_then = Path(*now[:len(now) - alike]), Path(*then_[:len(then_) - alike])
 
     def at_commit(p: Path) -> str:
-        rel = Path(p).resolve().relative_to(repo).as_posix()
+        path = Path(p).resolve().relative_to(repo)
+        rel = (home_then / path.relative_to(home) if path.is_relative_to(home) else path).as_posix()
         r = _git(repo, "show", f"{commit}:{rel}")
         if r.returncode != 0:
             raise PriorArtError(f"{unavailable}: {rel} is not in commit {commit[:12]}: "
@@ -1931,15 +2078,17 @@ def resolve_saved(receipts: list, s: Settings) -> list:
         if r.kind == SAVED_KIND:
             out.extend(expanded)
             continue
-        out.append(_read_none(r, expanded))
+        out.append(_read_none(r, expanded, s))
     return out
 
 
-def _read_none(r: Receipt, expanded: list) -> Receipt:
+def _read_none(r: Receipt, expanded: list, s: Settings) -> Receipt:
     """A read-none line judged against the saved search's receipts (AD-036-R63): the one graph receipt it names (or
     the only one), whose rows must be exactly the rows read. The result is that graph receipt, carrying the reader,
     so verify re-runs it as it would the copied line."""
     graphs = [x for x in expanded if x.kind == GRAPH_KIND and (r.graph is None or x.graph == r.graph)]
+    if not graphs and r.graph:                # the search may have been saved before the graph was renamed (AD-036-R68)
+        graphs = [x for x in expanded if x.kind == GRAPH_KIND and _name_now(s, x.graph) == _name_now(s, r.graph)]
     if len(graphs) != 1:
         named = f"graph {r.graph}" if r.graph else "a graph"
         have = sorted({x.graph or "(unnamed)" for x in expanded if x.kind == GRAPH_KIND})

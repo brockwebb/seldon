@@ -1,0 +1,62 @@
+tests/test_a_renamed_graph_keeps_its_receipts.py:138: AssertionError: assert 'library' == 'ai-ml-literature'
+E   Failed: DID NOT RAISE <class 'seldon.core.prior_art.PriorArtError'>
+tests/test_a_renamed_graph_keeps_its_receipts.py:197: Failed: DID NOT RAISE <class 'seldon.core.prior_art.PriorArtError'>
+E   Failed: DID NOT RAISE <class 'seldon.core.prior_art.PriorArtError'>
+tests/test_a_renamed_graph_keeps_its_receipts.py:197: Failed: DID NOT RAISE <class 'seldon.core.prior_art.PriorArtError'>
+E   AssertionError: assert ['library'] == ['ai-ml-literature']
+      
+      At index 0 diff: 'library' != 'ai-ml-literature'
+      Use -v to get more diff
+tests/test_a_renamed_graph_keeps_its_receipts.py:88: AssertionError: assert ['library'] == ['ai-ml-literature']
+E   AssertionError: assert ['library'] == ['ai-ml-literature']
+      
+      At index 0 diff: 'library' != 'ai-ml-literature'
+      Use -v to get more diff
+tests/test_a_renamed_graph_keeps_its_receipts.py:88: AssertionError: assert ['library'] == ['ai-ml-literature']
+E   AssertionError: [('library', 'pass', '1 row(s) returned'), ('squiddy/library', 'pass', '1 row(s) returned'), (None, 'pass', '1 row(s) ...hazbrief-corpus', 'library', 'seldon-biblio']); another project's graph is named `<repository>/<graph>` (AD-036-R26)")]
+    assert ['pass', 'pas..._unavailable'] == ['pass', 'pas...pass', 'pass']
+      
+      At index 3 diff: 'release_unavailable' != 'pass'
+      Use -v to get more diff
+tests/test_a_renamed_graph_keeps_its_receipts.py:79: AssertionError: [('library', 'pass', '1 row(s) returned'), ('squiddy/library', 'pass', '1 row(s) returned'), (None, 'pass', '1 row(s) ...hazbrief-corpus', 'library', 'seldon-biblio']); another project's graph is named `<repository>/<graph>` (AD-036-R26)")]
+E   KeyError: 'squiddy/library'
+tests/test_sel039_own_graphs_first.py:95: KeyError: 'squiddy/library'
+E   Failed: DID NOT RAISE <class 'seldon.core.prior_art.PriorArtError'>
+tests/test_a_renamed_graph_keeps_its_receipts.py:197: Failed: DID NOT RAISE <class 'seldon.core.prior_art.PriorArtError'>
+E   AssertionError: [('library', 'release_unavailable', "release_unavailable: the receipt names graph 'library', which is not one of this ...erature', 'hazbrief-corpus', 'seldon-biblio']); another project's graph is named `<repository>/<graph>` (AD-036-R26)")]
+    assert ['release_unavailable'] == ['pass', 'pass']
+      
+      At index 0 diff: 'release_unavailable' != 'pass'
+      Right contains one more item: 'pass'
+      Use -v to get more diff
+tests/test_a_renamed_graph_keeps_its_receipts.py:131: AssertionError: [('library', 'release_unavailable', "release_unavailable: the receipt names graph 'library', which is not one of this ...erature', 'hazbrief-corpus', 'seldon-biblio']); another project's graph is named `<repository>/<graph>` (AD-036-R26)")]
+=========================== short test summary info ============================
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_receipt_written_before_the_rename_verifies_in_every_repository[seldon-link_gone]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_former_name_that_a_present_graph_also_has_is_refused_in_words[True]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_both_names_searches_the_graph_once
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_former_name_that_a_present_graph_also_has_is_refused_in_words[False]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_malformed_declaration_is_refused_naming_the_key[bad5]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_the_graph_is_listed_and_searched_once_under_its_folders_name
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_receipt_written_before_the_rename_verifies_in_every_repository[seldon-link]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_seldons_own_block_declares_squiddys_rename
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_the_graph_reaches_it_and_its_receipt_writes_the_new_name[squiddy-library-link]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_the_graph_reaches_it_and_its_receipt_writes_the_new_name[hazbrief-library-link]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_new_graph_in_the_old_place_makes_the_former_name_ambiguous_there_too
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_the_graph_reaches_it_and_its_receipt_writes_the_new_name[squiddy-squiddy/library-link_gone]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_the_graph_reaches_it_and_its_receipt_writes_the_new_name[squiddy-library-link_gone]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_the_graph_reaches_it_and_its_receipt_writes_the_new_name[hazbrief-squiddy/ai-ml-literature-link_gone]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_malformed_declaration_is_refused_naming_the_key[bad4]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_receipt_written_before_the_rename_verifies_in_every_repository[hazbrief-link]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_malformed_declaration_is_refused_naming_the_key[bad3]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_the_graph_reaches_it_and_its_receipt_writes_the_new_name[hazbrief-ai-ml-literature-link_gone]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_malformed_declaration_is_refused_naming_the_key[bad1]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_graph_renamed_twice_is_reached_by_both_former_names
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_malformed_declaration_is_refused_naming_the_key[bad6]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_malformed_declaration_is_refused_naming_the_key[bad0]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_the_graph_reaches_it_and_its_receipt_writes_the_new_name[hazbrief-squiddy/library-link_gone]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_call_that_names_the_graph_reaches_it_and_its_receipt_writes_the_new_name[hazbrief-library-link_gone]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_receipt_written_before_the_rename_verifies_in_every_repository[hazbrief-link_gone]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_graph_not_listed_here_is_receipted_by_its_repository_and_its_new_name
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_malformed_declaration_is_refused_naming_the_key[bad2]
+FAILED tests/test_a_renamed_graph_keeps_its_receipts.py::test_a_read_none_line_may_name_the_graph_of_an_older_saved_search_by_its_new_name
+28 failed, 14 passed in 52.17s

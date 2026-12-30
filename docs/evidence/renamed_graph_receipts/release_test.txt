@@ -1,0 +1,4 @@
+$ grep -q "^def former_graphs_of" /Users/brock/.seldon/releases/271371a71e8a14e42e79896ddf441f296b86c420/seldon/core/prior_art.py; echo exit $?
+exit 1
+$ grep -q "^def former_graphs_of" ./seldon/core/prior_art.py; echo exit $?
+exit 0

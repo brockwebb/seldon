@@ -151,6 +151,11 @@ prior_art:
     graph:
       - ../squiddy/graphs/library
       - graphs/seldon-biblio
+    # AD-036-R68 (SEL-366): the former names of renamed graphs, `<repository>/<former name>: <present name>`. A receipt or
+    # a `--graph` that says the former name reaches the graph; new receipts write the present one. A row says nothing
+    # until the folder has moved, so it goes in first. A row stays: the receipts that need it are never rewritten.
+    former_names:
+      squiddy/library: ai-ml-literature
     # Documents returned per graph-arm query; a receipt's rows must be among them. The served
     # verb's default is 10; 20 matches the internal arm's top 20.
     k: 20
