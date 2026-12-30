@@ -1,0 +1,153 @@
+review:
+  repo: seldon
+  task: 2026-12-30_REVIEW-030_review_622_changed_lines_of_seldon_code_merged_since_b888c1d3
+  review_file: docs/reviews/2026-12-30_REVIEW-030_review_622_changed_lines_of_seldon_code_merged_since_b888c1d3/review.md
+findings:
+- id: F-01
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1177
+  summary: A dead supervisor's process group was still signalled by its number alone when the group had no live leader. After a restart, or once
+    the supervisor's own group had emptied, that can be a stranger's group whose leader ended first, as in a shell pipeline whose first command
+    is done. REVIEW-029 F-02 closed only the case of a live leader, and its control test held this one as right. A supervisor now starts with
+    a mark that its children inherit, and a group without a leader is signalled only when a member carries that mark.
+  sources:
+  - L1-1
+  - L4-1
+  class: data_loss
+  disposition: fixed
+  task: 2026-12-30_REVIEW-030_review_622_changed_lines_of_seldon_code_merged_since_b888c1d3
+  test: tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py::test_a_strangers_group_whose_own_leader_has_ended_is_not_signalled
+- id: F-02
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/session_loads.py:70
+  summary: A launch wrote `true` for a declared plugin that the operator had turned off, so his switch did not reach unattended sessions. AD-034-R82
+    lets a launch turn plugins off and says what a session may load; it does not let one be turned on. Such a plugin is now left as he set it,
+    and the finish names it as declared and not loaded. None of the five declared today is off.
+  sources:
+  - L2-5
+  class: operator_authority
+  disposition: fixed
+  task: 2026-12-30_REVIEW-030_review_622_changed_lines_of_seldon_code_merged_since_b888c1d3
+  test: tests/test_a_session_loads_a_declared_list_of_plugins.py::test_a_named_plugin_the_operator_turned_off_stays_off
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1255
+  summary: When the process table is lost after an orphan's stop has sent its signals, the function returns False, so the finish records that
+    no orphaned session was ended although one was.
+  sources:
+  - L2-2
+  class: other
+  disposition: queued
+  task: 2026-12-30_SEL-379_an_orphan_s_finish_and_a_session_s_plugin_reading_say_when_they_could
+  test: docs/reviews/2026-12-30_REVIEW-030_review_622_changed_lines_of_seldon_code_merged_since_b888c1d3/red_tests_queued.py::test_a_stop_whose_process_table_is_lost_midway_still_says_it_signalled
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/session_loads.py:106
+  summary: A start record that lacks `plugins`, `mcp_servers` or a server's `source` reads as a session that loaded only what was declared. AD-034-R82
+    asks the finish to say when it could not be read. The suite's start records are written by hand and always carry the fields; the real records
+    of CLI 2.1.358 carry them too.
+  sources:
+  - L2-3
+  - L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-30_SEL-379_an_orphan_s_finish_and_a_session_s_plugin_reading_say_when_they_could
+  test: docs/reviews/2026-12-30_REVIEW-030_review_622_changed_lines_of_seldon_code_merged_since_b888c1d3/red_tests_queued.py::test_a_start_record_without_the_fields_it_is_read_by_is_not_a_clean_session
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/own_processes.py:261
+  summary: A list of a session's processes that its supervisor could not write is said only on the supervisor's own stderr. If the supervisor
+    then dies, the pass that ends the orphan finds no list, takes it for an empty one, and its finish can say that nothing was left running with
+    no error beside it.
+  sources:
+  - L2-4
+  class: other
+  disposition: queued
+  task: 2026-12-30_SEL-379_an_orphan_s_finish_and_a_session_s_plugin_reading_say_when_they_could
+  test: docs/reviews/2026-12-30_REVIEW-030_review_622_changed_lines_of_seldon_code_merged_since_b888c1d3/red_tests_queued.py::test_a_list_the_supervisor_could_not_write_is_said_on_the_orphans_finish
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/prior_art.py:1689
+  summary: '`git log --follow` leaves a register''s old path at the commit that renamed its folder. It misses a release recorded on main while
+    the rename waited on a branch that was then merged, and takes the rename for the recording commit when the rename also rewrote most of the
+    register.'
+  sources:
+  - L2-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): the reviewer showed it in scratch histories that do not arise here, so no test was added. A
+    task branch is rebased onto main and fast-forwarded; the last merge commit in squiddy, the only repository with a declared former name, is
+    of 2026-10-16. A register gains rows and is not rewritten. The command before this span missed the first case too.'
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/session_loads.py:52
+  summary: '`claude plugin list` runs with the pass''s whole environment, the project''s `.env` names included, which SEL-254 withholds from a
+    session.'
+  sources:
+  - L3-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): the withholding keeps those names from a model''s shell. This call runs the pinned CLI with
+    fixed arguments and no model, as the model lock''s npm calls do with the same environment (seldon/models.py:1268). No test shows a name leaving.'
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:4333
+  summary: 'The CLI is asked for its plugins twice for each worktree launch: by the pass, for the command it records, and by the supervisor, for
+    the command it runs. The two can differ, and a list that could not be read is said in the log and not on the launch record.'
+  sources:
+  - L5-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): the finish records what the session did load, from the session''s own start record, and that
+    is what AD-034-R82 is judged by. The second question costs 0.7 s. No case of a difference was seen or written as a test.'
+- id: F-09
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/session_loads.py:82
+  summary: The start record is taken from the last launch in the log and not from the launch the finish names.
+  sources:
+  - L5-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): no path was found that writes an older launch''s finish after a newer launch has begun, so
+    no test on the real path can show it.'
+- id: F-10
+  severity: note
+  verdict: CONFIRMED
+  location: README.md
+  summary: No document for adopters names `session_plugins`, `session_account_servers`, `former_names` or `seldon models prompt`.
+  sources:
+  - L6-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a documentation gap no test shows. Without the keys nothing changes, and each is explained
+    where it is set, in seldon.yaml, and in its design addendum.'
+- id: F-11
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1177
+  summary: Four places decide whether a process is still the dispatcher's own, each with its own mix of pid, start time and environment.
+  sources:
+  - L7-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a structural remark with no failing case of its own. The case it led to is F-01, fixed here.'
+- id: F-12
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/dispatch.py:1259
+  summary: A misspelt key in the `dispatch` block, such as `session_plugin`, is accepted without a word, and the limit it meant to set is off.
+  sources:
+  - L8-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): it is so for every key of the block and older than this span. An older release has to load
+    a file that holds newer keys, so a refusal would be wrong, and a missing `session_loads` field on the finish shows it.'
