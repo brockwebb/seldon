@@ -1,3 +1,4 @@
+seq: 729
 event: accept
 id: seldon:AD-034-R82
 date: '2026-12-30'
@@ -30,3 +31,5 @@ consumer:
 - tests/test_a_session_loads_a_declared_list_of_plugins.py
 written_by: seldon decision 0.1.0
 provisional_id: 055e89c9d7d9c2d1d07210b6d96acd45d0506b9ca4f186a0408363310b1e985a
+prev_hash: 2c07b38fc59b3543383889afc8463f991ca25305c0096d26e078f947fee11cd8
+record_hash: 8fd54d24bc6b1a6976c1f96bb198038e3054b6f88e2521528cc940e13b3aadba
