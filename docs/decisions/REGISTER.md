@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 407 records: accepted 382, deprecated 2, proposed 20, superseded 3.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 408 records: accepted 383, deprecated 2, proposed 20, superseded 3.
 
-## Accepted (382)
+## Accepted (383)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -625,6 +625,8 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 407 records: accept
   - source `docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md`:43-46; decided by cc:030d261f; consumer seldon/core/filing.py, seldon/commands/cc.py, tests/test_a_filing_names_who_filed_it.py
 - **seldon:AD-036-R67** A task that answers a filing with no `**Filed by:**` line names the consumer in its own header, `**Return to:** <repository>`, and every reader of its `**Answers:**` header uses it; it never overrides a filing's own address; a task already registered without the header is returned by `seldon cc return <task> --answers <repo>:<ref> --to <consumer>` once it is merged.
   - source `docs/design/AD-036_ADDENDUM_34_a_filing_names_who_filed_it.md`:47-51; decided by cc:030d261f; consumer seldon/core/returns.py, tests/test_a_filing_names_who_filed_it.py
+- **seldon:AD-036-R68** A renamed graph's former name shall be declared in `prior_art.graphs.former_names`, as `<repository>/<former name>: <present name>`, and a receipt or a call that names the graph by it, bare or with its repository, shall reach the graph, with or without a link at the former place. New receipts shall write the present name, and no receipt shall be rewritten. A declaration shall change nothing until the folder has moved. A graph reached by two paths shall be one graph, listed and searched once under its folder's name. A former name that also names another graph shall be refused in words and never [...]
+  - source `docs/design/AD-036_ADDENDUM_38_a_receipt_reaches_a_graph_by_its_former_name.md`:45-45; decided by cc:SEL-366; consumer seldon/core/prior_art.py, seldon.yaml, tests/test_a_renamed_graph_keeps_its_receipts.py
 - **seldon:AD-037-R1** The dispatch system shall decide every acceptance criterion that a program can decide by running that program, never by a judge reading output; each acceptance criterion in a dispatched task shall be marked either `check: <command>` or `judgment: <why no program decides it>`, a reading judge shall see only the `judgment:` criteria, and a task with an unmarked criterion shall fail registration as `criterion_unmarked`, because self-preference persists on checkable rubrics.
   - source `docs/design/AD-037_in_process_quality_control_for_dispatched_sessions.md`:177-181; decided by desktop; review only: dispatch
 - **seldon:AD-037-R2** The reading judge for a generator's output shall be the next tier above the generator, run in a fresh context with no access to the generator's reasoning, self-assessment or chat; the `checker` role in `models/registry.yaml` maps haiku to sonnet, sonnet to opus and opus to fable, and is resolved through the lock (AD-035-R1), never typed. Because Fable has no higher tier, its judge shall be a fresh Fable context reading an authorship-obfuscated text (S2, a partial fix), which carries the catch rate measured in R3 while R1 carries the rest, since a same-family judge is not independent of family  [...]

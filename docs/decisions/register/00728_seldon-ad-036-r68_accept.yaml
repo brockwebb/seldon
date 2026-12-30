@@ -1,3 +1,4 @@
+seq: 728
 event: accept
 id: seldon:AD-036-R68
 date: '2026-12-30'
@@ -27,3 +28,5 @@ consumer:
 - tests/test_a_renamed_graph_keeps_its_receipts.py
 written_by: seldon decision 0.1.0
 provisional_id: d0365adb0cf130fc69b1ad6ddf044ff737556aef8611b5d473d3ca2940e5a5bd
+prev_hash: 27ff01f6d62a0ab282e4c4b574bf47b8ccfdc6933f4fd9a50609fe39ba25d5b3
+record_hash: 2c07b38fc59b3543383889afc8463f991ca25305c0096d26e078f947fee11cd8
