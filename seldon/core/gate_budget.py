@@ -30,7 +30,8 @@ shouldn't. And it doesn't have to be a stop"):
 
 SEL-260 (filing 17c131ea) adds `must_run` to the always-run set: test files that compare the code with a record kept
 by hand (the serial transcript; the declared source readers), whose failures come from a kind of change, not from a
-history the windows can see (`docs/evidence/first_red_scheduled_run_under_the_budget/`).
+history the windows can see (`docs/evidence/first_red_scheduled_run_under_the_budget/`). SEL-381 (AD-034 ADDENDUM 70)
+admits one more kind: a test that reads all of the source, which any changed module can break.
 - `monitor_rows`: one row per budgeted gate run: predicted gate seconds, actual, the difference, the files left out;
   the difference's limits from its own history (an individuals chart, `stations.xmr_limits`).
 - `reading`: the selected test-seconds per merge, long run beside a recent window, with the long run's natural process
@@ -84,7 +85,8 @@ KEYS = ("seconds", "failure_window_s", "execution_window_s", "recent_window_s", 
 OPTIONAL_KEYS = ("hypothesis", "must_run")
 HYPOTHESIS_KEYS = ("after_merges", "gate_s_centre", "gate_s_lnpl", "gate_s_unpl")
 #: SEL-260 (AD-034-R56 as amended): the keys of one `must_run` entry. `record` (required) names the record kept by hand
-#: that the test compares the code with; `when_changed` (optional) the path globs whose change makes that record stale.
+#: that the test compares the code with, or says that the test reads all of the source instead (SEL-381, ADDENDUM 70);
+#: `when_changed` (optional) the path globs whose change makes that record stale, or can break such a test.
 MUST_RUN_KEYS = ("record", "when_changed")
 #: The reason an always-run file carries when `must_run` kept it.
 MUST_RUN = "must_run"
@@ -120,8 +122,9 @@ def load_config(value) -> dict | None:
     - `hypothesis` (optional): `{after_merges, gate_s_centre, gate_s_lnpl, gate_s_unpl}`, ADDENDUM 34's prediction,
       which the reading compares the record against once that many budgeted merges are recorded;
     - `must_run` (optional, SEL-260): `{test file: {record, when_changed?}}`, the test files that compare the code with
-      a record a change must update by hand. A selected one comes next after the recent failures, when any changed path
-      matches one of its `when_changed` globs or, without them, whenever selected. Loaded as `{}` when absent."""
+      a record a change must update by hand, or that read all of the source (SEL-381). A selected one comes next after
+      the recent failures, when any changed path matches one of its `when_changed` globs or, without them, whenever
+      selected. Loaded as `{}` when absent."""
     if value is None or value == "none":
         return None
     if not isinstance(value, dict):

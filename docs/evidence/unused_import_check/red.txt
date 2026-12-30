@@ -1,0 +1,13 @@
+E       AssertionError: assert {'tests/test_..._reach_it.py'} == {'tests/test_..._reach_it.py'}
+E         
+E         Extra items in the right set:
+E         'tests/test_no_unused_import_or_undefined_name_in_the_package.py'
+E         Use -v to get more diff
+E       AssertionError: assert ('must_run' in ['not_run_within_we']) is True
+E       AssertionError: assert ('must_run' in ['not_run_within_we']) is True
+E       AssertionError: assert ('must_run' in ['not_run_within_we']) is True
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_seldons_own_configuration_declares_the_two_record_checks_and_the_check_over_all_source
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_under_seldons_own_configuration_a_changed_module_keeps_the_package_check[seldon/cli.py-True]
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_under_seldons_own_configuration_a_changed_module_keeps_the_package_check[seldon/core/gate_budget.py-True]
+FAILED tests/test_a_budgeted_gate_runs_the_checks_of_records_its_change_must_update.py::test_under_seldons_own_configuration_a_changed_module_keeps_the_package_check[seldon/core/gate_reach_hook/sitecustomize.py-True]
+4 failed, 21 passed in 10.66s

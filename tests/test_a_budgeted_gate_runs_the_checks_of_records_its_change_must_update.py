@@ -26,6 +26,13 @@ _ = repo   # the fixture, imported for pytest to find
 
 TRANSCRIPT = "tests/test_dispatch_serial_transcript.py"
 SOURCE_READERS = "tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py"
+PACKAGE_CHECK = "tests/test_no_unused_import_or_undefined_name_in_the_package.py"
+
+
+def _own_budget() -> dict:
+    """seldon's own `dispatch.gate.budget`, loaded."""
+    doc = yaml.safe_load((ROOT / "seldon.yaml").read_text(encoding="utf-8"))
+    return GB.load_config(doc["dispatch"]["gate"]["budget"])
 
 
 def must(**entries) -> dict:
@@ -96,16 +103,33 @@ def test_must_run_is_optional():
     assert GB.load_config(budget())["must_run"] == {}
 
 
-def test_seldons_own_configuration_declares_the_two_record_checks():
+def test_seldons_own_configuration_declares_the_two_record_checks_and_the_check_over_all_source():
     """The filing's two files: the transcript whenever selected (its record is what the serial pass writes, which the
-    reach table's selection already stands for); the source-reader check when a test file changed."""
-    doc = yaml.safe_load((ROOT / "seldon.yaml").read_text(encoding="utf-8"))
-    cfg = GB.load_config(doc["dispatch"]["gate"]["budget"])
-    assert set(cfg["must_run"]) == {TRANSCRIPT, SOURCE_READERS}
-    assert "when_changed" not in cfg["must_run"][TRANSCRIPT]
-    assert cfg["must_run"][SOURCE_READERS]["when_changed"] == ["tests/**/test_*.py"]
-    for f in cfg["must_run"]:
+    reach table's selection already stands for); the source-reader check when a test file changed. SEL-381 (AD-034
+    ADDENDUM 70) adds a third that compares with no record: the pyflakes check reads every module, so any changed module
+    can break it. SEL-363's unused import passed its gate because this file was left out."""
+    must_run = _own_budget()["must_run"]
+    assert set(must_run) == {TRANSCRIPT, SOURCE_READERS, PACKAGE_CHECK}
+    assert "when_changed" not in must_run[TRANSCRIPT]
+    assert must_run[SOURCE_READERS]["when_changed"] == ["tests/**/test_*.py"]
+    assert must_run[PACKAGE_CHECK]["when_changed"] == ["seldon/**/*.py"]
+    for f in must_run:
         assert (ROOT / f).is_file(), f
+
+
+@pytest.mark.parametrize("changed, kept", [
+    ("seldon/cli.py", True), ("seldon/core/gate_budget.py", True), ("seldon/core/gate_reach_hook/sitecustomize.py", True),
+    ("seldon/core/gate_defaults.yaml", False), ("tests/test_x.py", False), ("scripts/hive.py", False)])
+def test_under_seldons_own_configuration_a_changed_module_keeps_the_package_check(changed, kept):
+    """A selected check under a budget too small for the selection, as SEL-363's gate had: `other` costs all of it."""
+    other = "tests/test_other.py"
+    seconds = {PACKAGE_CHECK: 4.4, other: 1000.0}
+    p = {"tests": sorted(seconds), "changed": [changed], "change_set": "a", "always": {}}
+    b = GB.apply(p, None, [], {**_own_budget(), "seconds": 1000}, costs=GB.Costs(None, seconds, 0.0))
+    assert b["binding"] is True
+    assert ("must_run" in b["always"][PACKAGE_CHECK]) is kept
+    if kept:
+        assert p["tests"] == [PACKAGE_CHECK] and b["left_out"] == [other]
 
 
 # ======================================================================================== item 2: the escape record

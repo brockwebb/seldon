@@ -45,7 +45,7 @@ from tests.test_sel171_a_code_change_plans_the_tests_that_reach_it import repo  
 from tests.test_sel231_receipts_saved import graphs  # noqa: F401  (fixture)
 
 ROOT = Path(__file__).resolve().parents[1]
-SEL081 = "tests/test_sel081_store_lock_and_reconcile.py"
+PACKAGE_CHECK = "tests/test_no_unused_import_or_undefined_name_in_the_package.py"
 
 
 def _plain_units(monkeypatch) -> None:
@@ -335,15 +335,14 @@ def test_a_new_module_selects_the_tests_that_list_its_directory(recorded):
 
 
 def test_an_unused_import_in_an_arbitrary_module_selects_the_pyflakes_test(tmp_path, monkeypatch):
-    """The real test file, really recorded: `tests/test_sel081_...` reads every module of `seldon/` through `rglob` and
-    `read_text`, and nothing in `source_readers` names it. Only its pyflakes test is run, to keep the recording short."""
+    """The real test file, really recorded: it reads every module of `seldon/` through `rglob` and `read_text`, and
+    nothing in `source_readers` names it. (SEL-381 moved the test out of `tests/test_sel081_...` into its own file.)"""
     _plain_units(monkeypatch)
     tree = tmp_path / "seldon_clone"
     subprocess.run(["git", "clone", "-q", "--shared", str(ROOT), str(tree)], check=True)
-    cfg = S175.rcfg(code_roots=["scripts", "seldon", "tests"], copy_roots=["seldon"], unit_timeout_s=600,
-                    unit_command=S175.RECORD["unit_command"] + " -k no_pyflakes_message")
+    cfg = S175.rcfg(code_roots=["scripts", "seldon", "tests"], copy_roots=["seldon"], unit_timeout_s=600)
     out = tmp_path / "out"
-    got = GR.record(tree, out, cfg, {}, primary=None, env_primary=ROOT, only=[SEL081], say=lambda s: None)
+    got = GR.record(tree, out, cfg, {}, primary=None, env_primary=ROOT, only=[PACKAGE_CHECK], say=lambda s: None)
     table = GR.table_from_checkpoint(out / GR.CHECKPOINT, tmp_path / "t.json.gz", units=got["units"],
                                      commit=got["commit"], rcfg=cfg, copies={}, source="test")
     path, line = "seldon/core/gate_budget.py", "def _order(files: list, seed_text: str) -> list:\n"
@@ -351,7 +350,7 @@ def test_an_unused_import_in_an_arbitrary_module_selects_the_pyflakes_test(tmp_p
     text = f.read_text(encoding="utf-8")
     assert line in text
     f.write_text(text.replace(line, line + "    import os\n", 1), encoding="utf-8")
-    assert SEL081 in _select(tree, table, path)["tests"]
+    assert PACKAGE_CHECK in _select(tree, table, path)["tests"]
 
 
 # ================================================================================================ F-19: the tool gate

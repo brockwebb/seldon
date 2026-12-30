@@ -437,6 +437,12 @@ dispatch:
           record: coverage_map.source_readers below, every test that reads source as text (SEL-168R, SEL-236)
           # Only a changed test file can be a new undeclared reader.
           when_changed: ["tests/**/test_*.py"]
+        # SEL-381 (AD-034 ADDENDUM 70): the one entry that compares with no hand-kept record. It reads all of the source,
+        # so any changed module can break it, and its history cannot foretell that: SEL-363's unused import landed on
+        # 2026-12-29 past a gate that had selected this check and left it out. 4.4 s (docs/evidence/unused_import_check/).
+        tests/test_no_unused_import_or_undefined_name_in_the_package.py:
+          record: none kept by hand; every module of seldon/, read for unused imports and undefined names
+          when_changed: ["seldon/**/*.py"]
     # SEL-171(AD-034 ADDENDUM 32, R30 to R32 as amended): a code change, and any path no slice above names, is planned
     # from the reach table, SEL-169's record of what each test file executed and read (docs/design/2026-12-06_SEL-169_
     # how_the_field_selects_tests_for_a_code_change_and_what_seldons_suite_measured.md sections 5 to 8). Switched on
