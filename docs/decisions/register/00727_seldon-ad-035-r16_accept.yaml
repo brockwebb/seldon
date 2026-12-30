@@ -1,3 +1,4 @@
+seq: 727
 event: accept
 id: seldon:AD-035-R16
 date: '2026-12-30'
@@ -27,3 +28,5 @@ consumer:
 - tests/test_a_prompt_can_have_a_version_for_one_model.py
 written_by: seldon decision 0.1.0
 provisional_id: 4be51bbaf6c89e996ced0a162d1f5981dca04d12479e67bd5d344940b20e740b
+prev_hash: 1f27984fb9056b3a16e2e4766460de5307da4388298cc855fc13b6e9eda0e692
+record_hash: 27ff01f6d62a0ab282e4c4b574bf47b8ccfdc6933f4fd9a50609fe39ba25d5b3
