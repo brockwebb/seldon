@@ -2765,10 +2765,10 @@ HOLDING_PHASES = ("pass", "merge")
 #: release stretch (docs/evidence/pass_phase_holds/replay.md).
 PINNED_PASS_STRETCHES = ("release",)
 #: SEL-375 (AD-037 ADDENDUM 23): the stretches of the `pass` phase that hold no consumer, pinned or not: they change no
-#: file a consumer's launch reads and do not move `current` (`dispatch.STRETCH_QUEUE`, `STRETCH_LAUNCH`). The rest of
+#: file a consumer's launch reads and do not move `current` (what each is: `dispatch.STRETCH_OPENING`). The rest of
 #: `pass` still holds: it commits tracked files (a cadence's `seldon.yaml`, the OODA source's addenda, the prior-art
 #: log, task files) or can merge.
-QUIET_PASS_STRETCHES = ("queue", "launch")
+QUIET_PASS_STRETCHES = ("opening", "sweep", "queue", "launch")
 
 
 def _pinned(consumer: Path) -> bool:

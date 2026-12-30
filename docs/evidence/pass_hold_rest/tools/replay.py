@@ -13,13 +13,17 @@ before the producer took its lease: a later task's review met it. The producer's
 covers that moment, and its step rows (each row's `at` is the step's END) place the moment in one of:
 
     release    before the release step ended
-    front      then, to the last `tree_state` before the first `evaluate_queue` (sweeps, reconcile, OODA, cadence)
+    opening    after the filing lock's wait, to the first `claims_in_flight` (whether a second lane is open)
+    sweep      in a `sweep`, `sweep_stale_kept` or `sweep_scratch` step
+    front      the rest, to the last `tree_state` before the first `evaluate_queue` (filing-lock wait, reap, redrive,
+               reconcile, OODA, cadence)
     evaluate   then, to the end of `pass_alarms`
     middle     then, to the last step before the usage-limit gate (kept work, re-gates, main's child, imports)
     launch     then, to the end of the pass (limits, gates, premise review, launches, push)
     unplaced   no covering hold, or a hold without the step rows that bound these
 
-`evaluate` and `launch` are the let-through stretches of `criterion.md`.
+`evaluate` and `launch` are the let-through stretches of `criterion.md` (column "by the criterion"). The rule as built
+also lets `opening` and `sweep` through (column "by the rule").
 """
 import json
 import re
@@ -31,6 +35,8 @@ from pathlib import Path
 from seldon.core.events import read_events
 
 LET_THROUGH = ("evaluate", "launch")
+RULE = LET_THROUGH + ("opening", "sweep")
+SWEEPS = ("sweep", "sweep_stale_kept", "sweep_scratch")
 FIRE = re.compile(r"^=== (\S+Z) \| seldon-dispatch fire")
 REFUSED = re.compile(r"environment_in_flight: (\S+?): .*? holds it, task (\S+), phase pass since")
 MIDDLE = ("land_kept_work", "main_red_regate", "record_pending", "verdict_work", "main_run_start", "project_imports")
@@ -74,7 +80,9 @@ def place(hold: dict | None, t: float) -> tuple:
     if tree is None or alarms is None:
         return "unplaced", nxt
     if t <= tree:
-        return "front", nxt
+        lock = max((at for at, n, _ in s[:first] if n == "filing_lock_wait"), default=release)
+        claims = next((at for at, n, _ in s if n == "claims_in_flight"), release)
+        return ("opening" if lock < t <= claims else "sweep" if nxt in SWEEPS else "front"), nxt
     if t <= alarms:
         return "evaluate", nxt
     middle = max((at for at, n, _ in s if n in MIDDLE), default=alarms)
@@ -126,11 +134,16 @@ def main() -> int:
         day = days[f["at"][:10]]
         day["refused"] += 1
         day["let_through"] += all(w in LET_THROUGH for w in f["by"].values())
-    print("\n| day | refused for a producer's pass | let through |\n|---|---:|---:|")
+        day["rule"] += all(w in RULE for w in f["by"].values())
+        day["unplaced"] += "unplaced" in f["by"].values()
+    print("\n| day | refused for a producer's pass | cannot be placed | let through by the criterion | by the rule |"
+          "\n|---|---:|---:|---:|---:|")
+    days["all"] = sum(days.values(), Counter())
     for d in sorted(days):
-        print(f"| {d} | {days[d]['refused']} | {days[d]['let_through']} |")
-    n, k = sum(c["refused"] for c in days.values()), sum(c["let_through"] for c in days.values())
-    print(f"| all | {n} | {k} ({k / n:.0%}) |" if n else "| all | 0 | 0 |")
+        c = days[d]
+        n = c["refused"] or 1
+        print(f"| {d} | {c['refused']} | {c['unplaced']} | {c['let_through']} ({c['let_through'] / n:.0%}) | "
+              f"{c['rule']} ({c['rule'] / n:.0%}) |")
     print(f"\nread times: {dict(sources)}; where both are known the record is {sorted(lags)[len(lags) // 2]:.1f} s after "
           f"the step's (median of {len(lags)}, largest {max(lags):.1f})" if lags else f"\nread times: {dict(sources)}")
     print("\n| producer | stretch | refusals |\n|---|---|---:|")

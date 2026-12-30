@@ -3370,15 +3370,18 @@ def _rewrite_lease(path: Path, body: dict) -> None:
 #: writes the releases home, the consumers' first links and `current`, and records events. On 2026-12-09 it held the
 #: lease 440 s, 932 s and 1,545 s and fell under 5 of factory's 16 refused passes (docs/evidence/pass_phase_holds/).
 STRETCH_RELEASE = "release"
-#: SEL-375 (AD-037 ADDENDUM 23): the two stretches of a pass that change no file another repository's launch reads, so
-#: they hold no consumer, pinned or not. `queue`: the queue's evaluation and the alarms. `launch`: from the usage-limit
-#: gate to the pass's end, its closing push included, up to the phase an in-place launch marks for its session. What
-#: they write is the project's own runtime state, event lines, and seldon's model lock, which is replaced whole
-#: (docs/evidence/pass_hold_rest/reading.md). A step that merges, or commits a file a consumer reads, belongs in neither:
-#: a stretch is named only where that was read, so a new step outside them holds.
+#: SEL-375 (AD-037 ADDENDUM 23): the stretches of a pass that change no file another repository's launch reads, so they
+#: hold no consumer, pinned or not. `opening`: the reading of whether a second lane is open. `sweep`: the removal of this project's own ended worktrees, their branches and scratch folders. `queue`: the
+#: queue's evaluation and the alarms. `launch`: from the usage-limit gate to the pass's end, its closing push included,
+#: up to the phase an in-place launch marks for its session. What they write is the project's own runtime state, event
+#: lines, and seldon's model lock, which is replaced whole (docs/evidence/pass_hold_rest/reading.md). A step that merges,
+#: or commits a file a consumer reads, belongs in none: a stretch is named only where that was read, so a new step
+#: outside them holds.
+STRETCH_OPENING = "opening"
+STRETCH_SWEEP = "sweep"
 STRETCH_QUEUE = "queue"
 STRETCH_LAUNCH = "launch"
-PASS_STRETCHES = (STRETCH_RELEASE, STRETCH_QUEUE, STRETCH_LAUNCH)
+PASS_STRETCHES = (STRETCH_RELEASE, STRETCH_OPENING, STRETCH_SWEEP, STRETCH_QUEUE, STRETCH_LAUNCH)
 
 
 def mark_stretch(path: Path, stretch: str | None) -> bool:

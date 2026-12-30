@@ -332,11 +332,13 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     inplace_claim = inplace[0] if inplace else None
     done = None
     if inplace_claim is None and not dry_run:
-        sweep(project_dir, session_id)
+        with S.pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
+            sweep(project_dir, session_id)
         # SEL-294 (AD-034-R72): the serial pass's step, at the same point.
         from seldon.commands import dispatch_main_run as MAIN
         MAIN.take_in(project_dir, cfg, session_id)
-        S._sweep_stale_kept(project_dir, driver, database, session_id)
+        with S.pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
+            S._sweep_stale_kept(project_dir, driver, database, session_id)
         # AD-038-R2: the serial pass's automatic redrive, at the same point. SEL-155 found the parallel pass ran none
         # (since FRICTION-001 only `_pass` called it), so in a project above one lane, seldon since SEL-181, no stop
         # the dispatcher answers itself (an interruption, an outage, a usage limit's reset, a satisfied wait) was

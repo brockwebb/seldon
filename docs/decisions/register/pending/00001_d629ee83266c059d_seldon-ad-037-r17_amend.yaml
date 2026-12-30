@@ -1,0 +1,33 @@
+event: amend
+id: seldon:AD-037-R17
+date: '2026-12-30'
+decided_by: cc:SEL-375
+operator_stated: false
+receipts:
+- docs/design/AD-037_ADDENDUM_23_a_producers_pass_holds_a_consumer_only_where_it_can_change_what_the_consumer_reads.md#AD-037-R17-SEL-375-1
+- docs/evidence/pass_hold_rest/reading.md
+- docs/evidence/pass_hold_rest/criterion.md
+reason: 'SEL-375, factory filing b77fa2c8: replay of factory''s 206 passes refused for a producer''s pass on 2026-12-26 to 12-29: 135 fell in these four stretches, which change no file another repository''s launch reads. Not taken: a second look within the consumer''s pass (amends SEL-004 decision 6), and a random part in the timers (factory FAC-397: the passes are not in step).'
+amendment:
+  clause: Which stretches of the pass phase hold a consumer
+  text: 'SEL-375 (AD-037 ADDENDUM 23, Amendment 23.1): the producer''s lease also names four stretches of pass that hold no consumer, pinned or not: opening, sweep, queue and launch. Every other step of pass holds as before, as do the merge phase, a stretch the reader does not know, a lease with no phase, and a task that writes the consumer by path. Prediction: factory''s passes refused for a producer in phase pass fall from 20% of its passes (206 of 1,044 on 2026-12-26 to 12-29) to about 4% on a whole day with both producers running; refuted by more than 10%, or by one refusal whose held lease names one of the four with no write by path. Reader: docs/evidence/diag007/tools/refusals.py.'
+changes:
+  statement: 'Station (a) shall hold a consumer on a producer''s lease only while the producer can be changing what the consumer reads: in the producer''s merge phase; in its pass phase, except in the stretches its lease names `opening`, `sweep`, `queue` and `launch`, and except its release stretch for a consumer pinned to its own release link; when the lease records no phase; and in any phase while the producer''s task writes, by path, the consumer or a repository the consumer reads. The scheduled run''s recording of the reach table is in the gate phase, and only the table''s copy and commit in pass.'
+  consumer:
+  - cc_tasks/2026-11-21_SEL-043_a_consumer_waits_on_a_producer_only_for_what_can_hurt_it_and_a_running_gate_shows_its_progress_and_its_wall_time.md
+  - cc_tasks/2026-12-10_SEL-218_filing_d59d94e1_is_answered_a_consumer_s_pass_is_held_on_its_producer.md
+  - seldon/core/dispatch.py
+  - seldon/core/stations.py
+  - seldon/commands/dispatch.py
+  - seldon/commands/dispatch_worktree.py
+  - seldon/commands/dispatch_stations.py
+  - seldon/commands/dispatch_gate.py
+  - seldon/core/gate_record.py
+  - seldon/core/gate_plan.py
+  - tests/test_sel043_environment_window.py
+  - tests/test_sel043_running_gate.py
+  - tests/test_a_reach_re_record_does_not_hold_a_consumer.py
+  - cc_tasks/2026-12-30_SEL-375_filing_b77fa2c8_is_answered_what_in_seldon_s_pass_still_has_to_stop_an.md
+  - tests/test_a_consumer_is_held_only_for_what_a_pass_changes.py
+written_by: seldon decision 0.1.0
+provisional_id: d629ee83266c059d762a836038d8847929b05f7b06f15f2485282959c1af9aee

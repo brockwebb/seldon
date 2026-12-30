@@ -2810,7 +2810,10 @@ def pass_stretch(project_dir, cfg, stretch: str):
 
 def _pass(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
           dry_run, filing=None):
-    if cfg["max_parallel"] > 1 and not qc.parallel_opted_in(project_dir, config):
+    with pass_stretch(project_dir, cfg, D.STRETCH_OPENING):
+        # It reads two decision registers: 9.5 s of seldon's median pass and 12.3 s of squiddy's (SEL-375).
+        held_to_one = cfg["max_parallel"] > 1 and not qc.parallel_opted_in(project_dir, config)
+    if held_to_one:
         # AD-037-R9: parallel dispatch stays at 1 until R6's stations and the disk preflight are live; a project
         # opts in only by an accepted record anchored at AD-037-R9 naming it.
         # SEL-113 (AD-037-R9 as amended, filing a16f4a24): R9 says parallel dispatch *stays at 1*, not that the
@@ -2873,13 +2876,15 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         # FRICTION-002 Part B: a merged task's worktree is removed (its branch kept), before the reconcile so
         # the `worktree_removed` lines are committed in this pass.
         from seldon.commands import dispatch_worktree as W
-        W.sweep(project_dir, session_id)
+        with pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
+            W.sweep(project_dir, session_id)
         # SEL-294 (AD-034-R72): what main's child left for a pass to commit, or that it died.
         from seldon.commands import dispatch_main_run as MAIN
         MAIN.take_in(project_dir, cfg, session_id)
         # DISP-002 (AD-034 ADDENDUM 02): a kept tree that holds nothing is removed with its branch, before the
         # reconcile so its lines are committed in this pass.
-        _sweep_stale_kept(project_dir, driver, database, session_id)
+        with pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
+            _sweep_stale_kept(project_dir, driver, database, session_id)
         # AD-038-R2: a task blocked by one of the dispatcher's own recorded defects goes back on the
         # queue by itself, before the reconcile so its lines are committed in this pass.
         _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)

@@ -1,9 +1,10 @@
 """SEL-375 (factory filing b77fa2c8; AD-037-R17 as amended by ADDENDUM 23): a producer's pass holds a consumer only
 while it can be changing what the consumer reads.
 
-On 2026-12-27 five factory passes in a row were refused whole for seldon's pass, which had no task. A pass spends about
-two thirds of its time evaluating its queue and launching (`docs/evidence/pass_hold_rest/reading.md`), and neither
-changes a file another repository's launch reads. The lease now names those two stretches, and they hold nobody.
+On 2026-12-27 five factory passes in a row were refused whole for seldon's pass, which had no task. Most of a pass
+reads: it opens, sweeps its own ended worktrees, evaluates its queue and launches
+(`docs/evidence/pass_hold_rest/reading.md`). None of these changes a file another repository's launch reads. The lease
+now names those stretches, and they hold nobody.
 
 The first tests ask station (a) about a lease body. The last runs real passes and asks station (a), at each step, what
 a consumer reading the lease at that moment would be told.
@@ -21,7 +22,7 @@ from seldon.core import qc
 from seldon.core import stations as S
 
 SCFG = {"environment_ref": "kit.yaml#environment_packages"}
-QUIET = (D.STRETCH_QUEUE, D.STRETCH_LAUNCH)
+QUIET = (D.STRETCH_OPENING, D.STRETCH_SWEEP, D.STRETCH_QUEUE, D.STRETCH_LAUNCH)
 
 
 def _consumer(tmp_path: Path, producer: str = "prod") -> Path:
@@ -44,7 +45,7 @@ def _asks(consumer: Path, body: dict, pinned: bool = True) -> dict:
 @pytest.mark.parametrize("pinned", [True, False])
 @pytest.mark.parametrize("stretch", QUIET)
 def test_a_stretch_that_changes_nothing_a_consumer_reads_holds_nobody(tmp_path, stretch, pinned):
-    """Pinned or not: neither stretch moves `current`, so a consumer with no link of its own (squiddy), or one reading a
+    """Pinned or not: no such stretch moves `current`, so a consumer with no link of its own (squiddy), or one reading a
     producer that has no releases (squiddy's checkout), is let through as well."""
     env = _asks(_consumer(tmp_path), _body(stretch=stretch), pinned)
     assert env["outcome"] == "true" and env["held"] == {}
@@ -54,7 +55,7 @@ def test_a_stretch_that_changes_nothing_a_consumer_reads_holds_nobody(tmp_path, 
 
 
 @pytest.mark.parametrize("body", [
-    {"stretch": None},                                          # a sweep, the reconcile, the OODA source, the cadence
+    {"stretch": None},                                          # the reconcile, the OODA source, the cadence, a landing
     {},                                                         # a lease written by an older release
     {"stretch": "a name this release does not know"},
     {"phase": D.PHASE_MERGE, "stretch": None},
@@ -74,8 +75,10 @@ def test_a_task_that_writes_the_consumer_by_path_holds_it_in_any_stretch(tmp_pat
 
 
 #: Steps of a real pass, by the function that runs each, and whether a consumer reading the lease then is held.
-HELD_STEPS = ("_sweep_stale_kept", "_auto_redrive", "_reconcile", "_ooda_fire", "_land_kept_work", "_main_red_regate")
-FREE_STEPS = ("evaluate_queue", "pass_alarms", "_launch_gates", "review_launches", "_claim", "_push_unless_tried")
+HELD_STEPS = ("_auto_redrive", "_reconcile", "_ooda_fire", "_land_kept_work", "_main_red_regate")
+FREE_STEPS = {"parallel_opted_in": D.STRETCH_OPENING, "_sweep_stale_kept": D.STRETCH_SWEEP,
+              "evaluate_queue": D.STRETCH_QUEUE, "pass_alarms": D.STRETCH_QUEUE, "_launch_gates": D.STRETCH_LAUNCH,
+              "review_launches": D.STRETCH_LAUNCH, "_claim": D.STRETCH_LAUNCH, "_push_unless_tried": D.STRETCH_LAUNCH}
 
 
 @pytest.mark.usefixtures("neo4j_available", "clean_test_db")
@@ -97,24 +100,25 @@ def test_a_real_pass_lets_a_consumer_through_only_where_it_changes_nothing(tmp_p
     told: dict = {}
 
     def watch(name: str) -> None:
-        real = getattr(CMD, name)
+        where = qc if name == "parallel_opted_in" else CMD
+        real = getattr(where, name)
 
         def step(*a, **k):
             body = D.read_lease(lease)
             told.setdefault(name, (body.get("phase"), body.get("stretch"), _asks(consumer, body)["outcome"]))
             return real(*a, **k)
-        monkeypatch.setattr(CMD, name, step)
-    for name in HELD_STEPS + FREE_STEPS:
+        monkeypatch.setattr(where, name, step)
+    free = {n: s for n, s in FREE_STEPS.items() if lanes == 2 or n != "parallel_opted_in"}   # one lane never asks it
+    for name in (*HELD_STEPS, *free):
         watch(name)
     res = run_cli(p, CMD.dispatch_group, ["once"])
     assert res.exit_code == 0, res.output
     if lanes == 2:
         wait_settled(p, neo4j_driver, ["t1"])
-    assert set(told) == set(HELD_STEPS + FREE_STEPS), (sorted(told), res.output)
+    assert set(told) == {*HELD_STEPS, *free}, (sorted(told), res.output)
     assert {n: told[n] for n in HELD_STEPS} == {n: (D.PHASE_PASS, None, "false") for n in HELD_STEPS}
-    want = {n: (D.PHASE_PASS, D.STRETCH_QUEUE if n in ("evaluate_queue", "pass_alarms") else D.STRETCH_LAUNCH, "true")
-            for n in FREE_STEPS}
+    want = {n: (D.PHASE_PASS, stretch, "true") for n, stretch in free.items()}
     if lanes == 1:
         # The serial pass held the lease through its session and merged: its closing push is in the merge phase.
         want["_push_unless_tried"] = (D.PHASE_MERGE, None, "false")
-    assert {n: told[n] for n in FREE_STEPS} == want
+    assert {n: told[n] for n in free} == want
