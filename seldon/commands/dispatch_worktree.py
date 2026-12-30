@@ -1376,7 +1376,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
              "touches": {"resources": conc["resources"], "paths": conc["paths"]}, **({"push_repos": push_repos} if push_repos else {}),
              **({"lane": True} if chosen.get("lane") else {}),
              **resume_fields(project_dir, tid, plan), **scratch,
-             **S._model_fields(spec, refresh_note), **S._release_fields()})
+             **S._model_fields(spec, refresh_note), **S.LOADS.launch_fields(cfg), **S._release_fields()})
     # Committed and pushed BEFORE the CLI cuts the worktree, so the task's branch starts from a
     # main that already carries its own claim.
     S._record_and_push(project_dir, config, cfg)

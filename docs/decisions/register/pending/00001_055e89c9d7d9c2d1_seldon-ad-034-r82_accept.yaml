@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-034-R82
+date: '2026-12-30'
+decided_by: cc:SEL-367
+operator_stated: false
+receipts:
+- docs/evidence/declared_plugins/readings.md
+reason: 'SEL-367, filing 646834be: seven plugins the operator turned on in his chat app loaded into unattended builds on 2026-12-25, with their hooks; a session started 39 plugins and 44 servers and used few'
+kind: decision
+status: accepted
+statement: Where a project's `dispatch.session_plugins` names the plugins its sessions may load, each launch shall turn off, for that launch alone, every plugin the CLI lists as installed that is neither named nor built into the CLI, and shall never ask for one that is not installed. Where `dispatch.session_account_servers` is false, the launch shall leave out the servers connected to the operator's account. The launch record shall carry what was declared, and the finish shall record what the session's start record shows loaded undeclared and declared but not loaded, or that it could not be read. Neither the record nor a plugin list that cannot be read shall hold or fail a task. Without the keys nothing changes, and the operator's own settings, plugins and skills are never written.
+source:
+  path: docs/design/AD-034_ADDENDUM_69_a_session_loads_the_plugins_its_project_declares.md
+  lines:
+  - 26
+  - 26
+  sha256: 035d219cb1cf22acaf2ca76d6e9668c0ef04b0f87de072ca0b70e9ab2a68bcfb
+  text: '**AD-034-R82.** Where a project''s `dispatch.session_plugins` names the plugins its sessions may load, each launch shall turn off, for that launch alone, every plugin the CLI lists as installed that is neither named nor built into the CLI, and shall never ask for one that is not installed. Where `dispatch.session_account_servers` is false, the launch shall leave out the servers connected to the operator''s account. The launch record shall carry what was declared, and the finish shall record what the session''s start record shows loaded undeclared and declared but not loaded, or that it could not be read. Neither the record nor a plugin list that cannot be read shall hold or fail a task. Without the keys nothing changes, and the operator''s own settings, plugins and skills are never written.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-034_ADDENDUM_69_a_session_loads_the_plugins_its_project_declares.md
+  anchor: 3. The ruling
+consumer:
+- seldon/core/session_loads.py
+- seldon/core/dispatch.py
+- seldon/commands/dispatch.py
+- seldon/commands/dispatch_worktree.py
+- seldon.yaml
+- tests/test_a_session_loads_a_declared_list_of_plugins.py
+written_by: seldon decision 0.1.0
+provisional_id: 055e89c9d7d9c2d1d07210b6d96acd45d0506b9ca4f186a0408363310b1e985a

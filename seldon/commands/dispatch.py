@@ -55,6 +55,7 @@ from seldon.core import qc
 from seldon.core import dispatch as D
 from seldon.core import instruction_context as IC
 from seldon.core import own_processes as OWN
+from seldon.core import session_loads as LOADS
 from seldon.core import stations as QS
 from seldon.core import step_times as STEPS
 from seldon.core import workspace_port as WP
@@ -822,6 +823,24 @@ def _tests_reading(project_dir, payload) -> dict:
     return {RT.FIELD: rows}
 
 
+def _loads_reading(project_dir, payload) -> dict:
+    """SEL-367 (AD-034-R82): `{session_loads: {plugins_undeclared, plugins_missing, account_servers_undeclared}}` for a
+    finish whose launch declared what its session loads; nothing for any other. It changes no outcome. A reading that
+    fails is None with the reason beside it, never raised."""
+    from seldon.core.events import read_events
+    try:
+        reading = LOADS.of_finish(Path(project_dir), read_events(project_dir), payload)
+    except Exception as exc:                                        # noqa: BLE001 - recorded on the finish, and said
+        error = f"{type(exc).__name__}: {str(exc)[:300]}"
+        click.echo(f"plugins: could not read what the session loaded: {error}", err=True)
+        return {LOADS.FIELD: None, LOADS.ERROR_FIELD: error}
+    if reading is None:
+        return {}
+    if said := LOADS.line(reading):
+        click.echo(f"plugins: the session of {str(payload.get('task_id'))[:8]}: {said}", err=True)
+    return {LOADS.FIELD: reading}
+
+
 @STEPS.timed()
 def _emit(project_dir, session_id, event_type, payload):
     payload = _with_load(project_dir, event_type, payload)
@@ -832,6 +851,7 @@ def _emit(project_dir, session_id, event_type, payload):
         payload = {"checks_unrunnable": reading["checks_unrunnable"],
                    "parts_with_no_check_run": reading["parts_with_no_check_run"],
                    **_addenda_reading(project_dir, payload), **_tests_reading(project_dir, payload),
+                   **_loads_reading(project_dir, payload),
                    # SEL-364 (AD-034-R81): what the session left running, read as it ended.
                    **OWN.finish_fields(payload.get("child_session_id")), **payload}
     append_event(project_dir, make_event(event_type=event_type, actor=ACTOR,
@@ -3201,6 +3221,7 @@ def _launch_inplace(project_dir, config, driver, database, domain_config, sessio
            **W.resume_fields(project_dir, chosen["task_id"], plan), **scratch,
            **_station_fields(project_dir, cfg, chosen),
            **_model_fields(spec, refresh_note),
+           **LOADS.launch_fields(cfg),
            **_release_fields(),
            # PRUNE-002 Part B: the instruction context this session receives, for `qc chart`'s toil reading.
            IC.PAYLOAD_KEY: IC.measure(project_dir)})
@@ -4307,6 +4328,12 @@ def _launch_cmd(cfg: dict, prompt: str, spec: dict, worktree: bool | str = False
         # instruction that needs it beside it in seldon.yaml (`dispatch.allow`). Everything else, secrets writes
         # included, stays with the auto-mode classifier.
         settings = {**settings, "permissions": {"allow": [a["rule"] for a in cfg["allow"]]}}
+    # SEL-367 (AD-034-R82): every installed plugin the project does not name is off for this launch alone, and the
+    # account's servers when it says so. Neither key set, `loads` is empty and the CLI is not asked.
+    loads, unread = LOADS.launch_settings(cfg, spec["cli_path"])
+    if unread:
+        click.echo(f"plugins: the CLI's list could not be read, so none is turned off for this launch: {unread}", err=True)
+    settings = {**(settings or {}), **loads}
     if settings:
         # One `--settings`: the lock's own keys (AD-035 R6) merged over this launch's.
         i = args.index("--settings")

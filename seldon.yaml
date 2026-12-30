@@ -624,6 +624,20 @@ dispatch:
   # the CLI's two. Of 277 calls stopped at two minutes in 14 days, 142 are shown to end by themselves and one is not
   # (134 cannot be told); five minutes covers 124 of the 142. From 1 to 600; absent, the CLI's default stands.
   session_shell_timeout_s: 300
+  # SEL-367 (AD-034-R82; docs/evidence/declared_plugins/readings.md): the plugins a session here may load. Any other the
+  # CLI lists is off for that launch alone, and the finish records what loaded undeclared (`session_loads`). Kept: the
+  # three whose skills sessions here called in the 14 days to 2026-12-30; wintermute, whose research search other
+  # repositories' sessions called; and the Python language server, whose reports come without a call. `fixing-a-fault`
+  # is also a plain skill, and both names are called.
+  session_plugins:
+    - fixing-a-fault@synced
+    - short-form-reports@synced
+    - superpowers@claude-plugins-official
+    - wintermute@wintermute
+    - pyright-lsp@claude-plugins-official
+  # The operator's claude.ai servers (his calendar among them) stay out: no session here called one in those 14 days, and
+  # the tool gate refuses them unless a task's Network header names them. The context manager's server is not one.
+  session_account_servers: false
   # `worktree_links` is left at its default (`.env`) ON PURPOSE (SEL-037 Part A). graphs/seldon-biblio's release cannot
   # be carried out of a worktree build by links: exports/ holds tracked reports, so a checkout creates it and
   # `worktree.link` skips it; the served FILE can be linked (hazbrief HB-73's form), but the versioned export a

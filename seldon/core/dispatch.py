@@ -45,6 +45,7 @@ from seldon import models
 from seldon.core import cadence as C
 from seldon.core.timestamps import parse_ts as _parse_ts  # SEL-077 (REVIEW-004 F-07): the one parser, UTC
 from seldon.core import review_findings as RF
+from seldon.core import session_loads as SL
 from seldon.core import step_times as STEPS
 from seldon.core import workspace_port as WP
 from seldon.core import worktree as WT
@@ -1229,7 +1230,7 @@ def compile_withhold(patterns) -> list:
 
 
 def _load_session_env_config(block: dict) -> None:
-    """SEL-254, SEL-353: validate what the block says of a session's environment at load, so a value that cannot be
+    """SEL-254, SEL-353, SEL-367: validate what the block says of a session's surroundings at load, so a value that cannot be
     honoured refuses here and not at the first launch. A keep list may not name `API_KEY_VARS`: DD-007 has no opt-out."""
     keep = block.get(SESSION_ENV_KEEP_KEY, [])
     if not isinstance(keep, list) or not all(isinstance(n, str) and _ENV_NAME_RE.match(n) for n in keep):
@@ -1254,6 +1255,9 @@ def _load_session_env_config(block: dict) -> None:
     if limit is not None and (type(limit) is not int or not 0 < limit <= SHELL_TIMEOUT_MAX_S):
         raise DispatchConfigError(f"dispatch.{SESSION_SHELL_TIMEOUT_KEY} must be a whole number of seconds from 1 to "
                                   f"{SHELL_TIMEOUT_MAX_S} (the CLI's own maximum), got {limit!r}")
+    # SEL-367 (AD-034-R82): the plugins and account servers a session loads. Optional; absent, nothing changes.
+    if why := SL.config_error(block):
+        raise DispatchConfigError(why)
 
 
 def session_env_withheld(environ, project_dir: Path, keep, withhold) -> dict:
