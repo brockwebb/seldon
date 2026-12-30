@@ -1,3 +1,4 @@
+seq: 733
 event: accept
 id: seldon:AD-037-R39
 date: '2026-12-30'
@@ -30,3 +31,5 @@ consumer:
 - tests/test_a_part_left_on_purpose_is_told_from_one_forgotten.py
 written_by: seldon decision 0.1.0
 provisional_id: 02e54bbc82b0b026e4cf3fdc997fcde2319eda0901e9aa826c4098c129a527a6
+prev_hash: 9e9f62e24d49b94942a49349059cf84365822e0740fb8fa96d45bcc83e496d09
+record_hash: 4c58ba6c8609e00c88842f04458eab912086579fbc64a740f777787941603af6
