@@ -2762,9 +2762,13 @@ HOLDING_PHASES = ("pass", "merge")
 #: consumer pinned to a release (`seldon.core.dispatch.PASS_STRETCHES`, named here as HOLDING_PHASES names its phases):
 #: they write nothing under the producer's primary checkout, and what they write outside it (the releases home,
 #: `current`) a pinned consumer does not run. Measured on 2026-12-09: 5 of factory's 16 refused passes fell in the
-#: release stretch (docs/evidence/pass_phase_holds/replay.md). Every other stretch of `pass` still holds: it commits
-#: tracked files (a cadence's `seldon.yaml`, the OODA source's addenda, the prior-art log, task files).
+#: release stretch (docs/evidence/pass_phase_holds/replay.md).
 PINNED_PASS_STRETCHES = ("release",)
+#: SEL-375 (AD-037 ADDENDUM 23): the stretches of the `pass` phase that hold no consumer, pinned or not: they change no
+#: file a consumer's launch reads and do not move `current` (`dispatch.STRETCH_QUEUE`, `STRETCH_LAUNCH`). The rest of
+#: `pass` still holds: it commits tracked files (a cadence's `seldon.yaml`, the OODA source's addenda, the prior-art
+#: log, task files) or can merge.
+QUIET_PASS_STRETCHES = ("queue", "launch")
 
 
 def _pinned(consumer: Path) -> bool:
@@ -2788,13 +2792,14 @@ def _holds(body: dict, consumer: Path, reads: dict, pinned: bool = False) -> str
     the task's Repo line, DISP-004R).
 
     SEL-218 (Amendment 16.2): in the `pass` phase, a stretch in `PINNED_PASS_STRETCHES` does not hold a consumer that
-    is `pinned` to a release; it holds one that is not, and an unknown stretch holds as the phase does."""
+    is `pinned` to a release; it holds one that is not, and an unknown stretch holds as the phase does.
+    SEL-375 (ADDENDUM 23): one in `QUIET_PASS_STRETCHES` holds neither."""
     phase = body.get("phase")
     if phase is None:
         return "the holder records no phase (code from before AD-037-R17), so it may be writing its primary checkout"
     stretch = body.get("stretch")
-    if phase == "pass" and stretch in PINNED_PASS_STRETCHES:
-        if not pinned:
+    if phase == "pass" and stretch in PINNED_PASS_STRETCHES + QUIET_PASS_STRETCHES:
+        if stretch in PINNED_PASS_STRETCHES and not pinned:
             return (f"the holder is in its pass phase, in its {stretch} stretch, and this project is not pinned to a "
                     f"release, so the promotion moves what its next process runs (AD-037 ADDENDUM 16)")
     elif phase in HOLDING_PHASES:
@@ -2855,6 +2860,10 @@ def environment_premise(project_dir: Path, config: dict, scfg: dict, lease_held:
         why = _holds(body, here, reads, pinned=bool(is_pinned))
         if why:
             held[name] = _lease_view(body, path, why)
+        elif stretch in QUIET_PASS_STRETCHES and body.get("phase") == "pass":
+            not_holding[name] = _lease_view(body, path, (
+                f"the holder is in its pass phase, in its {stretch} stretch, which changes no file this project reads "
+                f"(AD-037 ADDENDUM 23)"))
         elif stretch and body.get("phase") == "pass":
             not_holding[name] = _lease_view(body, path, (
                 f"the holder is in its pass phase, in its {stretch} stretch, which writes nothing under its primary "

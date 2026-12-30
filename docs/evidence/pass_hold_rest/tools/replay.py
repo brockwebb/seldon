@@ -6,7 +6,10 @@ Read-only. Usage:
 
 A refused pass is one whose log says `refused: environment_in_flight: <producer>: ... phase pass since`. The moment it
 read the lease is the end of the last `launch_gates` step of that pass in the consumer's own lock journal (SEL-314):
-station (a) runs next and reads the leases first. The producer's hold is the `pass_lease` hold of its lock journal that
+station (a) runs next and reads the leases first. A pass from before the consumer's release wrote step rows takes the
+time of its `dispatch_refused` record instead (`by record`, ADDENDUM 16's own reading, a second or two late; one record
+is written per holding window, so a second pass refused in one window has none). So does a pass whose first review came
+before the producer took its lease: a later task's review met it. The producer's hold is the `pass_lease` hold of its lock journal that
 covers that moment, and its step rows (each row's `at` is the step's END) place the moment in one of:
 
     release    before the release step ended
@@ -22,8 +25,10 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+
+from seldon.core.events import read_events
 
 LET_THROUGH = ("evaluate", "launch")
 FIRE = re.compile(r"^=== (\S+Z) \| seldon-dispatch fire")
@@ -83,6 +88,9 @@ def main() -> int:
     for h in holds(consumer):
         gates = [at for at, n, _ in h["steps"] if n == "launch_gates"]
         mine.append((h["start"], h["end"], max(gates) if gates else None))
+    records = sorted(ts(e["timestamp"]) for e in read_events(consumer) if e.get("event_type") == "dispatch_refused"
+                     and (e.get("payload") or {}).get("reason") == "environment_in_flight")
+    lags, sources = [], Counter()
     fires, cur = [], None
     for line in (consumer / "logs" / "seldon_dispatch.log").read_text(errors="replace").splitlines():
         m = FIRE.match(line)
@@ -93,20 +101,28 @@ def main() -> int:
             for name, _task in REFUSED.findall(line):
                 cur["by"][name] = None
     days, per, steps = defaultdict(Counter), defaultdict(Counter), Counter()
-    print("| fire | read | producer | stretch | the step that ended next |\n|---|---|---|---|---|")
+    print("| fire | read | how | producer | stretch | the step that ended next |\n|---|---|---|---|---|---|")
     for i, f in enumerate(fires):
         if not f["by"] or not first <= f["at"][:10] <= last:
             continue
         lo, hi = ts(f["at"]), ts(fires[i + 1]["at"]) if i + 1 < len(fires) else float("inf")
         read = next((r for a, _b, r in mine if lo <= a < hi and r is not None), None)
+        rec = next((r for r in records if lo <= r < hi), None)
+        if read and rec:
+            lags.append(rec - read)
         for name in f["by"]:
-            hold = next((h for h in producers.get(name, []) if read and h["start"] <= read <= h["end"]), None)
-            where, nxt = place(hold, read) if read else ("unplaced", None)
+            def covering(t):
+                return next((h for h in producers.get(name, []) if t and h["start"] <= t <= h["end"]), None)
+            at = read if covering(read) or not rec else rec
+            source = "no time" if at is None else ("by step" if at == read else "by record")
+            sources[source] += 1
+            hold = covering(at)
+            where, nxt = place(hold, at) if at else ("unplaced", None)
             f["by"][name] = where
             per[name][where] += 1
             steps[(name, where, nxt)] += 1
-            shown = datetime.utcfromtimestamp(read).strftime("%H:%M:%S") if read else "-"
-            print(f"| {f['at']} | {shown} | {name} | {where} | {nxt or '-'} |")
+            shown = datetime.fromtimestamp(at, timezone.utc).strftime("%H:%M:%S") if at else "-"
+            print(f"| {f['at']} | {shown} | {source} | {name} | {where} | {nxt or '-'} |")
         day = days[f["at"][:10]]
         day["refused"] += 1
         day["let_through"] += all(w in LET_THROUGH for w in f["by"].values())
@@ -115,6 +131,8 @@ def main() -> int:
         print(f"| {d} | {days[d]['refused']} | {days[d]['let_through']} |")
     n, k = sum(c["refused"] for c in days.values()), sum(c["let_through"] for c in days.values())
     print(f"| all | {n} | {k} ({k / n:.0%}) |" if n else "| all | 0 | 0 |")
+    print(f"\nread times: {dict(sources)}; where both are known the record is {sorted(lags)[len(lags) // 2]:.1f} s after "
+          f"the step's (median of {len(lags)}, largest {max(lags):.1f})" if lags else f"\nread times: {dict(sources)}")
     print("\n| producer | stretch | refusals |\n|---|---|---:|")
     for name in sorted(per):
         for where, c in per[name].most_common():

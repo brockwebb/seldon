@@ -1707,7 +1707,8 @@ def _dispatch_once(dry_run):
         finally:
             # AD-038-R21: every pass ends by pushing what the branch is ahead by, whatever it found.
             if not dry_run:
-                _push_unless_tried(project_dir, cfg)
+                with pass_stretch(project_dir, cfg, D.STRETCH_LAUNCH):
+                    _push_unless_tried(project_dir, cfg)
             STEPS.close_recording(steps)
             lease.__exit__(None, None, None)
         # SEL-296: a pass that finished a task asks launchd for the next one; any other waits for the tick.
@@ -2801,6 +2802,12 @@ def _held_to_one_lane(project_dir, config, session_id, cfg) -> dict:
     return hold
 
 
+def pass_stretch(project_dir, cfg, stretch: str):
+    """SEL-375 (AD-037 ADDENDUM 23): name a stretch of this pass on its lease for the block, so another project's
+    station (a) does not hold its launches for it. What may run inside one is stated at `D.STRETCH_QUEUE`."""
+    return D.in_stretch(D.config_path(project_dir, cfg["lease_file"]), stretch)
+
+
 def _pass(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
           dry_run, filing=None):
     if cfg["max_parallel"] > 1 and not qc.parallel_opted_in(project_dir, config):
@@ -2895,12 +2902,13 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
         tree["unreconciled"] = _unreconciled(project_dir, config, driver, database, done)
     lease_body = D.read_lease(D.config_path(project_dir, cfg["lease_file"]))
     # AD-038-R46: the one evaluation stage and the one alarm stage, shared with the parallel pass and the status views.
-    band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body,
-                                lane_running=lane_running)
-    # The staleness alarm, before the eligible/ineligible split so a candidate that has been
-    # refused for hours is heard about whether or not some OTHER task launched this pass.
-    # SEL-052: a blocked task is not a candidate, so the stuck alarm never counts it; the held alarm rings for it.
-    pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, database, dry_run)
+    with pass_stretch(project_dir, cfg, D.STRETCH_QUEUE):
+        band, rows = evaluate_queue(project_dir, cfg, driver, database, tree, claim, lease_body,
+                                    lane_running=lane_running)
+        # The staleness alarm, before the eligible/ineligible split so a candidate that has been
+        # refused for hours is heard about whether or not some OTHER task launched this pass.
+        # SEL-052: a blocked task is not a candidate, so the stuck alarm never counts it; the held alarm rings for it.
+        pass_alarms(project_dir, session_id, cfg, rows, tree, claim, driver, database, dry_run)
     # AD-038-R20: the queue is evaluated; a filer may write now. Nothing below reads the tree for candidacy.
     _release_filing(filing)
     if not dry_run:
@@ -2932,12 +2940,13 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     # SEL-295 (AD-034 ADDENDUM 52): a claim that finds a new order launches nothing, and the queue is evaluated again
     # here, in this pass. Each round needs an edge written since the last, so it ends.
     again = None
-    while True:
-        again = _launch_first(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run,
-                              rows, tree, claim, again)
-        if again is None:
-            return
-        tree, claim, rows = _evaluated_again(project_dir, config, cfg, driver, database)
+    with pass_stretch(project_dir, cfg, D.STRETCH_LAUNCH):
+        while True:
+            again = _launch_first(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run,
+                                  rows, tree, claim, again)
+            if again is None:
+                return
+            tree, claim, rows = _evaluated_again(project_dir, config, cfg, driver, database)
 
 
 def _evaluated_again(project_dir, config, cfg, driver, database) -> tuple:

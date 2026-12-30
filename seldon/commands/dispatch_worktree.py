@@ -366,9 +366,10 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
         running = running + LANE.unclaimed_lane_leases(project_dir, cfg, {r["task_id"] for r in running})
     # AD-038-R46 (SEL-062, REVIEW-001 F-15): the serial pass's evaluation and alarm stages, so c13, c15 and the held
     # alarm (F-07) act here as they do there.
-    band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, inplace_claim, lease_body,
-                                  running_ids=ids, lane_running=[r for r in running if r["lane"]])
-    S.pass_alarms(project_dir, session_id, cfg, rows, tree, inplace_claim, driver, database, dry_run)
+    with S.pass_stretch(project_dir, cfg, D.STRETCH_QUEUE):
+        band, rows = S.evaluate_queue(project_dir, cfg, driver, database, tree, inplace_claim, lease_body,
+                                      running_ids=ids, lane_running=[r for r in running if r["lane"]])
+        S.pass_alarms(project_dir, session_id, cfg, rows, tree, inplace_claim, driver, database, dry_run)
     # AD-038-R20: the queue is evaluated; a filer may write now, before any launch.
     S._release_filing(filing)
     if not dry_run:
@@ -397,19 +398,21 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     # SEL-295 (AD-034 ADDENDUM 52): the serial pass's round, for this pass: a claim that found a new order gives its
     # slot back, and the queue is evaluated and planned again beside whatever this pass launched.
     again, earlier = None, None
-    while True:
-        again = _launch_planned(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run,
-                                rows, running, lane, tree, inplace_claim, again)
-        if again is None:
-            if earlier and (D.read_last_pass(project_dir, cfg) or {}).get("outcome") != "launched":
-                # SEL-290: a round that launched nothing does not undo what an earlier round of this pass launched.
-                S._record_outcome(project_dir, cfg, "launched", waited=S._waited(earlier["refusals"]))
-            return
-        if again["launched"]:
-            earlier = again
-        S._record_and_push(project_dir, config, cfg)
-        look = _look(project_dir, cfg, driver, database, D.read_lease(D.config_path(project_dir, cfg["lease_file"])))
-        rows, running, lane, tree, inplace_claim = (look[k] for k in ("rows", "running", "lane", "tree", "claim"))
+    with S.pass_stretch(project_dir, cfg, D.STRETCH_LAUNCH):
+        while True:
+            again = _launch_planned(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
+                                    dry_run, rows, running, lane, tree, inplace_claim, again)
+            if again is None:
+                if earlier and (D.read_last_pass(project_dir, cfg) or {}).get("outcome") != "launched":
+                    # SEL-290: a round that launched nothing does not undo what an earlier round of this pass launched.
+                    S._record_outcome(project_dir, cfg, "launched", waited=S._waited(earlier["refusals"]))
+                return
+            if again["launched"]:
+                earlier = again
+            S._record_and_push(project_dir, config, cfg)
+            look = _look(project_dir, cfg, driver, database,
+                         D.read_lease(D.config_path(project_dir, cfg["lease_file"])))
+            rows, running, lane, tree, inplace_claim = (look[k] for k in ("rows", "running", "lane", "tree", "claim"))
 
 
 def _launch_planned(project_dir, config, driver, database, domain_config, session_id, cfg, lease, dry_run, rows,
