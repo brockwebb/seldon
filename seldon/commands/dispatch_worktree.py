@@ -153,6 +153,8 @@ def recorded_inspector(inspector, project_dir: Path, task_id: str, child_session
 SESSION_PGID_FIELD = "session_pgid"
 #: SEL-364 (AD-034-R81): when that process started (`_process_started`). A pid is given again; the two together are not.
 SESSION_STARTED_FIELD = "session_started"
+#: REVIEW-029 F-02: when the supervisor whose group is `pgid` started, for the same reason.
+PGID_STARTED_FIELD = "pgid_started"
 
 #: `dispatch_finished.outcome` values this module writes, beside the serial `ok` boolean.
 OUTCOMES = ("merged", "session_failed", "merge_blocked", "worktree_add_failed",
@@ -1158,6 +1160,55 @@ def land_lost_pending(project_dir, config, driver, database, domain_config, sess
     return done
 
 
+def _supervising() -> dict:
+    """What a supervisor's lease says of it from the moment its flock is the liveness test."""
+    return {"supervising": True, "pgid": os.getpgrp(), PGID_STARTED_FIELD: _process_started(os.getpgrp())}
+
+
+def _end_supervisors_group(pgid, started: str | None) -> bool:
+    """SIGTERM what a dead supervisor left in its own group (a gate, a git); whether a signal was delivered.
+
+    REVIEW-029 F-02: its number may since have been given to a stranger, most of all after a restart. While a member of
+    the group lives the kernel gives the number to nobody, so a group whose leader is gone is still the supervisor's. A
+    live leader is a stranger unless it started when the supervisor did, and one whose start cannot be read is not shown
+    to be the supervisor."""
+    if not isinstance(pgid, int) or pgid == os.getpgrp():
+        return False
+    if D.pid_alive(pgid) and (not started or _process_started(pgid) != started):
+        click.echo(f"STALE: process {pgid} is alive but is not shown to be the supervisor; its group was not signalled",
+                   err=True)
+        return False
+    try:
+        os.killpg(pgid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        return False
+    return True
+
+
+def _end_session_alone(pid, started: str | None, child: str) -> bool:
+    """REVIEW-029 F-01: end an orphaned session by its own group when the process table could not be read, as
+    `dispatch._reap_alone` does for a session with a holder. The pid must be shown to be the session's: by its start
+    time, read for that one process, or, with none to compare, by the session id in its environment, which needs no `ps`.
+    Whether a signal was delivered."""
+    if not _group_alive(pid):
+        return False
+    now = _process_started(pid) if started else None
+    if not (now == started if now else OWN.session_of(pid) == child):
+        click.echo(f"STALE: process {pid} is alive but is not shown to be session {child}; not signalled", err=True)
+        return False
+    delivered = False
+    for sig, seconds in ((signal.SIGTERM, S.REAP_GRACE_S), (signal.SIGKILL, OWN.KILL_WAIT_S)):
+        try:
+            os.killpg(pid, sig)
+        except (ProcessLookupError, PermissionError):
+            break
+        delivered = True
+        end = time.monotonic() + seconds
+        while _group_alive(pid) and time.monotonic() < end:
+            time.sleep(OWN.STOP_POLL_S)
+    return delivered
+
+
 def _terminate_orphaned_session(body: dict, log_dir: Path | None = None) -> bool:
     """End the session of a supervisor that died under it, with every process it started; SIGTERM the supervisor's group.
 
@@ -1172,23 +1223,19 @@ def _terminate_orphaned_session(body: dict, log_dir: Path | None = None) -> bool
     (kept under `log_dir`) and the process table. Its pid counts only with the start time recorded beside it, or, in a
     lease written before that was recorded, with this session's id in its environment. When the session had ended by itself
     before its supervisor died, its runs are named on the finish and not stopped, as at any other end.
+
+    REVIEW-029 F-01: a table that cannot be read leaves the session itself still ended (`_end_session_alone`), and the
+    finish says that its runs were not all found.
     """
     if not body.get("supervising"):
         return False
-    delivered = False
-    pgid = body.get("pgid")
-    if isinstance(pgid, int) and pgid != os.getpgrp():
-        try:
-            os.killpg(pgid, signal.SIGTERM)
-            delivered = True
-        except (ProcessLookupError, PermissionError):
-            pass
+    delivered = _end_supervisors_group(body.get("pgid"), body.get(PGID_STARTED_FIELD))
     child = body.get("child_session_id")
     if not child:
         return delivered
+    pid, started = body.get(SESSION_PGID_FIELD), body.get(SESSION_STARTED_FIELD)
     try:
         own = OWN.Watch(child, S.own_processes_path(log_dir, child) if log_dir else None)
-        pid, started = body.get(SESSION_PGID_FIELD), body.get(SESSION_STARTED_FIELD)
         live = next((p for p in OWN.table() if p.pid == pid), None) if isinstance(pid, int) else None
         if live and (live.started == started if started else OWN.session_of(pid) == child):
             own.known[live.key] = live.name
@@ -1202,9 +1249,12 @@ def _terminate_orphaned_session(body: dict, log_dir: Path | None = None) -> bool
             said = OWN.note_end(child, own.left)
         own.forget()
     except (OWN.TableUnread, OSError) as exc:
-        click.echo(f"STALE: the processes of session {child} could not be read ({exc}); it may still run", err=True)
+        click.echo(f"STALE: the processes of session {child} could not be read ({exc}); a run it started may go on",
+                   err=True)
         OWN.note_error(child, exc)
-        return delivered
+        return _end_session_alone(pid, started, child) or delivered
+    if own.unread:
+        said.setdefault(OWN.ERROR_FIELD, own.unread)        # what only the list named is not among the rows
     if said.get(OWN.FIELD):
         click.echo(f"left running: session {child[:8]} is over and these runs of its go on: "
                    f"{OWN.line(said[OWN.FIELD])}")
@@ -1425,8 +1475,7 @@ def dispatch_supervise(task_id, extra_json):
             lease.heartbeat(task=task_id)
             # From here the flock is the liveness test (`D.worktree_holder_alive`), and the
             # process group is what a pass terminates if this supervisor dies under its session.
-            lease.write({**D.read_lease(lease_path), "supervising": True,
-                         "pgid": os.getpgrp()})
+            lease.write({**D.read_lease(lease_path), **_supervising()})
             removals: list = []
             _supervise(project_dir, config, driver, database, domain_config, session_id, cfg,
                        task_id, extra, removals=removals)
@@ -1489,7 +1538,9 @@ def _supervise(project_dir, config, driver, database, domain_config, session_id,
     def spawned(proc) -> None:
         # SEL-068: an inspected session runs in its own process group (so a reap ends its children), not in this
         # supervisor's; the lease records it so a pass that finds this supervisor dead can still end the session.
-        _lease_update(lease_path, {SESSION_PGID_FIELD: proc.pid, SESSION_STARTED_FIELD: _process_started(proc.pid)})
+        # REVIEW-029 F-03: the pid first, since reading its start runs `ps`; alone it is judged by its environment.
+        _lease_update(lease_path, {SESSION_PGID_FIELD: proc.pid})
+        _lease_update(lease_path, {SESSION_STARTED_FIELD: _process_started(proc.pid)})
     # SEL-237 (AD-038 ADDENDUM 28): when the pass that launched this claimed the usage-limit hold's trial, the first
     # launch it made is the trial; its supervisor reads each tick whether a model has served it.
     S._bind_usage_limit_trial(project_dir, task_id, extra["child_session_id"])

@@ -63,6 +63,13 @@ class TableUnread(RuntimeError):
     """The process table could not be read."""
 
 
+def _say(text: str) -> None:
+    try:
+        print(text, file=sys.stderr, flush=True)
+    except OSError:
+        pass            # stderr is a file on the same full disk: nowhere is left to say it, and the stop goes on
+
+
 @dataclass(frozen=True)
 class Proc:
     pid: int
@@ -195,12 +202,17 @@ class Stopped:
 
 class Watch:
     """One session's processes. `known` is what was seen: `{(pid, start time): name}`, read from `path` when given, and
-    written back there unless `keep` is false (the reader is not the process that waits on the session)."""
+    written back there unless `keep` is false (the reader is not the process that waits on the session).
+
+    The file is a help and never a condition (REVIEW-029 F-01): one that cannot be read or written is said on stderr, and
+    the look goes by the process table. `unread` then holds why it was not read, for what a finish says."""
 
     def __init__(self, session_id: str, path: Path | None = None, keep: bool = True):
         self.session_id, self.path, self.keep, self.known = session_id, path, keep, {}
         self._marks: dict = {}
         self._saved: dict = {}
+        self.unread: str | None = None
+        self._unwritten = False
         if path is not None:
             try:
                 seen = json.loads(path.read_text(encoding="utf-8"))["seen"]
@@ -208,7 +220,9 @@ class Watch:
             except FileNotFoundError:
                 pass
             except (OSError, ValueError, KeyError, TypeError) as exc:
-                raise TableUnread(f"{path}: {type(exc).__name__}: {exc}") from exc
+                self.unread = f"{path}: {type(exc).__name__}: {exc}"
+                _say(f"the list of session {session_id[:8]}'s processes was not read, and a run only it names is missed "
+                     f"({self.unread})")
 
     def add(self, pid: int) -> None:
         """Note a process as the session's: the session itself, as it is started."""
@@ -238,6 +252,15 @@ class Watch:
     def _save(self) -> None:
         if self.path is None or not self.keep or self.known == self._saved:
             return
+        try:
+            self._write()
+        except OSError as exc:
+            if not self._unwritten:
+                _say(f"the list of session {self.session_id[:8]}'s processes was not written ({self.path}: "
+                     f"{type(exc).__name__}: {exc})")
+            self._unwritten = True
+
+    def _write(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         part = self.path.with_suffix(".part")
         part.write_text(json.dumps({"child_session_id": self.session_id, "seen": [
@@ -248,7 +271,10 @@ class Watch:
 
     def forget(self) -> None:
         if self.path is not None:
-            self.path.unlink(missing_ok=True)
+            try:
+                self.path.unlink(missing_ok=True)
+            except OSError as exc:
+                _say(f"{self.path} was not removed ({type(exc).__name__}: {exc})")
 
     def left(self) -> list:
         """The session has ended: what it started and still runs, after its helpers have had `SETTLE_S` to end."""

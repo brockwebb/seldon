@@ -4441,9 +4441,10 @@ def _run(cmd: list, project_dir: Path, log_path: Path, child_session_id: str,
         proc = subprocess.Popen(cmd, cwd=project_dir, stdout=fh, stderr=subprocess.STDOUT, env=env,
                                 start_new_session=inspector is not None)
         try:
-            _in_the_wait("noting the session's process", own.add, proc.pid)
+            # REVIEW-029 F-03: the record a pass ends an orphan by comes first; the reading below takes a tenth of a second.
             if on_spawn is not None:
                 on_spawn(proc)
+            _in_the_wait("noting the session's process", own.add, proc.pid)
             if on_init is not None:
                 # DISP-001R Part A: the CLI names the worktree, so the dispatcher learns it from the session's `init`
                 # record and hands it to `on_init` (link, record) while the session runs.
