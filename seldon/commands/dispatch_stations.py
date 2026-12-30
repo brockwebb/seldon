@@ -581,7 +581,8 @@ def _session_dirt(project_dir: Path, cfg: dict, tree: dict, lp: dict, events: li
         # The named record is held until the finish (`NAMED_PENDING`): the declared links are what it linked at most.
         linked = list(cfg.get("worktree_links") or ())
     try:
-        return WT.dirty_paths(cwd, exclude=linked)
+        # SEL-368: the gate says these to the session and records them, and opens none.
+        return WT.spelled(WT.dirty_paths(cwd, exclude=linked))
     except Exception as exc:                                        # noqa: BLE001
         click.echo(f"stop gate: the tree's dirt was not read ({exc}); the merge round still judges it", err=True)
         return None

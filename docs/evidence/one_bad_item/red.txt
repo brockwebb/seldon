@@ -1,0 +1,42 @@
+     +  where 1 = CompletedProcess(args=['/opt/anaconda3/bin/python', '-P', '-m', 'seldon', 'dispatch', 'stop-gate', '--project', '/User...^^^\nUnicodeEncodeError: \'utf-8\' codec can\'t encode character \'\\udce9\' in position 35: surrogates not allowed\n').r
+seldon/core/cadence.py:112: seldon.core.cadence.CadenceConfigError: dispatch.cadence must be a list of entries, got int
+seldon/core/dispatch.py:1487: AttributeError: 'list' object has no attribute 'get'
+tests/test_friction002_stop_hook_gate.py:88: AssertionError: Traceback (most recent call last):
+tests/test_sel368_one_bad_item_stops_only_itself.py:101: AttributeError: module 'seldon.core.worktree' has no attribute 'spelled'
+tests/test_sel368_one_bad_item_stops_only_itself.py:128: AssertionError: redriven: 2044703c blocked regate_red; nothing new to do, and a new gate can answer `regate_red`; merging worktree-a (A
+tests/test_sel368_one_bad_item_stops_only_itself.py:181: AssertionError: assert [{'file_gone'...y::test_one'}] == [{'file_gone'...y::test_one'}]
+tests/test_sel368_one_bad_item_stops_only_itself.py:204: AssertionError: not redriven: 22051a51 is held by a person (operator: hold, do not merge). Nothing was written.
+tests/test_sel368_one_bad_item_stops_only_itself.py:235: AssertionError: not redriven: 63212103 is held by a person (operator: hold, do not merge). Nothing was written.
+tests/test_sel368_one_bad_item_stops_only_itself.py:58: AssertionError: the gate ran and its record did not come: surrogates not allowed
+tests/test_sel368_one_bad_item_stops_only_itself.py:58: AssertionError: the path ended the step: surrogates not allowed
+tests/test_sel368_one_bad_item_stops_only_itself.py:58: AssertionError: the tree went and its record did not come: surrogates not allowed
+14 failed, 19 passed in 63.87s (0:01:03)
+E   AssertionError: Traceback (most recent call last):
+E   AssertionError: assert [{'file_gone'...y::test_one'}] == [{'file_gone'...y::test_one'}]
+E   AssertionError: not redriven: 22051a51 is held by a person (operator: hold, do not merge). Nothing was written.
+E   AssertionError: not redriven: 63212103 is held by a person (operator: hold, do not merge). Nothing was written.
+E   AssertionError: redriven: 2044703c blocked regate_red; nothing new to do, and a new gate can answer `regate_red`; merging worktree-a (AD-034 ADDENDUM 64)
+E   AssertionError: the gate ran and its record did not come: surrogates not allowed
+E   AssertionError: the path ended the step: surrogates not allowed
+E   AssertionError: the tree went and its record did not come: surrogates not allowed
+E   AttributeError: 'list' object has no attribute 'get'
+E   AttributeError: module 'seldon.core.worktree' has no attribute 'spelled'
+E   UnicodeEncodeError: 'utf-8' codec can't encode character '\udce9' in position 278: surrogates not allowed
+E   UnicodeEncodeError: 'utf-8' codec can't encode character '\udce9' in position 401: surrogates not allowed
+E   UnicodeEncodeError: 'utf-8' codec can't encode character '\udce9' in position 434: surrogates not allowed
+E   UnicodeEncodeError: 'utf-8' codec can't encode character '\udce9' in position 469: surrogates not allowed
+E   seldon.core.cadence.CadenceConfigError: dispatch.cadence must be a list of entries, got int
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f01_a_block_that_does_not_load_is_the_loaders_own_error[cadence]
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f01_a_cadence_on_main_that_does_not_load_keeps_the_sessions_settings
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f01_the_sweep_after_a_merge_leaves_the_tree_to_the_next_pass[a_list]
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f01_the_sweep_after_a_merge_leaves_the_tree_to_the_next_pass[cadence]
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_a_dirty_path_that_is_not_utf8_stops_only_its_own_candidate
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_a_gate_run_over_such_a_path_is_recorded
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_a_merge_round_that_finds_such_a_path_uncommitted_blocks_and_names_it
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_a_record_is_spelled_whole_and_what_is_utf8_is_left_as_it_is
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_a_removed_test_in_such_a_file_is_named_in_a_record
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_a_tree_that_held_such_a_path_is_removed_with_its_record[merged]
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_a_tree_that_held_such_a_path_is_removed_with_its_record[stale_kept]
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_the_stop_gate_tells_the_session_of_such_a_path
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f05_one_task_held_during_its_probe_does_not_end_the_redrive_of_the_next
+FAILED tests/test_sel368_one_bad_item_stops_only_itself.py::test_f05_one_task_held_while_its_route_is_read_does_not_end_the_merges_after_it

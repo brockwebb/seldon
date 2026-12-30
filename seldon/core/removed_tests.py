@@ -156,7 +156,7 @@ def compare(repo: Path, base: str, tip: str) -> list:
             elif _name(t) not in names and not any(_alike(text, other) for _, other in added):
                 how = REMOVED
             if how:
-                out.append({"test": f"{f}::{t}", "how": how, "file_gone": status == "D"})
+                out.append({"test": f"{WT.spelled(f)}::{t}", "how": how, "file_gone": status == "D"})
     return out
 
 

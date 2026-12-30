@@ -67,6 +67,29 @@ def git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
                                        _text(r.stderr, "backslashreplace"))
 
 
+#: A byte that is not UTF-8, as `surrogateescape` carries it in text.
+_CARRIED_BYTE_RE = re.compile("[\udc80-\udcff]")
+
+
+def spelled(value):
+    """`value` as a record can hold it: in every string, a byte `git` above carries is spelled out (`caf\\xe9.txt`).
+
+    SEL-368 (REVIEW-027 F-02): the event store and the graph are strict UTF-8, and a path is carried as its bytes so that
+    it still opens. So a path becomes a record's text here, where the record is made, and not where it is read. Lists,
+    tuples and mappings are walked, keys too, so a whole record can be handed over; anything else is returned as it is."""
+    if isinstance(value, str):
+        # `isascii` first: nearly every string is, and a record can hold thousands.
+        return value if value.isascii() else _CARRIED_BYTE_RE.sub(
+            lambda m: f"\\x{ord(m[0]) - 0xdc00:02x}", value).encode("utf-8", "backslashreplace").decode("utf-8")
+    if isinstance(value, dict):
+        return {spelled(k): spelled(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [spelled(v) for v in value]
+    if isinstance(value, tuple):
+        return tuple(spelled(v) for v in value)
+    return value
+
+
 def primary_checkout(path: Path) -> Path:
     """The primary checkout of the repository `path` is in, from a worktree or from itself.
 

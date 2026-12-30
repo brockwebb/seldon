@@ -2899,7 +2899,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
         flush_deduped()
         _finish_unmerged(project_dir, config, driver, database, domain_config, session_id,
                          cfg, finish, name, "merge_blocked",
-                         merge={"reason": reason, "files": files, **detail})
+                         merge=WT.spelled({"reason": reason, "files": files, **detail}))
 
     def blocked(reason, files, **detail):
         with lease_cm():
@@ -3290,7 +3290,7 @@ def _merge(project_dir, config, driver, database, domain_config, session_id, cfg
             if numbered:
                 merge["register_numbered"] = numbered
             _finish_merged(project_dir, config, driver, database, domain_config, session_id,
-                           cfg, finish, name, extra, merge, removals=removals)
+                           cfg, finish, name, extra, WT.spelled(merge), removals=removals)
             moved = own_code_moved(project_dir, writes) if pass_made else []
             if moved:
                 raise S.OwnCodeMerged(finish["task_id"], moved)
@@ -3799,8 +3799,8 @@ def _finish_merged(project_dir, config, driver, database, domain_config, session
     # Named before `git worktree remove --force` discards them: committed work is safe (the
     # branch is merged and deleted with `-d`), gitignored output is not, and losing it
     # silently is the one thing the removal may not do.
-    merge = {**merge, "discarded_ignored": WT.ignored_paths(
-        project_dir / extra["worktree"], exclude=extra.get("linked") or [])}
+    merge = {**merge, "discarded_ignored": WT.spelled(WT.ignored_paths(
+        project_dir / extra["worktree"], exclude=extra.get("linked") or []))}
     if merge["discarded_ignored"]:
         click.echo(f"removing {extra['worktree']} discards gitignored: "
                    f"{', '.join(merge['discarded_ignored'][:10])}", err=True)
@@ -4709,6 +4709,7 @@ def land_kept_registrations(project_dir: Path, driver, database: str, domain_con
         return None
     record = {"task_id": task_id, "worktree": finish.get("worktree"), "branch": branch, "outcome": outcome,
               "task_state": parent_state, "landed": landed, "withdrawn": withdrawn, "not_landed": not_landed}
+    record = WT.spelled(record)
     S._emit(project_dir, session_id, KE.EVENT_REGISTRATIONS, record)
     for r in landed:
         click.echo(f"reconcile: task {r['task_id'][:8]}, registered on kept {branch}, has its file on main: "
@@ -5007,6 +5008,7 @@ def sweep(project_dir: Path, session_id=None, dry_run: bool = False, only: str |
         record = {"task_id": p.get("task_id"), "worktree": rel, "branch": branch, "branch_kept": True,
                   "branch_in_main": contained, "discarded_untracked": reading["untracked"],
                   "discarded_ignored": WT.ignored_paths(wt, exclude=linked)}
+        record = WT.spelled(record)
         if dry_run:
             click.echo(f"sweep: would remove {rel} (branch {branch} kept)")
             removed.append({**record, "dry_run": True})
@@ -5141,6 +5143,7 @@ def sweep_stale_kept(project_dir: Path, driver, database: str, session_id=None, 
                   "reason": unrecorded.get(rel, "stale_kept"),
                   "task_state": state, "commits_beyond_main": int(ahead.stdout.strip()),
                   "discarded_untracked": untracked, "discarded_ignored": ignored}
+        record = WT.spelled(record)
         if dry_run:
             would_keep = record["commits_beyond_main"] != 0
             record.update({"branch_kept": would_keep, "branch_delete_error": None, "dry_run": True})
@@ -5347,7 +5350,7 @@ def _unread_records(events: list, fin: dict) -> tuple[bool, set]:
 
 def _error_text(exc: Exception) -> str:
     """`Type: message` as the strict UTF-8 event store can hold it: a carried byte (`WT.git`) is spelled out."""
-    return f"{type(exc).__name__}: {exc}".encode("utf-8", "backslashreplace").decode("utf-8")
+    return WT.spelled(f"{type(exc).__name__}: {exc}")
 
 
 def regates_awaited(project_dir, cfg, driver, database) -> set:
@@ -5446,6 +5449,7 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
             if task_id is None and record["error_type"] in _unread_records(read_events(project_dir), fin)[1]:
                 click.echo(f"regate: {tid[:8]} stays blocked ({REGATE_UNREADABLE}): {error}", err=True)
                 continue
+        record = WT.spelled(record)
         S._emit(project_dir, session_id, EVENT_REGATED, record)
         out.append(record)
         if record["outcome"] != "pass":
@@ -5631,7 +5635,11 @@ def merge_redriven(project_dir, config, driver, database, domain_config, session
         except RD.RedriveRefused:               # `--regate`, and since then an addendum was filed or the tree has gone
             route = RD.route_of(project_dir, events, tid)
         if route["route"] != RD.ROUTE_MERGE:
-            out = RD.redrive(project_dir, driver, database, domain_config, tid, S.ACTOR, session_id, events=events)
+            try:
+                out = RD.redrive(project_dir, driver, database, domain_config, tid, S.ACTOR, session_id, events=events)
+            except RD.RedriveRefused as exc:    # SEL-368: held since the reading above, say; the next is still taken up
+                click.echo(f"redriven: {tid[:8]} is not put back on the queue: {exc}", err=True)
+                continue
             click.echo(RD.redriven_line(tid, out))
             taken.append(tid)
             continue

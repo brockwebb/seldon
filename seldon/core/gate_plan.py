@@ -2130,7 +2130,8 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
         # SEL-174R (AD-034-R56, R58): the budget and every file it left out, by name (not capped: the escape sensor
         # reads the whole list, and it is bounded by the suite's test files).
         extra["budget"] = p["budget"]
-    return {**extra, "task_id": task_id, "branch": branch, "call_site": call_site, "tier": p["tier"], "reason": p["reason"],
+    # SEL-368: the plan holds paths as git gave them, bytes and all; the record is strict UTF-8.
+    return WT.spelled({**extra, "task_id": task_id, "branch": branch, "call_site": call_site, "tier": p["tier"], "reason": p["reason"],
             "reasons": p["reasons"][:RECORD_LIST_CAP], "commit": p["commit"], "tree": p["tree"], "dirty": p["dirty"],
             "base": p["base"], "fork": p["fork"], "change_set": p["change_set"], "changed": len(p["changed"]),
             "slices": sorted(p["slices"]), "unmatched": p["unmatched"][:RECORD_LIST_CAP],
@@ -2148,7 +2149,7 @@ def record_payload(p: dict, result: dict, *, call_site: str, events: list, task_
             "per_test": _per_test_rel(result.get("per_test"), result.get("log_path"), log_rel),
             "randomly_seed": result.get("randomly_seed"),
             "load1_start": result.get("load1_start"), "load1_end": result.get("load1_end"),
-            "cpu_count": result.get("cpu_count")}
+            "cpu_count": result.get("cpu_count")})
 
 
 def _per_test_rel(per_test: dict | None, log_path: str | None, log_rel: str | None) -> dict:

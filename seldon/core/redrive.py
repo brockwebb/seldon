@@ -403,7 +403,8 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
     so a long outage writes one line, not one per pass.
 
     `leave` (SEL-276) holds the ids of tasks whose kept branch the same pass regates after this; none is redriven. Nor is
-    a task a person has since blocked in words of their own (:func:`held_by_hand`).
+    a task a person has since blocked in words of their own (:func:`held_by_hand`), and one that is refused at its write
+    (held while the probe ran, say) is named and the next is taken up.
 
     Returns the `dispatch_redrive` payloads written. The caller holds the lease with no claim in flight.
     """
@@ -428,8 +429,11 @@ def auto_redrive(project_dir: Path, driver, database: str, domain_config, sessio
             if not timed and stop["reason"] in PROBED_REASONS and not _probe_answers(
                     project_dir, events, b["id"], stop, probe, session_id):
                 continue
-            done.append(redrive(project_dir, driver, database, domain_config, b["id"], "dispatcher", session_id,
-                                events=events))
+            try:                                # SEL-368: a refusal is this task's, not that of the ones after it
+                done.append(redrive(project_dir, driver, database, domain_config, b["id"], "dispatcher", session_id,
+                                    events=events))
+            except RedriveRefused as exc:
+                print(f"redrive: {b['id'][:8]} is not redriven: {exc}", file=sys.stderr)
     return done + lift_satisfied_waits(project_dir, driver, database, domain_config, session_id)
 
 

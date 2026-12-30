@@ -1484,6 +1484,8 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     """
     if config is None:
         config = WP.parsed_yaml((project_dir / "seldon.yaml").read_text(encoding="utf-8"))
+    if config and not isinstance(config, dict):
+        raise DispatchConfigError(f"{project_dir}/seldon.yaml must be a mapping, got {type(config).__name__}")
     block = (config or {}).get("dispatch")
     if block is None:
         raise DispatchConfigError(
@@ -1519,7 +1521,12 @@ def load_dispatch_config(project_dir: Path, config: dict | None = None) -> dict:
     # DN-006 decision 8. Optional — a project with no schedule has no `cadence:` key — but an
     # entry that IS there is validated here, so an unreadable rule refuses at config load and
     # not at 00:00 on the first Monday, unattended, at the only moment it mattered.
-    block["cadence"] = C.validate_cadence(block.get("cadence"))
+    # SEL-368 (REVIEW-027 F-01): refused as every other block here is. Its own type passed the callers that keep going
+    # when the settings do not load, so one bad entry on main ended a finished session's merge round (AD-034-R79).
+    try:
+        block["cadence"] = C.validate_cadence(block.get("cadence"))
+    except C.CadenceConfigError as exc:
+        raise DispatchConfigError(str(exc)) from exc
     # The finish notifier. Optional; a value that IS there must be a non-empty command string,
     # checked here so an unusable notifier refuses at load and not after an hour-long task has
     # finished with nobody to tell.

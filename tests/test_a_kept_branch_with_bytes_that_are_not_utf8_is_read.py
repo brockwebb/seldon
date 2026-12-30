@@ -177,7 +177,7 @@ def test_an_explicit_regate_of_an_unreadable_candidate_records_it_each_time(proj
             out = None      # not raised on: its message holds a surrogate, which ends a whole xdist run, not one test
         assert out is not None, "the error left regate"
         (rec,) = out
-        assert rec["reason"] == W.REGATE_UNREADABLE and rec["error"] == "OSError: not utf-8: \\udcf6"
+        assert rec["reason"] == W.REGATE_UNREADABLE and rec["error"] == "OSError: not utf-8: \\xf6"
     assert len(_payloads(project, W.EVENT_REGATED)) == 2
 
 

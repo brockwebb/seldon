@@ -258,7 +258,8 @@ def test_a_launch_that_failed_puts_no_held_task_back_on_the_queue(tmp_path, neo4
 
 @pytest.mark.usefixtures("neo4j_available")
 @pytest.mark.parametrize("held", [False, True], ids=["nobody_holds_it", "a_person_holds_it"])
-def test_a_hold_set_while_the_network_is_probed_stops_the_automatic_redrive(tmp_path, neo4j_driver, dc, monkeypatch, held):  # noqa: F811
+def test_a_hold_set_while_the_network_is_probed_stops_the_automatic_redrive(tmp_path, neo4j_driver, dc, monkeypatch,  # noqa: F811
+                                                                            capsys, held):
     w = _two_blocked(tmp_path, neo4j_driver, dc, monkeypatch, "interrupted")
     monkeypatch.setattr(RD, "lift_satisfied_waits", lambda *a, **k: [])
 
@@ -266,9 +267,7 @@ def test_a_hold_set_while_the_network_is_probed_stops_the_automatic_redrive(tmp_
         if held:
             w.hold("b")
         return {"ok": True}
-    try:
-        RD.auto_redrive(w.p, neo4j_driver, NEO4J_DB, dc, probe=probe, leave={w.ids["a"]})
-    except RD.RedriveRefused as exc:                            # `dispatch._auto_redrive` says it and the pass goes on
-        assert HOLD in str(exc)
+    RD.auto_redrive(w.p, neo4j_driver, NEO4J_DB, dc, probe=probe, leave={w.ids["a"]})
+    assert (HOLD in capsys.readouterr().err) is held            # SEL-368: said for this task, and the step goes on
     assert task_states(neo4j_driver)["b"] == ("blocked" if held else "accepted")
     assert len(_of(w.p, RD.EVENT_REDRIVE)) == (0 if held else 1)

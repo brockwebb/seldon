@@ -15,9 +15,9 @@ findings:
   - L2-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-29_SEL-368_one_bad_setting_one_odd_path_and_one_held_task_each_stop_only_themselves
-  test: docs/reviews/2026-12-29_REVIEW-027_review_1010_changed_lines_of_seldon_code_merged_since_44dd12de/red_tests_queued.py::test_f01_a_cadence_on_main_that_does_not_load_keeps_the_sessions_settings
+  test: tests/test_sel368_one_bad_item_stops_only_itself.py::test_f01_a_cadence_on_main_that_does_not_load_keeps_the_sessions_settings
 - id: F-02
   severity: minor
   verdict: CONFIRMED
@@ -28,9 +28,9 @@ findings:
   sources:
   - L2-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-29_SEL-368_one_bad_setting_one_odd_path_and_one_held_task_each_stop_only_themselves
-  test: docs/reviews/2026-12-29_REVIEW-027_review_1010_changed_lines_of_seldon_code_merged_since_44dd12de/red_tests_queued.py::test_f02_a_dirty_path_that_is_not_utf8_stops_only_its_own_candidate
+  test: tests/test_sel368_one_bad_item_stops_only_itself.py::test_f02_a_dirty_path_that_is_not_utf8_stops_only_its_own_candidate
 - id: F-03
   severity: minor
   verdict: CONFIRMED
@@ -68,9 +68,9 @@ findings:
   - L2-4
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-29_SEL-368_one_bad_setting_one_odd_path_and_one_held_task_each_stop_only_themselves
-  test: docs/reviews/2026-12-29_REVIEW-027_review_1010_changed_lines_of_seldon_code_merged_since_44dd12de/red_tests_queued.py::test_f05_one_task_held_during_its_probe_does_not_end_the_redrive_of_the_next
+  test: tests/test_sel368_one_bad_item_stops_only_itself.py::test_f05_one_task_held_during_its_probe_does_not_end_the_redrive_of_the_next
 - id: F-06
   severity: minor
   verdict: CONFIRMED
