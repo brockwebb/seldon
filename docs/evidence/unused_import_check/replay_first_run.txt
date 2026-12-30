@@ -1,0 +1,133 @@
+tests/test_no_unused_import_or_undefined_name_in_the_package.py: row recorded, 52.3 unit-seconds, reads 160 paths under seldon/, lists ['seldon', 'seldon/commands', 'seldon/core', 'seldon/core/gate_reach_hook', 'seldon/domain', 'seldon/ontology', 'seldon/paper', 'seldon/templates', 'seldon/templates/graph_spec']
+
+== line 31984  2026-12-29T14:34:47.629828Z  stop_gate  task 644eab25  worktree-compiled-singing-book  change_set a0ab710282a66402
+   the store: planned 14 of 326 files, 996.269 of 40658.769 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 14 of 327 files, 994.146 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_finished_work_lands_first.py']
+      gain one: ['tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   with a row: same change set True; planned 15 of 327 files, 997.969 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_disp003_gate_path.py', 'tests/test_sel111_completion_reads_the_merged_launch.py']
+      gain one: ['tests/test_a_wildcard_the_path_drops_is_read.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py', 'tests/test_sel084_registration_records_a_missing_verdict.py']
+   row, not declared: same change set True; planned 17 of 327 files, 997.069 s; the check selected True, kept False, why None
+      lose their place: ['tests/test_finished_work_lands_first.py', 'tests/test_init.py', 'tests/test_sel111_completion_reads_the_merged_launch.py', 'tests/test_sel303_a_bounded_gate_keeps_what_the_whole_one_held.py']
+      gain one: ['tests/test_a_wildcard_the_path_drops_is_read.py', 'tests/test_dispatch_c7_reasons.py', 'tests/test_registration_no_c7_warning_for_sealed_store.py', 'tests/test_sec001_rewrite.py', 'tests/test_sel080_part_a.py', 'tests/test_sel167_unrunnable_announced_and_bang_refused.py', 'tests/test_sel327_the_signal_guard_reads_its_own_start_line.py']
+
+== line 31988  2026-12-29T14:45:24.603224Z  stop_gate  task 644eab25  worktree-compiled-singing-book  change_set c351da62e8ff6883
+   the store: planned 7 of 326 files, 996.063 of 40776.374 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 7 of 327 files, 996.063 s; the check selected True, kept False, why ['not_in_table', 'must_run', 'new']
+      lose their place: none
+      gain one: none
+   with a row: same change set True; planned 7 of 327 files, 996.063 s; the check selected True, kept False, why ['must_run']
+      lose their place: none
+      gain one: none
+   row, not declared: same change set True; planned 7 of 327 files, 996.063 s; the check selected True, kept False, why None
+      lose their place: none
+      gain one: none
+
+== line 32114  2026-12-29T16:09:57.003367Z  stop_gate  task c0311e38  worktree-misty-foraging-kay  change_set c341991b16f31331
+   the store: planned 11 of 281 files, 994.51 of 39157.279 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 9 of 282 files, 999.652 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_a_document_whose_file_is_gone_is_retired.py', 'tests/test_disp003_gate_path.py', 'tests/test_dispatch_first_article.py', 'tests/test_sel360_two_settings_read_the_same_way_everywhere.py']
+      gain one: ['tests/test_dispatch_concurrency.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   with a row: same change set True; planned 9 of 282 files, 999.292 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_a_document_whose_file_is_gone_is_retired.py', 'tests/test_disp003_gate_path.py', 'tests/test_dispatch_first_article.py']
+      gain one: ['tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   row, not declared: same change set True; planned 10 of 282 files, 996.41 s; the check selected True, kept False, why None
+      lose their place: ['tests/test_disp003_gate_path.py', 'tests/test_dispatch_first_article.py']
+      gain one: ['tests/test_sel033_register_warning.py']
+
+== line 32203  2026-12-30T14:03:21.161360Z  stop_gate  task 384fde43  worktree-snuggly-nibbling-leaf  change_set 0b7c9816cf27043e
+   the store: planned 16 of 324 files, 999.381 of 40965.95 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 15 of 325 files, 999.559 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_disp001r_stations.py', 'tests/test_dispatch_andon.py', 'tests/test_sel010r2_ooda_gate_and_adopt.py']
+      gain one: ['tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   with a row: same change set True; planned 15 of 325 files, 999.481 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_disp001r_stations.py', 'tests/test_dispatch_andon.py', 'tests/test_sel010r2_ooda_gate_and_adopt.py']
+      gain one: ['tests/test_a_round_whose_only_difference_is_volatile_output_reads_as_no_progress.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   row, not declared: same change set True; planned 15 of 325 files, 998.181 s; the check selected True, kept False, why None
+      lose their place: ['tests/test_disp001r_stations.py', 'tests/test_sec001_rewrite.py', 'tests/test_sel010r2_ooda_gate_and_adopt.py']
+      gain one: ['tests/test_sel009_refresh_defers_and_pilot_declaration.py', 'tests/test_sel340_every_landed_finish_is_a_merge.py']
+
+== line 32261  2026-12-30T14:12:59.529058Z  stop_gate  task e291d739  worktree-fancy-meandering-popcorn  change_set e12ccfd3e1fd49da
+   the store: planned 15 of 161 files, 998.992 of 28552.86 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 16 of 162 files, 996.94 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_init.py']
+      gain one: ['tests/test_dispatch_concurrency.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   with a row: same change set True; planned 16 of 162 files, 997.092 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_a_task_runs_on_a_release_that_holds_its_change.py', 'tests/test_init.py']
+      gain one: ['tests/test_a_session_is_given_its_default_shell_limit.py', 'tests/test_dispatch_concurrency.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   row, not declared: same change set True; planned 18 of 162 files, 999.592 s; the check selected True, kept False, why None
+      lose their place: ['tests/test_init.py', 'tests/test_no_tracked_file_holds_a_database_password.py', 'tests/test_sel065_seven_filings.py', 'tests/test_sel069_r50_desktop_write_reconciled.py']
+      gain one: ['tests/test_a_session_is_given_its_default_shell_limit.py', 'tests/test_a_wildcard_the_path_drops_is_read.py', 'tests/test_dispatch_concurrency.py', 'tests/test_friction002_stop_hook_gate.py', 'tests/test_precedence_cotenancy.py', 'tests/test_sel036_biblio_bridge.py', 'tests/test_sel355_a_reading_agrees_with_the_one_beside_it.py']
+
+== line 32295  2026-12-30T15:11:21.730221Z  stop_gate  task 0b69821c  worktree-drifting-skipping-brook  change_set 0071f0381ec2fd7d
+   the store: planned 9 of 242 files, 998.505 of 35554.692 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 20 of 243 files, 995.592 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_a_finish_names_the_tests_a_branch_removed.py', 'tests/test_project_new_ignores_the_os_file.py']
+      gain one: ['tests/test_a_document_whose_file_is_gone_is_retired.py', 'tests/test_a_launch_names_the_four_settings.py', 'tests/test_a_serial_pass_launches_a_build_beside_its_check_in.py', 'tests/test_a_sessions_own_runs_are_named_and_stopped.py', 'tests/test_dispatch_concurrency.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py', 'tests/test_paths_ontology_root.py', 'tests/test_precedence_cotenancy.py', 'tests/test_sel043_release_rows.py', 'tests/test_sel071_part_b.py', 'tests/test_sel204_a_part_reading_counts_what_is_recorded_and_is_taken_for_every_launch.py', 'tests/test_sel279_each_decision_reads_the_fact_itself.py', 'tests/test_two_tasks_that_each_add_a_decision_record_run_side_by_side.py']
+   with a row: same change set True; planned 18 of 243 files, 998.124 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_a_finish_names_the_tests_a_branch_removed.py', 'tests/test_project_new_ignores_the_os_file.py']
+      gain one: ['tests/test_a_document_whose_file_is_gone_is_retired.py', 'tests/test_a_launch_names_the_four_settings.py', 'tests/test_a_serial_pass_launches_a_build_beside_its_check_in.py', 'tests/test_a_sessions_own_runs_are_named_and_stopped.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py', 'tests/test_paths_ontology_root.py', 'tests/test_precedence_cotenancy.py', 'tests/test_sel043_release_rows.py', 'tests/test_sel071_part_b.py', 'tests/test_sel279_each_decision_reads_the_fact_itself.py', 'tests/test_two_tasks_that_each_add_a_decision_record_run_side_by_side.py']
+   row, not declared: same change set True; planned 9 of 243 files, 996.505 s; the check selected True, kept False, why None
+      lose their place: ['tests/test_project_new_ignores_the_os_file.py']
+      gain one: ['tests/test_dispatch_concurrency.py']
+
+== line 32329  2026-12-30T15:44:54.382479Z  stop_gate  task cfefcb3a  worktree-buzzing-growing-candle  change_set 489cddfadb403ed6
+   the store: planned 15 of 292 files, 997.861 of 39327.761 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 16 of 293 files, 998.12 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_a_dated_wait_costs_a_pass_little.py', 'tests/test_a_wildcard_the_path_drops_is_read.py']
+      gain one: ['tests/test_dispatch.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py', 'tests/test_sel116_zero_spend_ceiling.py']
+   with a row: same change set True; planned 18 of 293 files, 999.552 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_a_dated_wait_costs_a_pass_little.py', 'tests/test_a_wildcard_the_path_drops_is_read.py']
+      gain one: ['tests/test_disp003_gate_path.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py', 'tests/test_sel071_part_b.py', 'tests/test_sel116_zero_spend_ceiling.py', 'tests/test_templates.py']
+   row, not declared: same change set True; planned 15 of 293 files, 997.861 s; the check selected True, kept False, why None
+      lose their place: none
+      gain one: none
+
+== line 32422  2026-12-30T16:44:39.060743Z  stop_gate  task 60c504b0  worktree-piped-leaping-stream  change_set e9865c10fbe821e0
+   the store: planned 15 of 330 files, 999.971 of 41053.865 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 18 of 331 files, 994.383 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_a_renamed_graph_keeps_its_receipts.py', 'tests/test_dispatch_concurrency.py']
+      gain one: ['tests/test_a_launch_names_the_four_settings.py', 'tests/test_finish_rule.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py', 'tests/test_station001_project_interpreter.py', 'tests/test_the_push_fold_keeps_a_rehit_line.py']
+   with a row: same change set True; planned 16 of 331 files, 996.531 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_a_renamed_graph_keeps_its_receipts.py', 'tests/test_dispatch_concurrency.py']
+      gain one: ['tests/test_a_launch_names_the_four_settings.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py', 'tests/test_the_push_fold_keeps_a_rehit_line.py']
+   row, not declared: same change set True; planned 15 of 331 files, 999.971 s; the check selected True, kept False, why None
+      lose their place: none
+      gain one: none
+
+== line 32442  2026-12-30T17:01:24.507244Z  stop_gate  task 782938d0  worktree-typed-wobbling-babbage  change_set 50286e2dae645aac
+   the store: planned 11 of 348 files, 996.748 of 42179.523 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 11 of 349 files, 999.471 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_a_parts_plain_list_checks_are_read_and_a_part_with_none_opens_no_huddle.py', 'tests/test_sel360_two_settings_read_the_same_way_everywhere.py']
+      gain one: ['tests/test_dispatch_concurrency.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   with a row: same change set True; planned 11 of 349 files, 997.073 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_a_parts_plain_list_checks_are_read_and_a_part_with_none_opens_no_huddle.py', 'tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py']
+      gain one: ['tests/test_a_document_whose_file_is_gone_is_retired.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   row, not declared: same change set True; planned 11 of 349 files, 996.748 s; the check selected True, kept False, why None
+      lose their place: none
+      gain one: none
+
+== line 32448  2026-12-30T17:06:44.760409Z  regate  task 782938d0  worktree-typed-wobbling-babbage  change_set 50286e2dae645aac
+   the store: planned 11 of 348 files, 999.948 of 42186.024 s; the old file left out: True
+   recorded: equals the store's plan: True
+   no row yet: same change set True; planned 12 of 349 files, 996.483 s; the check selected True, kept True, why ['not_in_table', 'must_run', 'new']
+      lose their place: ['tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py', 'tests/test_templates.py']
+      gain one: ['tests/test_a_document_whose_file_is_gone_is_retired.py', 'tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   with a row: same change set True; planned 11 of 349 files, 999.262 s; the check selected True, kept True, why ['must_run']
+      lose their place: ['tests/test_sel171_a_code_change_plans_the_tests_that_reach_it.py', 'tests/test_templates.py']
+      gain one: ['tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py', 'tests/test_no_unused_import_or_undefined_name_in_the_package.py']
+   row, not declared: same change set True; planned 11 of 349 files, 999.948 s; the check selected True, kept False, why None
+      lose their place: none
+      gain one: none
+
+PREDICTION FAILS

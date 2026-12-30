@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R56
+date: '2026-12-30'
+decided_by: cc:SEL-381
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_70_the_check_over_all_source_runs_first.md#AD-034-R56-SEL-381
+- docs/evidence/unused_import_check/replay.md
+reason: 'SEL-381: SEL-363''s unused import passed two gates that had selected the check and left it out. Replayed on ten gates, the check in its own file is kept in none without the entry and, at its usual cost, in all ten with it'
+amendment:
+  clause: what a must_run entry may name (the 2026-12-15 amendment)
+  text: 'SEL-381 (AD-034 ADDENDUM 70, Amendment 70.1): `dispatch.gate.budget.must_run` may also name a test file that reads all of a project''s source and compares it with no record, where any changed source file can break it. Its `record` says so, and its `when_changed` names the source it reads. Such a file should hold nothing else, because all of the file is charged. Its place in the order and the budget is that of every `must_run` file.'
+written_by: seldon decision 0.1.0
+provisional_id: 6bab2ab7c48922175ac9f06d7d23c5e78213e6781c43c267e9b2317ced749bbf
