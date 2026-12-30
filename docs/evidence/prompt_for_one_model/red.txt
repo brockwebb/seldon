@@ -1,0 +1,40 @@
+    @pytest.mark.parametrize("content", [b"", b" \n\t\n", b"\xff\xfe\x00bad", None])
+    def test_an_empty_or_unreadable_file_is_refused_and_never_skipped(folder, name, content):
+        path = folder / name
+        path.unlink(missing_ok=True)
+        if content is None:
+            path.mkdir()  # there, and not readable as a file, whoever runs the test
+        else:
+            path.write_bytes(content)
+>       with pytest.raises(M.PromptUnusable) as exc:
+                           ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'seldon.models' has no attribute 'PromptUnusable'
+
+tests/test_a_prompt_can_have_a_version_for_one_model.py:130: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_the_commands_json_holds_every_field_and_the_checker_takes_a_generator
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_a_version_for_another_known_model_or_family_is_not_listed
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_a_head_the_lock_serves_is_known_before_the_catalog_has_it
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_a_role_naming_a_model_takes_that_models_version_and_not_the_family_heads
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_an_empty_or_unreadable_file_is_refused_and_never_skipped[ \n\t\n-reviewer.for-opus.md]
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_an_empty_or_unreadable_file_is_refused_and_never_skipped[-reviewer.for-opus.md]
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_a_role_naming_a_family_takes_the_familys_version
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_with_no_version_the_usual_prompt_is_used_and_the_answer_says_default
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_an_empty_or_unreadable_file_is_refused_and_never_skipped[None-reviewer.md]
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_an_empty_or_unreadable_file_is_refused_and_never_skipped[None-reviewer.for-opus.md]
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_no_usual_prompt_is_refused_by_path_also_when_a_version_exists
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_the_checker_takes_the_version_of_the_tier_above_its_generator
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_a_stem_that_holds_a_dot_keeps_it_and_does_not_mix_with_the_shorter_stem
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_the_command_refuses_on_stderr_with_nothing_on_stdout
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_a_misspelt_name_is_listed_whether_or_not_a_version_is_used
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_the_exact_model_comes_before_its_family
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_an_empty_or_unreadable_file_is_refused_and_never_skipped[\xff\xfe\x00bad-reviewer.md]
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_an_empty_or_unreadable_file_is_refused_and_never_skipped[-reviewer.md]
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_an_empty_or_unreadable_file_is_refused_and_never_skipped[\xff\xfe\x00bad-reviewer.for-opus.md]
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_a_name_in_the_wrong_case_is_listed_and_not_used_on_any_disk
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_the_command_names_a_misspelt_version_on_stderr_only
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_the_command_prints_the_prompts_bytes_alone
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_the_hash_changes_with_one_byte_and_is_of_the_bytes_not_of_the_text_read
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_a_folder_that_is_not_there_is_refused_by_path
+FAILED tests/test_a_prompt_can_have_a_version_for_one_model.py::test_an_empty_or_unreadable_file_is_refused_and_never_skipped[ \n\t\n-reviewer.md]
+25 failed in 3.25s

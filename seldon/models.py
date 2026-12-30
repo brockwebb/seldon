@@ -2,6 +2,7 @@
 
     seldon models show                  # the registry's roles and the lock's ids
     seldon models resolve <role> [--json]
+    seldon models prompt <file> --role <role> [--generator <role>] [--json]
     seldon models refresh [--force] [--version V] [--no-commit]
     seldon models hold --run NAME [--by X] -- CMD ...
 
@@ -21,6 +22,7 @@ is the one place a model id comes from.
   resolver, the newest CLI, one probe per family alias, plus one probe per model a role names,
   recorded under `models:` with whether it was served exactly (AD-035-R10).
 - :func:`resolve` is the only way code on this machine gets a model id (R1).
+- :func:`resolve_prompt` picks a prompt's version for the model a role resolves to, or the usual prompt (AD-035-R16).
 - :func:`launch_spec` is what a launcher needs to obey R3 and R6: the lock's CLI, `--model <id>`,
   the four `ANTHROPIC_DEFAULT_*_MODEL` variables, and `switchModelsOnFlag: false`.
 - :func:`check_receipt` compares the served model against the requested one and raises
@@ -41,6 +43,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime as _dt
+import hashlib
 import json
 import os
 import re
@@ -154,6 +157,10 @@ class ModelUnavailable(ModelsError):
                    f"(evidence {entry.get('evidence')}){': ' + entry['error'] if entry.get('error') else ''}")
         super().__init__(f"{UNAVAILABLE}: role {role!r} names {model!r}, which the lock does not mark "
                          f"available: {why}. It is not resolved to another model (AD-035-R12)")
+
+
+class PromptUnusable(ModelsError):
+    """AD-035-R16: a prompt file that is missing, unreadable, not UTF-8 or empty. Never skipped for another file."""
 
 
 class ModelSubstituted(Exception):
@@ -542,6 +549,87 @@ def resolve_role(role: str, home: Path | None = None, *, generator: str | None =
 def resolve(role: str, home: Path | None = None, *, generator: str | None = None) -> str:
     """The model id for a role. AD-035 R1: the only way code on this machine gets one."""
     return resolve_role(role, home, generator=generator).model
+
+
+#: AD-035-R16: `<stem>.for-<model id or family><suffix>`, beside `<stem><suffix>`, is that prompt's version for one model.
+PROMPT_VERSION_MARK = ".for-"
+#: Which file :func:`resolve_prompt` used: the exact model's version, its family's, or the usual prompt.
+PROMPT_FOR_MODEL, PROMPT_FOR_FAMILY, PROMPT_DEFAULT = "model", "family", "default"
+
+
+@dataclass(frozen=True)
+class PromptResolution:
+    """The prompt one call is to send, and what its record needs to say which file that was."""
+
+    text: str
+    path: str
+    #: Of the file's bytes. `text` is those bytes decoded, line endings kept, so encoding it gives the same hash.
+    sha256: str
+    model: str
+    #: `model`, `family` or `default`.
+    used: str
+    #: Paths of the `<stem>.for-*` files that name no known model or family, sorted: a misspelt name shows here.
+    unknown: list
+
+
+def _read_prompt(path: Path) -> tuple:
+    """`(text, sha256 of the bytes)`, or :class:`PromptUnusable` naming the path."""
+    try:
+        data = path.read_bytes()
+        text = data.decode("utf-8")
+    except FileNotFoundError as exc:
+        raise PromptUnusable(f"no prompt at {path} (AD-035-R16)") from exc
+    except (OSError, UnicodeDecodeError) as exc:
+        raise PromptUnusable(f"the prompt {path} cannot be read: {type(exc).__name__}: {exc} (AD-035-R16)") from exc
+    if not text.strip():
+        raise PromptUnusable(f"the prompt {path} is empty (AD-035-R16)")
+    return text, hashlib.sha256(data).hexdigest()
+
+
+def _known_prompt_names(home: Path, model: str, family: str) -> set:
+    """Every model id and family a version may be named for: the registry's, and the ids the lock serves, because a
+    refresh can move a family to a model the catalog has no entry for yet."""
+    reg, lock = load_registry(home), load_lock(home)
+    return {model, family, *reg["models"], *(e["family"] for e in reg["models"].values()), *reg["refresh"]["families"],
+            *lock["families"], *(r["model"] for r in lock["families"].values()), *(lock.get("models") or {})}
+
+
+def resolve_prompt(prompt: str | Path, role: str, home: Path | None = None, *,
+                   generator: str | None = None) -> PromptResolution:
+    """The prompt to send for `role`: its version for the role's model, else for the model's family, else `prompt`.
+
+    AD-035-R16. The model comes from :func:`resolve_role`, `generator` included. A version is a whole file beside the
+    usual one: `reviewer.for-<model id>.md`, `reviewer.for-<family>.md`. With no version the usual prompt is used and
+    the answer says `default`. The usual prompt must be usable even when a version is used, and the file chosen is
+    never passed over for the next one when it cannot be used. A `.for-` name nobody holds is listed, not refused:
+    a refresh that retires a model would otherwise stop every call whose prompt has a version for it.
+
+    Raises:
+        PromptUnusable: the usual prompt or the version chosen is missing, unreadable, not UTF-8 or empty.
+        ModelsError: the role does not resolve.
+    """
+    home, path = _home(home), Path(prompt)
+    r = resolve_role(role, home, generator=generator)
+    text, sha = _read_prompt(path)
+    try:
+        # Names as the folder lists them, not `exists()`: a disk that ignores case would find `for-Opus` as `for-opus`.
+        beside = sorted(p.name for p in path.parent.iterdir() if p.name.startswith(path.stem + PROMPT_VERSION_MARK))
+    except OSError as exc:
+        raise PromptUnusable(f"the folder of the prompt {path} cannot be listed: {type(exc).__name__}: {exc} "
+                             f"(AD-035-R16)") from exc
+
+    def version(name: str) -> str:
+        return f"{path.stem}{PROMPT_VERSION_MARK}{name}{path.suffix}"
+
+    used, chosen = PROMPT_DEFAULT, path
+    for name, kind in ((r.model, PROMPT_FOR_MODEL), (r.family, PROMPT_FOR_FAMILY)):
+        if version(name) in beside:
+            used, chosen = kind, path.parent / version(name)
+            text, sha = _read_prompt(chosen)
+            break
+    known = {version(n) for n in _known_prompt_names(home, r.model, r.family)}
+    return PromptResolution(text=text, path=str(chosen), sha256=sha, model=r.model, used=used,
+                            unknown=[str(path.parent / n) for n in beside if n not in known])
 
 
 def _require_calibration(home: Path, judge_model: str, generator_model: str) -> None:

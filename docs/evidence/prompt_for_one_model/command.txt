@@ -1,0 +1,20 @@
+$ seldon models prompt reviewer.md --role judge
+usual
+exit 0
+$ ... --json
+{
+ "model": "claude-fable-5-2",
+ "path": "reviewer.md",
+ "sha256": "9820296ecb495bf109d861c5902a2b5ef30e25eaa3d735af2fb7f834ccdd518c",
+ "text": "usual\n",
+ "unknown": [],
+ "used": "default"
+}
+exit 0
+$ (with reviewer.for-fabel.md beside it)
+WARNING: reviewer.for-fabel.md was not considered: its name is no version of reviewer.md for a model or family in the registry or the lock (AD-035-R16)
+usual
+exit 0
+$ seldon models prompt absent.md --role judge
+ERROR: no prompt at absent.md (AD-035-R16)
+exit 1

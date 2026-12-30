@@ -1,0 +1,29 @@
+event: accept
+id: seldon:AD-035-R16
+date: '2026-12-30'
+decided_by: cc:SEL-365
+operator_stated: false
+receipts:
+- docs/evidence/prompt_for_one_model/command.txt
+reason: 'SEL-365, filing a7f001dc (factory FAC-StRS-139): a prompt written for one model had no place, so each project would have chosen it by its own rule'
+kind: decision
+status: accepted
+statement: 'A prompt''s version for one model shall be a whole file beside it, named `<stem>.for-<model id><suffix>` or `<stem>.for-<family><suffix>`, and `seldon.models.resolve_prompt`, which is `seldon models prompt` on the command line, shall be the one place it is chosen: the version for the exact model that `resolve_role` gives, then the one for its family, then the usual prompt. The answer shall carry the text, the path, the sha256 of the file''s bytes, the model id and which was used (`model`, `family` or `default`). A usual prompt that is missing, and a usual or chosen file that is unreadable or empty, shall be refused by path and never skipped for another. A `<stem>.for-*` file that names no model or family in the registry or the lock shall be listed in the answer and named on stderr, and shall not refuse the call. A version is added on a measurement, and its first lines say what was compared and what it gained.'
+source:
+  path: docs/design/AD-035_ADDENDUM_06_a_prompt_can_have_a_version_for_one_model.md
+  lines:
+  - 37
+  - 37
+  sha256: be39183ec855f13886b46e3b0d9042111429063cda42ee51f17a980f43aa3190
+  text: '**AD-035-R16.** A prompt''s version for one model shall be a whole file beside it, named `<stem>.for-<model id><suffix>` or `<stem>.for-<family><suffix>`, and `seldon.models.resolve_prompt`, which is `seldon models prompt` on the command line, shall be the one place it is chosen: the version for the exact model that `resolve_role` gives, then the one for its family, then the usual prompt. The answer shall carry the text, the path, the sha256 of the file''s bytes, the model id and which was used (`model`, `family` or `default`). A usual prompt that is missing, and a usual or chosen file that is unreadable or empty, shall be refused by path and never skipped for another. A `<stem>.for-*` file that names no model or family in the registry or the lock shall be listed in the answer and named on stderr, and shall not refuse the call. A version is added on a measurement, and its first lines say what was compared and what it gained.'
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-035_ADDENDUM_06_a_prompt_can_have_a_version_for_one_model.md
+  anchor: 3. The ruling
+consumer:
+- seldon/models.py
+- seldon/commands/models.py
+- tests/test_a_prompt_can_have_a_version_for_one_model.py
+written_by: seldon decision 0.1.0
+provisional_id: 4be51bbaf6c89e996ced0a162d1f5981dca04d12479e67bd5d344940b20e740b

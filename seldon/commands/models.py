@@ -6,6 +6,7 @@ cannot import Seldon can still take its ids from the one accessor.
 """
 from __future__ import annotations
 
+import dataclasses
 import subprocess
 import sys
 from pathlib import Path
@@ -88,6 +89,34 @@ def models_resolve(role, as_json):
         click.echo(f"ERROR: {exc}", err=True)
         sys.exit(1)
     click.echo(M.as_json(spec) if as_json else spec["model"])
+
+
+@models_group.command(name="prompt")
+@click.argument("file", type=click.Path())
+@click.option("--role", "role", required=True, help="The role the call runs as.")
+@click.option("--generator", "generator", default=None,
+              help="With --role checker: the role whose work it reads (AD-037-R2).")
+@click.option("--json", "as_json", is_flag=True,
+              help="Print text, path, sha256, model, used (model, family or default) and unknown.")
+def models_prompt(file, role, generator, as_json):
+    """Print the prompt FILE as it is to be sent to ROLE's model (AD-035-R16).
+
+    Beside reviewer.md, reviewer.for-<model id>.md is taken first, then reviewer.for-<family>.md, then reviewer.md
+    itself. Without --json only the prompt's own bytes go to stdout; a shell's $(...) drops the newlines at its end.
+    A .for- file that names no known model or family is named on stderr, and the exit code stays 0.
+    """
+    try:
+        got = M.resolve_prompt(file, role, generator=generator)
+    except M.ModelsError as exc:
+        click.echo(f"ERROR: {exc}", err=True)
+        sys.exit(1)
+    for path in got.unknown:
+        click.echo(f"WARNING: {path} was not considered: its name is no version of {Path(file).name} for a model or "
+                   f"family in the registry or the lock (AD-035-R16)", err=True)
+    if as_json:
+        click.echo(M.as_json(dataclasses.asdict(got)))
+    else:
+        click.echo(got.text.encode("utf-8"), nl=False)  # bytes: echo strips colour codes from text sent to a pipe
 
 
 @models_group.command(name="refresh")
