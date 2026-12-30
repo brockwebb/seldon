@@ -109,7 +109,7 @@ def _dead_end_hits(tmp_path: Path, worktree_kept_threshold) -> list:
     ]
     task = f"# TASK-010 {WORDS}\n\n## Part A: the oscillator drift\n"
     return R._touch_hits(root, "demo", task, "2026-02-01_TASK-010_frob", R.query_of(task), cands, s, sel, [],
-                         "2026-02-01")
+                         "2026-02-01", frozenset({"demo"}))
 
 
 def test_part_a_a_dead_end_is_held_to_its_own_kinds_threshold_not_the_issues(tmp_path):
