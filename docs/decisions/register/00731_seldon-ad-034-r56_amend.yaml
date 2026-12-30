@@ -1,3 +1,4 @@
+seq: 731
 event: amend
 id: seldon:AD-034-R56
 date: '2026-12-30'
@@ -12,3 +13,5 @@ amendment:
   text: 'SEL-381 (AD-034 ADDENDUM 70, Amendment 70.1): `dispatch.gate.budget.must_run` may also name a test file that reads all of a project''s source and compares it with no record, where any changed source file can break it. Its `record` says so, and its `when_changed` names the source it reads. Such a file should hold nothing else, because all of the file is charged. Its place in the order and the budget is that of every `must_run` file.'
 written_by: seldon decision 0.1.0
 provisional_id: 6bab2ab7c48922175ac9f06d7d23c5e78213e6781c43c267e9b2317ced749bbf
+prev_hash: 9e3c9e5743cb70de85a476cf9e1909c95deab94cdab067e71f823ee7bf5ad6d2
+record_hash: 04557002b5053fa47941f32f66557a7e0c28f72235838b472c2d5fc0df998680
