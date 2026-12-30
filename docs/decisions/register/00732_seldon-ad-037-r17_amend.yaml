@@ -1,3 +1,4 @@
+seq: 732
 event: amend
 id: seldon:AD-037-R17
 date: '2026-12-30'
@@ -31,3 +32,5 @@ changes:
   - tests/test_a_consumer_is_held_only_for_what_a_pass_changes.py
 written_by: seldon decision 0.1.0
 provisional_id: d629ee83266c059d762a836038d8847929b05f7b06f15f2485282959c1af9aee
+prev_hash: 04557002b5053fa47941f32f66557a7e0c28f72235838b472c2d5fc0df998680
+record_hash: 9e9f62e24d49b94942a49349059cf84365822e0740fb8fa96d45bcc83e496d09
