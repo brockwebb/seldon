@@ -159,7 +159,7 @@ def validate_rule(rule, where: str = "rule") -> dict:
     unknown = [k for k in rule if k not in RULE_TYPES and k != "at_utc"]
     if unknown:
         raise CadenceConfigError(
-            f"{where}.rule has unknown key(s) {', '.join(sorted(unknown))}; the implemented "
+            f"{where}.rule has unknown key(s) {', '.join(sorted(map(str, unknown)))}; the implemented "
             f"vocabulary is {', '.join(RULE_TYPES)} plus at_utc. A new rule type is a code "
             f"change with a test, not a string in a config file")
     if len(types) != 1:

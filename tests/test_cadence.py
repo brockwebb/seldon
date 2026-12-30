@@ -188,6 +188,7 @@ def _block(cadence) -> dict:
 
 
 def _load(tmp_path, cadence):
+    """The loader refuses a bad entry in its own error, `CadenceConfigError`'s words kept (SEL-368, REVIEW-027 F-01)."""
     return D.load_dispatch_config(tmp_path, {"dispatch": _block(cadence)})
 
 
@@ -195,30 +196,36 @@ def test_an_unknown_rule_type_refuses_at_config_load(tmp_path):
     """The refusal has to happen when the config is READ, not when the schedule fires: a rule
     this cannot execute must never be indistinguishable from a quiet month, and 00:00 on the
     first Monday, unattended, is the worst possible moment to find out."""
-    with pytest.raises(C.CadenceConfigError, match="unknown key"):
+    with pytest.raises(D.DispatchConfigError, match="unknown key"):
         _load(tmp_path, [_entry(rule={"every_fortnight": "monday"})])
 
 
+def test_a_rule_key_yaml_does_not_read_as_text_is_refused_by_name(tmp_path):
+    """SEL-368: YAML reads `on:` as the boolean True, and naming it ended in a TypeError."""
+    with pytest.raises(D.DispatchConfigError, match="unknown key.*True"):
+        _load(tmp_path, [_entry(rule={True: "monday"})])
+
+
 def test_a_cron_expression_is_refused_with_its_reason(tmp_path):
-    with pytest.raises(C.CadenceConfigError, match="not a string in a config file"):
+    with pytest.raises(D.DispatchConfigError, match="not a string in a config file"):
         _load(tmp_path, [_entry(rule={"cron": "0 0 * * 1"})])
 
 
 def test_a_rule_that_names_no_rule_type_refuses(tmp_path):
     """`at_utc` alone is a time with no schedule attached. It has to refuse rather than default
     to some cadence nobody wrote down."""
-    with pytest.raises(C.CadenceConfigError, match="exactly one"):
+    with pytest.raises(D.DispatchConfigError, match="exactly one"):
         _load(tmp_path, [_entry(rule={"at_utc": "00:00"})])
 
 
 def test_an_unknown_weekday_refuses(tmp_path):
-    with pytest.raises(C.CadenceConfigError, match="expected one of"):
+    with pytest.raises(D.DispatchConfigError, match="expected one of"):
         _load(tmp_path, [_entry(rule={"monthly_first_weekday": "moonday"})])
 
 
 @pytest.mark.parametrize("at", ["0:00", "24:00", "00:61", 0, "midnight"])
 def test_an_at_utc_that_is_not_a_time_of_day_refuses(tmp_path, at):
-    with pytest.raises(C.CadenceConfigError):
+    with pytest.raises(D.DispatchConfigError, match="at_utc"):
         _load(tmp_path, [_entry(rule={"monthly_first_weekday": "monday", "at_utc": at})])
 
 
@@ -226,17 +233,17 @@ def test_an_at_utc_that_is_not_a_time_of_day_refuses(tmp_path, at):
 def test_every_entry_key_is_required(tmp_path, key):
     e = _entry()
     del e[key]
-    with pytest.raises(C.CadenceConfigError, match="missing"):
+    with pytest.raises(D.DispatchConfigError, match="missing"):
         _load(tmp_path, [e])
 
 
 def test_two_entries_with_one_name_refuse(tmp_path):
-    with pytest.raises(C.CadenceConfigError, match="two entries named"):
+    with pytest.raises(D.DispatchConfigError, match="two entries named"):
         _load(tmp_path, [_entry(), _entry()])
 
 
 def test_a_cycle_name_format_naming_an_unknown_field_refuses(tmp_path):
-    with pytest.raises(C.CadenceConfigError, match="the only field is"):
+    with pytest.raises(D.DispatchConfigError, match="the only field is"):
         _load(tmp_path, [_entry(cycle_name_format="scan_{cycle}")])
 
 
@@ -451,5 +458,5 @@ def test_evaluate_entry_reports_the_start_boundary_as_a_value(project):
 
 @pytest.mark.parametrize("bad", ["2026", "October 2026", "2026-1", 202610, None])
 def test_a_start_period_that_is_not_a_period_identifier_refuses(tmp_path, bad):
-    with pytest.raises(C.CadenceConfigError, match="start_period"):
+    with pytest.raises(D.DispatchConfigError, match="start_period"):
         _load(tmp_path, [_entry(start_period=bad)])

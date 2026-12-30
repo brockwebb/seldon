@@ -1,21 +1,23 @@
-     +  where 1 = CompletedProcess(args=['/opt/anaconda3/bin/python', '-P', '-m', 'seldon', 'dispatch', 'stop-gate', '--project', '/User...^^^\nUnicodeEncodeError: \'utf-8\' codec can\'t encode character \'\\udce9\' in position 35: surrogates not allowed\n').r
+The final tests/test_sel368_one_bad_item_stops_only_itself.py run on 0f1b3d17, the code before the change (2026-12-30).
+Lines picked from pytest's output and sorted; the temporary directory's path is cut.
+
 seldon/core/cadence.py:112: seldon.core.cadence.CadenceConfigError: dispatch.cadence must be a list of entries, got int
 seldon/core/dispatch.py:1487: AttributeError: 'list' object has no attribute 'get'
 tests/test_friction002_stop_hook_gate.py:88: AssertionError: Traceback (most recent call last):
 tests/test_sel368_one_bad_item_stops_only_itself.py:101: AttributeError: module 'seldon.core.worktree' has no attribute 'spelled'
-tests/test_sel368_one_bad_item_stops_only_itself.py:128: AssertionError: redriven: 2044703c blocked regate_red; nothing new to do, and a new gate can answer `regate_red`; merging worktree-a (A
+tests/test_sel368_one_bad_item_stops_only_itself.py:128: AssertionError: redriven: 03c2e1c6 blocked regate_red; nothing new to do, and a new gate can answer `regate_red`; merging worktree-a (AD-034 ADDENDUM 64)
 tests/test_sel368_one_bad_item_stops_only_itself.py:181: AssertionError: assert [{'file_gone'...y::test_one'}] == [{'file_gone'...y::test_one'}]
-tests/test_sel368_one_bad_item_stops_only_itself.py:204: AssertionError: not redriven: 22051a51 is held by a person (operator: hold, do not merge). Nothing was written.
-tests/test_sel368_one_bad_item_stops_only_itself.py:235: AssertionError: not redriven: 63212103 is held by a person (operator: hold, do not merge). Nothing was written.
+tests/test_sel368_one_bad_item_stops_only_itself.py:204: AssertionError: not redriven: 60245beb is held by a person (operator: hold, do not merge). Nothing was written.
+tests/test_sel368_one_bad_item_stops_only_itself.py:235: AssertionError: not redriven: 84dfd6b0 is held by a person (operator: hold, do not merge). Nothing was written.
 tests/test_sel368_one_bad_item_stops_only_itself.py:58: AssertionError: the gate ran and its record did not come: surrogates not allowed
 tests/test_sel368_one_bad_item_stops_only_itself.py:58: AssertionError: the path ended the step: surrogates not allowed
 tests/test_sel368_one_bad_item_stops_only_itself.py:58: AssertionError: the tree went and its record did not come: surrogates not allowed
-14 failed, 19 passed in 63.87s (0:01:03)
+14 failed, 19 passed in 80.16s (0:01:20)
 E   AssertionError: Traceback (most recent call last):
 E   AssertionError: assert [{'file_gone'...y::test_one'}] == [{'file_gone'...y::test_one'}]
-E   AssertionError: not redriven: 22051a51 is held by a person (operator: hold, do not merge). Nothing was written.
-E   AssertionError: not redriven: 63212103 is held by a person (operator: hold, do not merge). Nothing was written.
-E   AssertionError: redriven: 2044703c blocked regate_red; nothing new to do, and a new gate can answer `regate_red`; merging worktree-a (AD-034 ADDENDUM 64)
+E   AssertionError: not redriven: 60245beb is held by a person (operator: hold, do not merge). Nothing was written.
+E   AssertionError: not redriven: 84dfd6b0 is held by a person (operator: hold, do not merge). Nothing was written.
+E   AssertionError: redriven: 03c2e1c6 blocked regate_red; nothing new to do, and a new gate can answer `regate_red`; merging worktree-a (AD-034 ADDENDUM 64)
 E   AssertionError: the gate ran and its record did not come: surrogates not allowed
 E   AssertionError: the path ended the step: surrogates not allowed
 E   AssertionError: the tree went and its record did not come: surrogates not allowed
