@@ -1,3 +1,4 @@
+seq: 730
 event: accept
 id: seldon:AD-031-R9
 date: '2026-12-30'
@@ -30,3 +31,5 @@ consumer:
 review_only: none
 written_by: seldon decision 0.1.0
 provisional_id: b2eac910b1ca40bc10bcd8415f824f31a0e4f640f475a213af8a1bea7abb9bb8
+prev_hash: 8fd54d24bc6b1a6976c1f96bb198038e3054b6f88e2521528cc940e13b3aadba
+record_hash: 9e3c9e5743cb70de85a476cf9e1909c95deab94cdab067e71f823ee7bf5ad6d2

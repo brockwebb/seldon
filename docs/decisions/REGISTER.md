@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 409 records: accepted 384, deprecated 2, proposed 20, superseded 3.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 410 records: accepted 385, deprecated 2, proposed 20, superseded 3.
 
-## Accepted (384)
+## Accepted (385)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -138,6 +138,8 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 409 records: accept
   - source `docs/design/AD-031_ADDENDUM_01_recall_is_chosen_by_what_the_task_cites_and_touches_and_its_use_is_counted_from_the_log.md`:113-116; decided by cc:4bf74fa6; consumer cc_tasks/2026-11-27_SEL-060_recall_is_measured_and_a_session_starts_with_what_the_record_says_about_the_files_it_will_touch.md, seldon/core/recall_audit.py, seldon/commands/qc.py, tests/test_sel060_recall_audit.py
 - **seldon:AD-031-R8** With `recall.selection.mode: touch` and `max_previous_hits` above 0, registration hands first the RESULT of the latest earlier task in the repository with the same code prefix and a lower number (at most `max_previous_hits`, the latest first), with the why line `<code> is the latest earlier <prefix> task with a RESULT`, or `the task cites <code>` when the task cites it; R5's stages follow. Absent or 0, the stage is off and R5's list is unchanged
   - source `docs/design/AD-031_ADDENDUM_02_recall_hands_the_previous_task_of_the_series_first.md`:77-80; decided by cc:2098b773; consumer cc_tasks/2026-11-27_SEL-061_recalls_use_recounted_a_week_after_sel_060s_selection_reached_main.md, seldon/core/recall.py, seldon.yaml, tests/test_sel061_previous_task_stage.py
+- **seldon:AD-031-R9** The search reads this repository, then its `decisions.repositories`, then each repository the resolved `recall:` block lists under `repositories` (`{name: path}`, relative to the searching project's primary checkout). A project that takes the block by `ref:` inherits the list, and a `repositories:` of its own replaces it. A listed repository that is not on the machine is a note; one already read, by name or by place, is not read again
+  - source `docs/design/AD-031_ADDENDUM_03_which_repositories_the_search_reads.md`:49-50; decided by cc:SEL-370; consumer seldon/core/recall.py, seldon.yaml, tests/test_recall_searches_every_listed_repository.py
 - **seldon:AD-032-FC-01** **FC-01. A decision exists only when something consumes it.** A consumer is a dispatch contract, a gate or a coverage measure. Constraints are pushed to tasks; knowledge is pulled. - Status: accepted (operator, 2026-10-02/03). - Rationale: 42 of 168 Squiddy decisions are cited by a gate (A:56); 49 of 173 R-numbers are referenced by no code, test or conformance file, R-04 among them (N:17). - Check: the decision-to-consumer matrix of FC-17 fails any active decision with no consumer and no stated review-only reason.
   - source `docs/design/AD-032_factory_control_design.md`:16-19; decided by operator; operator-stated; review only: dispatch
 - **seldon:AD-032-FC-02** Conversations and outside documents shall be treated as evidence, not knowledge: they shall be archived, hashed, and entered in the manifest, decisions and findings derived from them shall carry receipts, evidence shall never be left in chat, and working files shall live in /Users/brock/GitHub/workbench until filed.
