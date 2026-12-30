@@ -54,6 +54,7 @@ to read it is in `docs/evidence/part_left_on_purpose/prediction.md`. No task is 
 ## For factory
 
 **Title:** the tick's words for a block whose Part was left on purpose
+**Touches:** scripts/coordinator_tick.py, scripts/coordinator_tick.yaml, scripts/age_watch.py, scripts/age_watch.yaml, scripts/silent_intervals.py, tests/test_a_block_for_a_part_left_on_purpose_is_told_from_a_forgotten_one.py
 
 1. **Should a session record a Part it leaves on purpose?** Yes, with `seldon dispatch part-left`. The finish now tells it from a forgotten one.
 2. **Should code end the block when the carrying task completes?** Yes, by superseding it. The carrying task may start while the block stands.
@@ -70,6 +71,5 @@ to read it is in `docs/evidence/part_left_on_purpose/prediction.md`. No task is 
 **The age watch.** A `carried:` block can stand for as long as its carrying task waits. It should be aged by that task, not as a block nobody acts on.
 
 **Release:** the first seldon release built after this task merges. The change is live in a repository once its own release link holds SEL-386.
-**Touches:** scripts/coordinator_tick.py, scripts/coordinator_tick.yaml, scripts/age_watch.py, scripts/age_watch.yaml, scripts/silent_intervals.py, tests/test_a_block_for_a_part_left_on_purpose_is_told_from_a_forgotten_one.py
 
 **AI use:** a Claude session did this work and wrote this RESULT. No person has reviewed it.
