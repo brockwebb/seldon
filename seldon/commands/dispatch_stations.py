@@ -645,8 +645,7 @@ def _unrecorded_parts(project_dir: Path, cfg: dict, tree: dict, launch: dict, ev
     None (not judged) when the session has no RESULT at the path the finish reads (it is not claiming to be done),
     when a stop was written for it since its launch (the andon, AD-037-R25: it is ending on purpose), and when the task
     has no `**Parts:**` header. A failed read is said aloud and not judged: the finish still judges it."""
-    # In the function: both modules import this one.
-    from seldon.commands import dispatch as C
+    # In the function: that module imports this one.
     from seldon.commands import dispatch_worktree as W
     from seldon.core import worktree as WT
 

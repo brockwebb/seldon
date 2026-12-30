@@ -31,7 +31,7 @@ The read is not a fault. Since SEL-328, completing a merge held `return_unfiled`
 | Fourteen more test files that use the driver, verify, init and dispatch | all passed |
 | The other ten files the gate plans for this change | 222 passed, 1 failed |
 
-**The one failure is not from this change.** `test_sel081_no_pyflakes_message_in_the_package` names an unused import at `seldon/commands/dispatch_stations.py:649`, a file this branch does not touch. The gate plan lists that test file as the reason main is red. I did not fix it.
+**The one failure was main's, and it is repaired here.** `test_sel081_no_pyflakes_message_in_the_package` named an unused import in `_unrecorded_parts` (`seldon/commands/dispatch_stations.py:649`), left by SEL-363. My Stop gate runs that test because main is red on it, and refused this session once. I deleted the line and corrected the comment above it, which is the whole edit SEL-380 (`5f05fd7f`) asks for. SEL-380 had not started; its step 1 says to change nothing if the test is already green. After the edit, SEL-380's own acceptance command passes.
 
 The whole suite was not run. No test or hand run offered the live server a wrong password.
 
@@ -43,4 +43,4 @@ The whole suite was not run. No test or hand run offered the live server a wrong
 
 ## Outside Touches
 
-`tests/test_env_var_fallback.py`, the test that asserted the old default.
+`tests/test_env_var_fallback.py`, the test that asserted the old default. `seldon/commands/dispatch_stations.py`, the unused import above.
