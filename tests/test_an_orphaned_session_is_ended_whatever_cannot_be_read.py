@@ -36,6 +36,10 @@ def orphan(runs, child):  # noqa: F811
     return proc, {**body, W.SESSION_STARTED_FIELD: W._process_started(proc.pid)}
 
 
+#: The mark a supervisor is started with (`own_processes.SUPERVISOR_VAR`).
+MARK = "SELDON_SUPERVISOR_OF"
+
+
 def _unread():
     raise OWN.TableUnread("ps: refused")
 
@@ -142,15 +146,41 @@ def test_a_group_that_was_given_a_dead_supervisors_number_is_not_signalled(runs,
     assert str(pid) in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("more", [{"pgid_started": "Mon Jan 1 00:00:00 2001"}, {}], ids=["recorded", "none recorded"])
-def test_what_a_dead_supervisor_left_in_its_group_is_still_ended(runs, more):  # noqa: F811
-    """The control: its leader gone, the group's number cannot have been given again while a member lives."""
+def _leaderless(runs, monkeypatch, supervisor_of: str | None) -> tuple:  # noqa: F811
+    """A process group whose leader has ended and one of whose members lives: `(the group's number, the member's pid)`."""
+    monkeypatch.delenv(MARK, raising=False)
+    if supervisor_of:
+        monkeypatch.setenv(MARK, supervisor_of)
     leader = runs.start("leader", None, PARENT, str(runs.folder / "gate"))
     gate = runs.pid("gate")
     os.kill(leader, signal.SIGKILL)
     runs.started[-1].wait()
-    assert W._terminate_orphaned_session(_supervisor(leader, **more)) is True
+    return leader, gate
+
+
+@pytest.mark.parametrize("more", [{"pgid_started": "Mon Jan 1 00:00:00 2001"}, {}], ids=["recorded", "none recorded"])
+def test_what_a_dead_supervisor_left_in_its_group_is_still_ended(runs, child, monkeypatch, more):  # noqa: F811
+    """The control: its leader gone, a member that carries the supervisor's mark shows whose group it is."""
+    leader, gate = _leaderless(runs, monkeypatch, child)
+    assert W._terminate_orphaned_session(_supervisor(leader, child_session_id=child, **more)) is True
     _wait(lambda: not _alive(gate), "the supervisor's own child to end")
+
+
+@pytest.mark.parametrize("whose", [None, "another-session"], ids=["the operator's job", "another task's supervisor"])
+def test_a_strangers_group_whose_own_leader_has_ended_is_not_signalled(runs, child, monkeypatch, capsys, whose):  # noqa: F811
+    """REVIEW-030 F-01: after a restart the number may be a stranger's, and a stranger's leader can end first too (a
+    shell pipeline whose first command is done)."""
+    leader, _gate = _leaderless(runs, monkeypatch, whose)
+    assert W._terminate_orphaned_session(_supervisor(leader, child_session_id=child)) is False
+    assert runs.living() == ["gate"]
+    assert str(leader) in capsys.readouterr().err
+
+
+def test_a_leaderless_group_is_left_alone_when_the_process_table_cannot_be_read(runs, child, monkeypatch, capsys):  # noqa: F811
+    leader, _gate = _leaderless(runs, monkeypatch, child)
+    monkeypatch.setattr(OWN, "table", _unread)
+    assert W._terminate_orphaned_session(_supervisor(leader, child_session_id=child)) is False
+    assert runs.living() == ["gate"] and "ps: refused" in capsys.readouterr().err
 
 
 def test_a_supervisor_records_when_it_started():

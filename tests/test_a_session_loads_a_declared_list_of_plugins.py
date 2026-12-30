@@ -68,6 +68,12 @@ def test_a_named_plugin_that_is_not_installed_is_not_asked_for(tmp_path):
     assert "absent@synced" not in got["enabledPlugins"]
 
 
+def test_a_named_plugin_the_operator_turned_off_stays_off(tmp_path):
+    """REVIEW-030 F-02: the project's list says what a session may load; it does not undo his own switch."""
+    got = _settings(_config(tmp_path, session_plugins=[KEEP, OFF_ALREADY]), _cli(tmp_path, json.dumps(LISTED)))
+    assert got["enabledPlugins"] == {KEEP: True, HIS_OWN: False, SYNCED: False}
+
+
 def test_an_empty_list_turns_off_everything_but_the_clis_own(tmp_path):
     got = _settings(_config(tmp_path, session_plugins=[]), _cli(tmp_path, json.dumps(LISTED)))
     assert got["enabledPlugins"] == {KEEP: False, HIS_OWN: False, SYNCED: False, OFF_ALREADY: False}

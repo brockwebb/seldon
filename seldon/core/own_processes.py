@@ -54,6 +54,8 @@ SUBDIR = "own"
 SESSION_VAR = b"SELDON_SESSION_ID"
 #: The Claude CLI sets this in the environment of its Bash calls and not of its own helpers (seen in 2.1.358).
 TOOL_CALL_VAR = b"CLAUDE_PID"
+#: REVIEW-030 F-01: a supervisor is started with this set to its session's id, and what it starts inherits it.
+SUPERVISOR_VAR = "SELDON_SUPERVISOR_OF"
 
 FIELD = "left_running"
 ERROR_FIELD = "left_running_error"
@@ -161,6 +163,14 @@ def _mark(pid: int) -> tuple:
 def session_of(pid: int) -> str | None:
     """The session a process's environment names, or None when it names none or is not shown."""
     return _mark(pid)[0]
+
+
+def group_of_supervisor(pgid: int, session_id: str) -> bool:
+    """Whether a live member of the process group carries the mark of this session's supervisor. One is enough: a number
+    names one group at a time. A program of the system's own hides its environment on macOS, so a group of those alone
+    is not shown to be anyone's. Raises `TableUnread`."""
+    mark = f"{SUPERVISOR_VAR}={session_id}".encode()
+    return any(mark in _environment(p.pid) for p in table() if p.pgid == pgid)
 
 
 def _lineage(by_pid: dict, pid: int) -> list:

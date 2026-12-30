@@ -1,0 +1,15 @@
+# Red on the merged code before the fixes of F-01 and F-02 (2026-12-30)
+FAILED tests/test_sel127_release_pass.py::test_the_supervisor_argv_imports_seldon_from_the_release_root_and_not_from_its_cwd
+FAILED tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py::test_a_leaderless_group_is_left_alone_when_the_process_table_cannot_be_read
+FAILED tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py::test_a_strangers_group_whose_own_leader_has_ended_is_not_signalled[the operator's job]
+FAILED tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py::test_a_strangers_group_whose_own_leader_has_ended_is_not_signalled[another task's supervisor]
+FAILED tests/test_a_session_loads_a_declared_list_of_plugins.py::test_a_named_plugin_the_operator_turned_off_stays_off
+5 failed, 46 passed in 23.02s
+
+# red_tests_queued.py, F-03 to F-05, after those fixes
+FAILED red_tests_queued.py::test_a_start_record_without_the_fields_it_is_read_by_is_not_a_clean_session[a server without its source]
+FAILED red_tests_queued.py::test_a_stop_whose_process_table_is_lost_midway_still_says_it_signalled
+FAILED red_tests_queued.py::test_a_start_record_without_the_fields_it_is_read_by_is_not_a_clean_session[no servers field]
+FAILED red_tests_queued.py::test_a_start_record_without_the_fields_it_is_read_by_is_not_a_clean_session[no plugins field]
+FAILED red_tests_queued.py::test_a_list_the_supervisor_could_not_write_is_said_on_the_orphans_finish
+5 failed in 9.39s

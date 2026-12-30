@@ -1165,17 +1165,25 @@ def _supervising() -> dict:
     return {"supervising": True, "pgid": os.getpgrp(), PGID_STARTED_FIELD: _process_started(os.getpgrp())}
 
 
-def _end_supervisors_group(pgid, started: str | None) -> bool:
+def _end_supervisors_group(pgid, started: str | None, child: str | None) -> bool:
     """SIGTERM what a dead supervisor left in its own group (a gate, a git); whether a signal was delivered.
 
-    REVIEW-029 F-02: its number may since have been given to a stranger, most of all after a restart. While a member of
-    the group lives the kernel gives the number to nobody, so a group whose leader is gone is still the supervisor's. A
-    live leader is a stranger unless it started when the supervisor did, and one whose start cannot be read is not shown
-    to be the supervisor."""
-    if not isinstance(pgid, int) or pgid == os.getpgrp():
+    REVIEW-029 F-02: its number may since have been given to a stranger, most of all after a restart. A live leader is a
+    stranger unless it started when the supervisor did, and one whose start cannot be read is not shown to be the
+    supervisor. REVIEW-030 F-01: a stranger's leader can end before the rest of its group too, so with no leader a member
+    must carry the supervisor's mark (`own_processes.SUPERVISOR_VAR`). What is not shown is named and left alone."""
+    if not isinstance(pgid, int) or pgid == os.getpgrp() or not _group_alive(pgid):
         return False
-    if D.pid_alive(pgid) and (not started or _process_started(pgid) != started):
-        click.echo(f"STALE: process {pgid} is alive but is not shown to be the supervisor; its group was not signalled",
+    why = ""
+    if D.pid_alive(pgid):
+        shown = bool(started) and _process_started(pgid) == started
+    else:
+        try:
+            shown = bool(child) and OWN.group_of_supervisor(pgid, child)
+        except OWN.TableUnread as exc:
+            shown, why = False, f" ({exc})"
+    if not shown:
+        click.echo(f"STALE: process group {pgid} is alive but is not shown to be the supervisor's; not signalled{why}",
                    err=True)
         return False
     try:
@@ -1229,8 +1237,8 @@ def _terminate_orphaned_session(body: dict, log_dir: Path | None = None) -> bool
     """
     if not body.get("supervising"):
         return False
-    delivered = _end_supervisors_group(body.get("pgid"), body.get(PGID_STARTED_FIELD))
     child = body.get("child_session_id")
+    delivered = _end_supervisors_group(body.get("pgid"), body.get(PGID_STARTED_FIELD), child)
     if not child:
         return delivered
     pid, started = body.get(SESSION_PGID_FIELD), body.get(SESSION_STARTED_FIELD)
@@ -1398,7 +1406,7 @@ def _start_claimed(project_dir, config, driver, database, domain_config, session
     # PYTHONPATH `supervisor_env` leads with the release root; in seldon's own project the cwd is the live checkout.
     argv = [sys.executable, "-P", "-m", "seldon", "dispatch", "supervise", tid,
             "--extra", json.dumps(extra)]
-    env = supervisor_env(pkg_root, os.environ)
+    env = {**supervisor_env(pkg_root, os.environ), OWN.SUPERVISOR_VAR: child_session_id}
     with (log_dir / f"{stem}.supervisor.log").open("a", encoding="utf-8") as fh:
         proc = subprocess.Popen(argv, cwd=project_dir, stdin=subprocess.DEVNULL, stdout=fh,
                                 stderr=subprocess.STDOUT, env=env, start_new_session=True)
@@ -1436,7 +1444,8 @@ def supervisor_env(pkg_root, environ) -> dict:
     first promotion, or `SELDON_RELEASE=live`), the supervisor runs it as before and inherits no release name."""
     from seldon import release as REL
     pkg_root = str(pkg_root)
-    env = {k: v for k, v in environ.items() if k not in (REL.RELEASE_ENV, REL.PINNED_ENV, REL.ASSERT_ENV)}
+    env = {k: v for k, v in environ.items() if k not in (REL.RELEASE_ENV, REL.PINNED_ENV, REL.ASSERT_ENV,
+                                                             OWN.SUPERVISOR_VAR)}
     env["PYTHONPATH"] = os.pathsep.join(
         [pkg_root] + [p for p in environ.get("PYTHONPATH", "").split(os.pathsep) if p and p != pkg_root])
     running = REL.running(pkg_root)

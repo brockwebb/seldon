@@ -94,6 +94,9 @@ def test_the_supervisor_argv_imports_seldon_from_the_release_root_and_not_from_i
     assert res.exit_code == 0, res.output
     (argv, kw), = captured
     assert Path(kw["cwd"]).resolve() == p.resolve()
+    # REVIEW-030 F-01: what the supervisor leaves in its group is known by this mark once the supervisor is gone.
+    extra = json.loads(argv[argv.index("--extra") + 1])
+    assert kw["env"]["SELDON_SUPERVISOR_OF"] == extra["child_session_id"]
 
     release = tmp_path / "release"
     (release / "seldon").mkdir(parents=True)

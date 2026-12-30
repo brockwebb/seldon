@@ -46,28 +46,35 @@ def config_error(block: dict) -> str | None:
     return None
 
 
-def installed(cli_path: str) -> list:
-    """The ids `claude plugin list --json` prints: installed, synced from the account and built in, on or off. Raises
-    OSError, subprocess.SubprocessError or ValueError when there is no such list to read."""
+def installed(cli_path: str) -> list[tuple[str, bool]]:
+    """`(id, is it on)` of each plugin `claude plugin list --json` prints: installed, synced from the account and built
+    in. One installed for several projects has a row for each, and is on when one row says so. Raises OSError,
+    subprocess.SubprocessError or ValueError when there is no such list to read."""
     done = subprocess.run([cli_path, "plugin", "list", "--json"], capture_output=True, text=True,
                           stdin=subprocess.DEVNULL, timeout=LIST_TIMEOUT_S, check=True)
     rows = json.loads(done.stdout)
     if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("id"), str) for r in rows):
         raise ValueError("`claude plugin list --json` printed no list of plugins")
-    return [r["id"] for r in rows]
+    on: dict = {}
+    for r in rows:
+        on[r["id"]] = on.get(r["id"], False) or r.get("enabled") is not False
+    return list(on.items())
 
 
 def launch_settings(cfg: dict, cli_path: str) -> tuple:
     """`(settings, error)`: what this launch's `--settings` says of plugins and servers; `{}` when neither key is set.
 
-    A named plugin that is not installed is left out: `true` for one that is not on disk asks the CLI to fetch it. When
-    the list cannot be read no plugin is turned off and `error` says why; the finish then names what loaded."""
+    A named plugin that is not installed is left out: `true` for one that is not on disk asks the CLI to fetch it. So is
+    a named one the operator has turned off: the list says what may load and does not undo his switch, and the finish
+    says it did not load (REVIEW-030 F-02). When the list cannot be read no plugin is turned off and `error`
+    says why; the finish then names what loaded."""
     out, error = {}, None
     if cfg.get(ACCOUNT_SERVERS_KEY) is False:
         out["disableClaudeAiConnectors"] = True
     if cfg.get(PLUGINS_KEY) is not None:
         try:
-            out["enabledPlugins"] = {i: i in cfg[PLUGINS_KEY] for i in installed(cli_path) if not i.endswith(BUILTIN)}
+            out["enabledPlugins"] = {i: i in cfg[PLUGINS_KEY] for i, on in installed(cli_path)
+                                     if not i.endswith(BUILTIN) and (on or i not in cfg[PLUGINS_KEY])}
         except (OSError, subprocess.SubprocessError, ValueError) as exc:
             error = f"{type(exc).__name__}: {str(exc)[:300]}"
     return out, error
