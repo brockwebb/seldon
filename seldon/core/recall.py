@@ -36,7 +36,8 @@ retrieval rate.
 An arm that cannot run (no index built, a broken register, a sibling missing) is NAMED in the
 Recall block and in the record; it never drops out silently.
 
-**Candidates**, per repository (this one, then each `decisions.repositories` sibling):
+**Candidates**, per repository (this one, then each `decisions.repositories` sibling, then each repository the
+`recall:` block lists, SEL-370):
 
 * ``result``: every file matching `recall.result_globs` (a task's RESULT);
 * ``issue``: every Issue artifact folded from the repository's event store, open or resolved;
@@ -136,6 +137,27 @@ class Settings:
     selection: Optional[dict] = None
 
 
+#: SEL-370 (AD-031-R9): the `recall:` key listing the repositories every search reads, `{name: path}`, the paths
+#: relative to the searching project's PRIMARY checkout. Shared by `ref:` with the rest of the block. Not
+#: `decisions.repositories`: that map also decides whose registers are checked against each other, whose passes hold
+#: this project's (`stations.environment_repositories`) and how `<project>:<ref>` resolves (`cross_project`).
+REPOSITORIES_KEY = "repositories"
+
+
+def listed_repositories(block: Optional[dict]) -> dict:
+    """`recall.repositories` of a resolved block, validated; `{}` when absent.
+
+    Raises:
+        RecallError: It is not a `{name: path}` mapping.
+    """
+    listed_ = (block or {}).get(REPOSITORIES_KEY)
+    if listed_ is None:
+        return {}
+    if not isinstance(listed_, dict) or not all(isinstance(x, str) and x for kv in listed_.items() for x in kv):
+        raise RecallError(f"seldon.yaml recall.{REPOSITORIES_KEY} must map repository names to paths, got {listed_!r}")
+    return dict(listed_)
+
+
 #: SEL-060: a `recall:` block may name another file's block, `ref: <file>#<dotted.key>` (the `prior_art` form,
 #: AD-036 ADDENDUM 03), relative to the PRIMARY checkout; its own keys override the referenced block's, key by key.
 REF_KEY = "ref"
@@ -193,6 +215,7 @@ def settings(config: dict, project_dir: Optional[Path] = None) -> Optional[Setti
     missing = [k for k in _REQUIRED if k not in block]
     if missing:
         raise RecallError(f"seldon.yaml recall: block missing {missing}")
+    listed_repositories(block)
     served = block["served"] or {}
     miss = [k for k in ("enabled", "k", "rrf_k", "graphs") if k not in served]
     if miss:
@@ -347,7 +370,9 @@ def _date_of(name: str) -> str:
 
 
 def repositories(project_dir: Path, config: dict) -> dict:
-    """`{name: root}`: this repository, then each sibling `decisions.repositories` names.
+    """`{name: root}`: this repository, then each sibling `decisions.repositories` names, then each repository the
+    resolved `recall:` block lists (`recall.repositories`, SEL-370). A listed repository already in the map, by name or
+    by place, is not added again: this project is on the shared list too, and a worktree stands for its primary.
 
     A sibling's relative path is resolved against the PRIMARY checkout, not the working directory: from
     `.claude/worktrees/<name>`, `../squiddy` would name a directory inside the worktrees folder.
@@ -365,6 +390,12 @@ def repositories(project_dir: Path, config: dict) -> dict:
     for name, rel in (block.get("repositories") or {}).items():
         p = Path(os.path.expanduser(str(rel)))
         out[name] = p if p.is_absolute() else (base / p).resolve()
+    places = {Path(base).resolve(), *(Path(p).resolve() for p in out.values())}
+    for name, rel in listed_repositories(resolve_block((config or {}).get("recall") or {}, project_dir)).items():
+        p = (base / Path(os.path.expanduser(rel))).resolve()
+        if name not in out and p not in places:
+            out[name] = p
+            places.add(p)
     return out
 
 
@@ -729,11 +760,13 @@ def _noise(path: str, globs: tuple) -> bool:
     return any(fnmatch.fnmatchcase(path, g) for g in globs)
 
 
-def changes_by_task(root: Path, codes: set, noise: tuple, as_of: Optional[str]) -> dict:
+def changes_by_task(root: Path, codes: set, noise: tuple, as_of: Optional[str], own: Iterable[str] = ()) -> dict:
     """`{task code: {repository-relative file}}`: what each task's commits changed, from `git log` of HEAD.
 
     A commit belongs to the first known task code in its subject (`SEL-055 Part C: ...`, `feat(SEL-054): ...`):
-    the repository's convention, and how a dispatched task's commits reach main. Paths matching `noise` (the event
+    the repository's convention, and how a dispatched task's commits reach main. A code in `own` (this repository's
+    tasks) comes before another repository's (SEL-370: `record: FAC-61's filing, SEL-066` is SEL-066's commit,
+    however many repositories' codes are known). Paths matching `noise` (the event
     store, task files, register records, handoffs) are changed by every task and say nothing about this one.
     """
     args = ["log", "HEAD", "--format=%x1e%s", "--name-only", "--no-renames"]
@@ -743,7 +776,8 @@ def changes_by_task(root: Path, codes: set, noise: tuple, as_of: Optional[str]) 
     current = None
     for line in _git_lines(root, *args):
         if line.startswith("\x1e"):
-            current = next((m.group(1) for m in CITE_RE.finditer(line[1:]) if m.group(1) in codes), None)
+            named = [m.group(1) for m in CITE_RE.finditer(line[1:]) if m.group(1) in codes]
+            current = next((c for c in named if c in own), named[0] if named else None)
             continue
         line = line.strip()
         if current and line and not _noise(line, noise):
@@ -812,7 +846,10 @@ def _touch_hits(root: Path, own_repo: str, task_text: str, task_stem: str, query
         if code and cands[i].kind in ("result", "worktree_kept", "superseded"):
             by_code.setdefault(code, []).append(i)
     for v in by_code.values():
-        v.sort(key=lambda i: (cands[i].kind != "result", cands[i].id))
+        # This repository's own first (SEL-370): `REVIEW-005` is a task of five repositories, and a citation, or a
+        # commit in this one's history, means this one's.
+        v.sort(key=lambda i: (cands[i].repo != own_repo, cands[i].kind != "result", cands[i].id))
+    own_codes = {code for code, idx in by_code.items() if cands[idx[0]].repo == own_repo}
     decision_by_local = {}
     for i, c in enumerate(cands):
         if c.kind in ("decision", "catch"):
@@ -856,7 +893,7 @@ def _touch_hits(root: Path, own_repo: str, task_text: str, task_stem: str, query
     # (2) earlier tasks that changed the same files
     try:
         touch = touched(root, task_text, cites, decision_paths)
-        changes = changes_by_task(root, set(by_code), tuple(sel["noise_paths"]), as_of) if touch else {}
+        changes = changes_by_task(root, set(by_code), tuple(sel["noise_paths"]), as_of, own_codes) if touch else {}
     except RecallError as exc:
         notes.append(f"file history not read: {exc}")
         touch, changes = {}, {}

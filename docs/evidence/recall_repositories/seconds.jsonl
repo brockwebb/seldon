@@ -1,0 +1,7 @@
+{"repository": "icsp_notebook", "task": "2026-12-27_ICSP-059_the_glossary_prints_", "load": 57, "before": {"reads": 1, "wall_s": 2.6, "cpu_s": 2.6}, "after": {"reads": 4, "wall_s": 29.3, "cpu_s": 18.9}}
+{"repository": "squiddy", "task": "2026-12-30_SQ-323_filing_1c9fe902_is_ans", "load": 57, "before": {"reads": 3, "wall_s": 28.1, "cpu_s": 18.8}, "after": {"reads": 4, "wall_s": 37.2, "cpu_s": 20.8}}
+{"repository": "critical-thinking-ai", "task": "2026-12-30_REVIEW-023_review_842_changed", "load": 52, "before": {"reads": 1, "wall_s": 4.6, "cpu_s": 3.3}, "after": {"reads": 4, "wall_s": 48.3, "cpu_s": 20.3}}
+{"repository": "factory", "task": "2026-12-30_REVIEW-031_review_584_changed", "load": 48, "before": {"reads": 1, "wall_s": 25.1, "cpu_s": 7.6}, "after": {"reads": 3, "wall_s": 69.2, "cpu_s": 21.1}}
+{"repository": "seldon", "task": "2026-12-30_SEL-379_an_orphan_s_finish_an", "load": 49, "before": {"reads": 3, "wall_s": 59.9, "cpu_s": 19.5}, "after": {"reads": 4, "wall_s": 61.8, "cpu_s": 22.2}}
+{"repository": "health-sync", "task": "2026-12-29_HS-009_the_walk_says_that_arn", "load": 88, "before": {"reads": 1, "wall_s": 2.8, "cpu_s": 2.3}, "after": {"reads": 4, "wall_s": 36.5, "cpu_s": 19.5}}
+{"repository": "hazbrief-mcp", "task": "2026-12-22_HB-266_the_cost_baseline_is_r", "load": 74, "before": {"reads": 3, "wall_s": 55.6, "cpu_s": 22.9}, "after": {"reads": 4, "wall_s": 42.0, "cpu_s": 24.8}}

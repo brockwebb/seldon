@@ -1036,10 +1036,17 @@ registration:
     timeout_s: 30
 
 # RECALL-001 (AD-031-R1; squiddy DN-009 R-40): `seldon cc register` searches this repository's history and its
-# `decisions.repositories` siblings' (RESULTs, Issues, decision records, kept or superseded tasks), prints the hits
+# `decisions.repositories` siblings', and the listed `repositories`' (RESULTs, Issues, decisions, dead ends), prints the hits
 # under `Recall:`, records them (`recall_listed`) and puts them ahead of CLAUDE.md in the launch prompt. Code:
 # seldon/core/recall.py. No block, no recall: a project turns it on by adding one.
 recall:
+  # SEL-370 (AD-031-R9): the repositories every search reads, beside the project's own `decisions.repositories`. A
+  # project whose block is a `ref:` to this one inherits the list; its own `repositories:` replaces it. Paths are
+  # relative to the searching project's primary checkout; one that is not on the machine is a note.
+  repositories:
+    factory: ../factory
+    seldon: ../seldon
+    squiddy: ../squiddy
   # How many hits are printed and handed to the session.
   top_n: 8
   # A lexical hit must share this many distinct query terms with the task, so a task with no history prints

@@ -1,0 +1,30 @@
+>       assert _ids(R.recall(floor / "mine", cfg, TASK, task_stem=STEM)) == [*before, LOOP]
+E       AssertionError: assert ['mine:2026-0...alpha_RESULT'] == ['mine:2026-0..._loop_RESULT']
+E         
+E         Right contains one more item: 'builtin:2026-01-03_LOOP-001_estimate_loop_RESULT'
+E         Use -v to get more diff
+
+tests/test_recall_searches_every_listed_repository.py:113: AssertionError
+__________ test_a_malformed_list_is_a_named_configuration_error[bad1] __________
+
+floor = PosixPath('/Users/brock/.seldon/tmp/SEL-370-6566f9fc/seldon-pytest-g7uwyv0d/basetemp/test_a_malformed_list_is_a_nam3')
+bad = {'builtin': None}
+
+    @pytest.mark.parametrize("bad", [["../builtin"], {"builtin": None}, {"builtin": ""}, "../builtin"])
+    def test_a_malformed_list_is_a_named_configuration_error(floor: Path, bad):
+>       with pytest.raises(R.RecallError, match="recall.repositories"):
+E       Failed: DID NOT RAISE <class 'seldon.core.recall.RecallError'>
+
+tests/test_recall_searches_every_listed_repository.py:139: Failed
+=========================== short test summary info ============================
+FAILED tests/test_recall_searches_every_listed_repository.py::test_a_project_keeps_its_own_lists
+FAILED tests/test_recall_searches_every_listed_repository.py::test_a_malformed_list_is_a_named_configuration_error[bad2]
+FAILED tests/test_recall_searches_every_listed_repository.py::test_an_absent_repository_is_a_note_and_never_a_failure
+FAILED tests/test_recall_searches_every_listed_repository.py::test_the_shipped_block_lists_the_repositories_that_answer_is_this_already_built
+FAILED tests/test_recall_searches_every_listed_repository.py::test_a_malformed_list_is_a_named_configuration_error[../builtin]
+FAILED tests/test_recall_searches_every_listed_repository.py::test_a_malformed_list_is_a_named_configuration_error[bad0]
+FAILED tests/test_recall_searches_every_listed_repository.py::test_the_list_comes_with_the_block_by_reference_and_from_a_linked_worktree
+FAILED tests/test_recall_searches_every_listed_repository.py::test_a_project_with_no_list_of_its_own_finds_a_listed_repositorys_hit
+FAILED tests/test_recall_searches_every_listed_repository.py::test_the_projects_own_hits_keep_their_places
+FAILED tests/test_recall_searches_every_listed_repository.py::test_a_malformed_list_is_a_named_configuration_error[bad1]
+10 failed, 1 passed in 22.28s

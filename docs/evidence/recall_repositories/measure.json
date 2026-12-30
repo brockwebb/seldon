@@ -1,0 +1,217 @@
+{
+ "load": [
+  77.40478515625,
+  57.41748046875,
+  58.4921875
+ ],
+ "read_alone": {
+  "seldon": {
+   "candidates": 1553,
+   "chars": 4691330,
+   "wall_s": 7.6,
+   "cpu_s": 5.86,
+   "notes": []
+  },
+  "squiddy": {
+   "candidates": 1725,
+   "chars": 4173238,
+   "wall_s": 10.15,
+   "cpu_s": 8.12,
+   "notes": []
+  },
+  "hazbrief-mcp": {
+   "candidates": 1411,
+   "chars": 5046697,
+   "wall_s": 6.27,
+   "cpu_s": 4.04,
+   "notes": []
+  },
+  "ai-readiness-kg": {
+   "candidates": 326,
+   "chars": 3288097,
+   "wall_s": 0.67,
+   "cpu_s": 0.58,
+   "notes": []
+  },
+  "icsp_notebook": {
+   "candidates": 68,
+   "chars": 270352,
+   "wall_s": 0.32,
+   "cpu_s": 0.1,
+   "notes": []
+  },
+  "arnold": {
+   "candidates": 340,
+   "chars": 751957,
+   "wall_s": 3.19,
+   "cpu_s": 2.3,
+   "notes": []
+  },
+  "aacps-ai-policy": {
+   "candidates": 14,
+   "chars": 87618,
+   "wall_s": 0.04,
+   "cpu_s": 0.04,
+   "notes": []
+  },
+  "critical-thinking-ai": {
+   "candidates": 1071,
+   "chars": 2467565,
+   "wall_s": 0.84,
+   "cpu_s": 0.39,
+   "notes": []
+  },
+  "red-green-button": {
+   "candidates": 6,
+   "chars": 22982,
+   "wall_s": 0.03,
+   "cpu_s": 0.03,
+   "notes": []
+  },
+  "slosh-pipe": {
+   "candidates": 181,
+   "chars": 1134441,
+   "wall_s": 0.28,
+   "cpu_s": 0.25,
+   "notes": []
+  },
+  "health-sync": {
+   "candidates": 8,
+   "chars": 26209,
+   "wall_s": 0.03,
+   "cpu_s": 0.02,
+   "notes": []
+  },
+  "factory": {
+   "candidates": 2844,
+   "chars": 8946952,
+   "wall_s": 5.08,
+   "cpu_s": 3.18,
+   "notes": []
+  }
+ },
+ "one_search": {
+  "seldon": {
+   "reads": [
+    "seldon",
+    "squiddy",
+    "arnold"
+   ],
+   "selection": "touch",
+   "task": "2026-12-30_SEL-379_an_orphan_s_finish_an",
+   "hits": 8,
+   "wall_s": 24.83,
+   "cpu_s": 20.24
+  },
+  "squiddy": {
+   "reads": [
+    "squiddy",
+    "seldon",
+    "arnold"
+   ],
+   "selection": "lexical",
+   "task": "2026-12-30_SQ-323_filing_1c9fe902_is_ans",
+   "hits": 8,
+   "wall_s": 19.97,
+   "cpu_s": 16.24
+  },
+  "hazbrief-mcp": {
+   "reads": [
+    "hazbrief-mcp",
+    "seldon",
+    "squiddy"
+   ],
+   "selection": "touch",
+   "task": "2026-12-22_HB-266_the_cost_baseline_is_r",
+   "hits": 8,
+   "wall_s": 38.73,
+   "cpu_s": 20.38
+  },
+  "ai-readiness-kg": {
+   "reads": [
+    "ai-readiness-kg"
+   ],
+   "selection": "lexical",
+   "task": "2026-12-13_AR-013_ai_readiness_kgs_launc",
+   "hits": 8,
+   "wall_s": 1.93,
+   "cpu_s": 0.79
+  },
+  "icsp_notebook": {
+   "reads": [
+    "icsp_notebook"
+   ],
+   "selection": "touch",
+   "task": "2026-12-27_ICSP-059_the_glossary_prints_",
+   "hits": 4,
+   "wall_s": 1.71,
+   "cpu_s": 0.51
+  },
+  "arnold": {
+   "reads": [
+    "arnold",
+    "seldon",
+    "squiddy"
+   ],
+   "selection": "lexical",
+   "task": "2026-12-30_ARN-046_the_kettlebell_mace_a",
+   "hits": 8,
+   "wall_s": 42.13,
+   "cpu_s": 15.98
+  },
+  "aacps-ai-policy": {
+   "reads": [
+    "aacps-ai-policy"
+   ],
+   "selection": "touch",
+   "task": "2026-12-13_AP-14_aacps_ai_policys_launch",
+   "hits": 2,
+   "wall_s": 0.65,
+   "cpu_s": 0.26
+  },
+  "critical-thinking-ai": {
+   "reads": [
+    "critical-thinking-ai"
+   ],
+   "selection": "touch",
+   "task": "2026-12-30_REVIEW-023_review_842_changed",
+   "hits": 4,
+   "wall_s": 4.08,
+   "cpu_s": 1.45
+  },
+  "red-green-button": {
+   "reads": [
+    "red-green-button"
+   ],
+   "selection": "touch",
+   "task": "2026-12-26_RGB-007_the_pdf_he_is_to_read",
+   "hits": 4,
+   "wall_s": 0.85,
+   "cpu_s": 0.27
+  },
+  "slosh-pipe": {
+   "reads": null,
+   "selection": null
+  },
+  "health-sync": {
+   "reads": [
+    "health-sync"
+   ],
+   "selection": "touch",
+   "task": "2026-12-29_HS-009_the_walk_says_that_arn",
+   "hits": 2,
+   "wall_s": 0.77,
+   "cpu_s": 0.27
+  },
+  "factory": {
+   "reads": [
+    "factory"
+   ],
+   "selection": "touch",
+   "task": "2026-12-30_REVIEW-031_review_584_changed",
+   "hits": 8,
+   "wall_s": 13.6,
+   "cpu_s": 5.8
+  }
+ }
+}
