@@ -233,23 +233,30 @@ class Watch:
     those of them that were started from a Bash call.
 
     The file is a help and never a condition (REVIEW-029 F-01): one that cannot be read or written is said on stderr, and
-    the look goes by the process table. `unread` then holds why it was not read, for what a finish says."""
+    the look goes by the process table. `unread` then holds why it was not read, for what a finish says, and `absent` says
+    that there was none: only the caller knows whether there should be one. A look that finds nothing writes an empty list,
+    and a list that cannot be brought up to date is emptied (`_disown`), so neither reads as the other (REVIEW-030 F-05)."""
 
     def __init__(self, session_id: str, path: Path | None = None, keep: bool = True):
         self.session_id, self.path, self.keep, self.known = session_id, path, keep, {}
         self.from_call: set = set()
         self._marks: dict = {}
-        self._saved: tuple = ({}, set())
+        self._saved: tuple | None = None        # what the file holds, as far as this watch wrote it
         self.unread: str | None = None
+        self.absent = False
+        self.stopped = Stopped()
         self._unwritten = False
         if path is not None:
             try:
-                seen = json.loads(path.read_text(encoding="utf-8"))["seen"]
+                text = path.read_text(encoding="utf-8")
+                if not text:
+                    raise ValueError("emptied by a supervisor that could not write what it saw")
+                seen = json.loads(text)["seen"]
                 self.known = {(int(r["pid"]), r["started"]): r["name"] for r in seen}
                 # A list written before SEL-377 does not say it.
                 self.from_call = {(int(r["pid"]), r["started"]) for r in seen if r.get("from_call")}
             except FileNotFoundError:
-                pass
+                self.absent = True
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
                 self.unread = f"{path}: {type(exc).__name__}: {exc}"
                 _say(f"the list of session {session_id[:8]}'s processes was not read, and a run only it names is missed "
@@ -298,10 +305,26 @@ class Watch:
         try:
             self._write()
         except OSError as exc:
-            if not self._unwritten:
+            first, self._unwritten = not self._unwritten, True
+            if first:
                 _say(f"the list of session {self.session_id[:8]}'s processes was not written ({self.path}: "
                      f"{type(exc).__name__}: {exc})")
-            self._unwritten = True
+            self._disown(first)
+
+    def _disown(self, say: bool) -> None:
+        """The list on disk is older than what was seen: empty it, or remove it, so that no reader takes it as current. An
+        existing file can be emptied in a folder that takes no new one, and on most full disks."""
+        self._saved = None
+        why = []
+        for undo in (lambda: os.truncate(self.path, 0), self.path.unlink):
+            try:
+                return undo()
+            except (FileNotFoundError, NotADirectoryError):
+                return None
+            except OSError as exc:
+                why.append(f"{type(exc).__name__}: {exc}")
+        if say:
+            _say(f"{self.path} is out of date and could not be emptied or removed ({'; '.join(why)})")
 
     def _write(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -367,7 +390,8 @@ class Watch:
         """Stop what `among()` lists (by default all of the session's), or `target` with every child: SIGTERM deepest
         first, up to `grace_s` for them to end, SIGKILL, and a last look at what is left. What starts meanwhile is
         listed by the next look and signalled too. A process is one process by its `key`: when its parent ends it has
-        another parent, and it is not signalled again for that (SEL-377). Raises `TableUnread` before a signal it cannot place."""
+        another parent, and it is not signalled again for that (SEL-377). Raises `TableUnread` before a signal it cannot
+        place; `stopped` then holds what was signalled until then (REVIEW-030 F-03)."""
         among = among or self.look
         mine: set = set()
 
@@ -381,7 +405,7 @@ class Watch:
             mine.update(by_pid[p].key for p in pids)
             return [r for r in found if r.pid in pids]
 
-        out = Stopped()
+        out = self.stopped = Stopped()
         for sig, seconds, sent in ((signal.SIGTERM, grace_s, out.signalled), (signal.SIGKILL, KILL_WAIT_S, out.killed)):
             end = time.monotonic() + seconds
             while True:
@@ -435,6 +459,11 @@ def note_end(session_id: str, read) -> dict:
 
 def note_error(session_id: str, exc: Exception) -> None:
     _ENDED[session_id] = {FIELD: None, ERROR_FIELD: f"{type(exc).__name__}: {str(exc)[:300]}"}
+
+
+def noted(session_id: str) -> dict:
+    """What this process has already noted for the session's finish, which is not written yet."""
+    return dict(_ENDED.get(session_id, {}))
 
 
 def finish_fields(session_id: str | None) -> dict:

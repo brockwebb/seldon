@@ -105,17 +105,29 @@ def start_record(log_path: Path) -> dict | None:
     return init
 
 
+def _rows(init: dict, key: str) -> list:
+    """The rows of a start record's list, each with the `source` it is judged by. Raises ValueError naming the field that is
+    absent: an absent field says nothing of what loaded, and an empty list says that nothing did (REVIEW-030 F-04)."""
+    rows = init.get(key)
+    if not isinstance(rows, list):
+        raise ValueError(f"the session's start record has no list `{key}`")
+    if not all(isinstance(r, dict) and isinstance(r.get("source"), str) and r["source"] for r in rows):
+        raise ValueError(f"the session's start record has a row without `{key}[].source`")
+    return rows
+
+
 def compare(declared: dict, init: dict) -> dict:
-    """What loaded that was not declared, and what was declared and did not load."""
+    """What loaded that was not declared, and what was declared and did not load. Raises ValueError when the start record
+    lacks a field the declaration needs; one it does not need is not asked for."""
     out = {}
     if declared.get(PLUGINS_KEY) is not None:
         want = set(declared[PLUGINS_KEY])
-        have = {p.get("source") or p.get("name") or "?" for p in init.get("plugins") or []}
+        have = {p["source"] for p in _rows(init, "plugins")}
         out["plugins_undeclared"] = sorted(i for i in have - want if not i.endswith(BUILTIN))
         out["plugins_missing"] = sorted(want - have)
     if declared.get(ACCOUNT_SERVERS_KEY) is False:
-        out["account_servers_undeclared"] = sorted(s.get("name") or "?" for s in init.get("mcp_servers") or []
-                                                   if s.get("source") == ACCOUNT_SOURCE)
+        out["account_servers_undeclared"] = sorted(s.get("name") or "?" for s in _rows(init, "mcp_servers")
+                                                   if s["source"] == ACCOUNT_SOURCE)
     return out
 
 

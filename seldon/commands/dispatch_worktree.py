@@ -1239,6 +1239,10 @@ def _terminate_orphaned_session(body: dict, log_dir: Path | None = None) -> bool
 
     REVIEW-029 F-01: a table that cannot be read leaves the session itself still ended (`_end_session_alone`), and the
     finish says that its runs were not all found.
+
+    REVIEW-030: what was signalled before the table was lost counts (F-03). A session that was started has a list of what
+    its supervisor saw, empty when it saw nothing, so with none the finish says so (F-05). A pass may come here twice for
+    one session, and the first time removes the list: what that one could not read stays on the finish.
     """
     if not body.get("supervising"):
         return False
@@ -1247,8 +1251,12 @@ def _terminate_orphaned_session(body: dict, log_dir: Path | None = None) -> bool
     if not child:
         return delivered
     pid, started = body.get(SESSION_PGID_FIELD), body.get(SESSION_STARTED_FIELD)
+    before = OWN.noted(child)
+    own = OWN.Watch(child, S.own_processes_path(log_dir, child) if log_dir else None)
+    unread = before.get(OWN.ERROR_FIELD) if before else own.unread
+    if own.absent and isinstance(pid, int) and not before:
+        unread = f"{own.path}: the supervisor left no list of what it saw"
     try:
-        own = OWN.Watch(child, S.own_processes_path(log_dir, child) if log_dir else None)
         live = next((p for p in OWN.table() if p.pid == pid), None) if isinstance(pid, int) else None
         if live and (live.started == started if started else OWN.session_of(pid) == child):
             own.known[live.key] = live.name
@@ -1265,9 +1273,9 @@ def _terminate_orphaned_session(body: dict, log_dir: Path | None = None) -> bool
         click.echo(f"STALE: the processes of session {child} could not be read ({exc}); a run it started may go on",
                    err=True)
         OWN.note_error(child, exc)
-        return _end_session_alone(pid, started, child) or delivered
-    if own.unread:
-        said.setdefault(OWN.ERROR_FIELD, own.unread)        # what only the list named is not among the rows
+        return _end_session_alone(pid, started, child) or delivered or bool(own.stopped.signalled)
+    if unread:
+        said.setdefault(OWN.ERROR_FIELD, unread)            # what only the list named is not among the rows
     if said.get(OWN.FIELD):
         click.echo(f"left running: session {child[:8]} is over and these runs of its go on: "
                    f"{OWN.line(said[OWN.FIELD])}")
