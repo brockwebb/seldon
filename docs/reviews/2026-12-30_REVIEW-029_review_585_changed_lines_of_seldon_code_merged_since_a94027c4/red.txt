@@ -1,0 +1,21 @@
+$ python -m dotenv -f .env run -- env PYTHONPATH=. python -m pytest -p tests.conftest -p no:cacheprovider -q <this directory>/red_tests_queued.py   (on 9d2bdbe4, after F-01 to F-03 were fixed)
+E       AssertionError: stopped: 34574 (python3.12, since 2026-12-30T14:01:46Z)
+E         
+E       assert [] == ['helper']
+E         
+E         Right contains one more item: 'helper'
+E         Use -v to get more diff
+E       AssertionError: signalled []
+E       assert ['cleaned', '...er', 'helper'] == ['helper']
+E         
+E         At index 0 diff: 'cleaned' != 'helper'
+E         Left contains 2 more items, first extra item: 'earlier'
+E         Use -v to get more diff
+E       AssertionError: [Proc(pid=34830, ppid=34824, pgid=34824, uid=502, started='Wed Dec 30 14:01:50 2026', name='python3.12'), Proc(pid=348...ame='python3.12'), Proc(pid=34830, ppid=1, pgid=34824, uid=502, started='Wed Dec 30 14:01:50 2026', name='python3.12')]
+E       assert 2 == 1
+E        +  where 2 = <built-in method count of list object at 0x700648cd80>(34830)
+E        +    where <built-in method count of list object at 0x700648cd80> = [34830, 34824, 34830].count
+FAILED docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f06_stop_own_with_the_pid_of_a_helper_refuses
+FAILED docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f04_a_run_with_a_child_of_cleaned_environment_is_stopped
+FAILED docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f05_a_child_that_outlives_its_parent_is_signalled_once
+3 failed in 13.51s

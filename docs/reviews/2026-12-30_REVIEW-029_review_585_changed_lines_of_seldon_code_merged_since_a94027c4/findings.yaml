@@ -1,0 +1,132 @@
+review:
+  repo: seldon
+  task: 2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4
+  review_file: docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/review.md
+findings:
+- id: F-01
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1205
+  summary: 'A session whose supervisor died was left running and spending when one helper reading failed: the process table not read,
+    or the saved list of its processes damaged, unreadable or not writable. Its task was ended all the same, so no later pass tried
+    again. Before SEL-364 it was always signalled. A look whose list could not be saved also lost the names it had found, and no test
+    covered the saved list. The session is now ended in each case, shown to be the session by its start time or by its environment,
+    and the finish says when its runs were not all found.'
+  sources:
+  - L2-1
+  - L2-4
+  - L4-1
+  class: unbounded_spend
+  disposition: fixed
+  task: 2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4
+  test: tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py::test_an_orphan_is_ended_with_its_children_when_its_saved_list_is_no_use
+- id: F-02
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1180
+  summary: 'A dead supervisor''s process group was sent SIGTERM by its bare number. After a restart, or once the number was given again,
+    that is another process group: a dispatched session, or the operator''s shell job. It was so before this span, and AD-034-R81 now
+    says it never happens. The lease records when the supervisor started, and a live leader that does not match is left alone.'
+  sources:
+  - L1-1
+  class: data_loss
+  disposition: fixed
+  task: 2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4
+  test: tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py::test_a_group_that_was_given_a_dead_supervisors_number_is_not_signalled
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:4397
+  summary: The whole process table was read between a session's start and the lease that names it, and the lease then waited for a second
+    ps. A supervisor that died in that time left a session that the next pass names as a run left going and does not stop. The lease
+    is now written first, with the pid alone. No case was seen.
+  sources:
+  - L2-5
+  class: unbounded_spend
+  disposition: fixed
+  task: 2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4
+  test: tests/test_an_orphaned_session_is_ended_whatever_cannot_be_read.py::test_the_session_is_recorded_before_the_process_table_is_read
+- id: F-04
+  severity: major
+  verdict: CONFIRMED
+  location: seldon/core/own_processes.py:269
+  summary: 'stop-own takes any process whose environment is shown without CLAUDE_PID for a helper of the CLI and spares its whole group.
+    One child started with a cleaned environment, as this repository''s own tests start them, hides the run it belongs to: the command
+    says nothing was running, exits 0, and the run goes on.'
+  sources:
+  - L2-2
+  - L4-2
+  class: other
+  disposition: queued
+  task: 2026-12-30_SEL-377_stop_own_stops_every_run_of_the_session_once_and_no_helper
+  test: docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f04_a_run_with_a_child_of_cleaned_environment_is_stopped
+- id: F-05
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/own_processes.py:299
+  summary: A stop compares processes by their whole row, parent included. A child that outlives its parent gets parent 1, looks like
+    a new process, is sent SIGTERM a second time in the middle of its cleanup and is listed twice.
+  sources:
+  - L2-3
+  class: other
+  disposition: queued
+  task: 2026-12-30_SEL-377_stop_own_stops_every_run_of_the_session_once_and_no_helper
+  test: docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f05_a_child_that_outlives_its_parent_is_signalled_once
+- id: F-06
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch.py:4517
+  summary: stop-own with the PID of one of the CLI's own helpers (an MCP server) stops it, and its help says it never does.
+  sources:
+  - L3-1
+  class: other
+  disposition: queued
+  task: 2026-12-30_SEL-377_stop_own_stops_every_run_of_the_session_once_and_no_helper
+  test: docs/reviews/2026-12-30_REVIEW-029_review_585_changed_lines_of_seldon_code_merged_since_a94027c4/red_tests_queued.py::test_f06_stop_own_with_the_pid_of_a_helper_refuses
+- id: F-07
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:871
+  summary: 'The pass ends an orphan while it holds the filing lock, and now waits for it: up to 30 s and then 5 s more for each dead
+    holder, where before it sent one signal and went on. A filer waits at most 120 s for that lock.'
+  sources:
+  - L2-6
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): a session that ends on SIGTERM costs a fraction of a second. A filer would have to
+    meet four sessions that ignore SIGTERM in one pass, and its filing is then refused, not lost. No test was written.'
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/dispatch_worktree.py:1196
+  summary: The finish of an orphan says whether a signal was delivered and not to which processes. AD-034-R81 is refuted by one signal
+    to another session's process, and no record would show it.
+  sources:
+  - L5-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): the ruling asks for the runs left, not for those signalled, so no test can call it
+    wrong. The names and pids are in Stopped.signalled for whoever adds them.'
+- id: F-09
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/own_processes.py:54
+  summary: A helper is told from a run by CLAUDE_PID, a variable the CLI does not document. If a later CLI drops it, stop-own would
+    stop the helpers that have a group of their own.
+  sources:
+  - L7-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): known when it was built and written in SEL-364''s RESULT under what it misses. It
+    cannot be shown on the CLI in use. SEL-377 changes how helpers are told apart.'
+- id: F-10
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/own_processes.py:38
+  summary: Six time limits of the process reader and of stop-own are constants in the source and not keys of the dispatch block.
+  sources:
+  - L8-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): each is a named constant with its reason beside it, and none has needed another value.
+    A ps that passes its limit no longer leaves an orphan running (F-01).'
