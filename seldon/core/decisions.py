@@ -40,7 +40,7 @@ import subprocess
 from dataclasses import dataclass, field
 from datetime import date as _date
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any, Callable, Iterable, Optional
 
 import yaml
 
@@ -578,13 +578,16 @@ class Register:
         return out
 
     def in_checkouts(self) -> list["Register"]:
-        """This register in every open checkout of its repository, this one included."""
-        return [Register(self.repository, tree, self.register_dir) for tree, _ in _checkouts(self.root)[1]]
+        """This register in every open checkout of its repository, this one included, the primary last: a record goes
+        from its branch to main, so one that moves during the look is still met."""
+        trees = sorted(_checkouts(self.root)[1], key=lambda t: t[1])
+        return [Register(self.repository, tree, self.register_dir) for tree, _ in trees]
 
     def written_slugs(self) -> list[tuple[str, Path]]:
-        """`(id-slug, file)` of every event here, from the file names alone: the chain's and the pending ones."""
-        out = [(m.group(2), p) for p in self.files() if (m := _FILE_RE.match(p.name))]
-        return out + [(m.group(3), p) for p in self.pending_files() if (m := _PENDING_RE.match(p.name))]
+        """`(id-slug, file)` of every event here, from the file names alone. The pending ones are listed before the
+        chain's, the order `number` moves them in, so one numbered meanwhile is in one list or in both."""
+        out = [(m.group(3), p) for p in self.pending_files() if (m := _PENDING_RE.match(p.name))]
+        return out + [(m.group(2), p) for p in self.files() if (m := _FILE_RE.match(p.name))]
 
     def numbered_ids(self) -> dict[str, int]:
         """provisional id -> seq, for every chain record that was numbered from a pending one."""
@@ -1201,29 +1204,101 @@ def _event_key(ev: dict) -> Any:
     return ev.get("provisional_id") or ev.get("record_hash")
 
 
-def _refuse_taken(u: Universe, qid: str, *, new: bool) -> None:
-    """Refuse a write that a checkout this one has not seen already made (SEL-359): with `new`, a record under the same
-    id; otherwise a change of the same record's status. Two amendments of one record are both kept, so neither refuses.
-    Caller holds `_ids_held`."""
+def _while_it_stands(reg: Register, read: Callable[[Register], list]) -> list:
+    """`read(reg)`, for a checkout other processes write in (SEL-374). A file that is gone when it is read is listed
+    again while the checkout stands (a pending record that was just numbered has a new name). A checkout that is gone
+    holds nothing.
+
+    Raises:
+        RegisterError: A file is listed again and still not there: an unread file is not a free id."""
+    gone: set[str] = set()
+    while True:
+        try:
+            return read(reg)
+        except FileNotFoundError as exc:
+            if not reg.root.is_dir():
+                return []
+            if str(exc.filename) in gone:
+                raise RegisterError(f"cannot see which ids are taken: {exc.filename} is listed and cannot be read. Nothing "
+                                    f"was written") from exc
+            gone.add(str(exc.filename))
+
+
+def _events_under(reg: Register, want: str) -> list[tuple[Register, Path, dict]]:
+    """Every event of one checkout whose file name carries the id-slug `want`.
+
+    Raises:
+        RegisterError: Such a file holds no mapping, so what it takes is not known."""
+    out = []
+    for name, path in reg.written_slugs():
+        if name != want:
+            continue
+        ev = _load_quiet(path)
+        if not isinstance(ev, dict):
+            raise RegisterError(f"cannot see what {path} in {reg.root} holds: it cannot be read as a record. Nothing was "
+                                f"written")
+        out.append((reg, path, ev))
+    return out
+
+
+def _amended_elsewhere(reg: Register, qid: str) -> Optional[tuple[Register, Path]]:
+    """The first pending record of another checkout that amends `qid`, by its own event or as a new record that names it
+    in `amends`, or None. One the chain already holds is not returned: its place before the closing is settled."""
+    def pending(other: Register) -> list:
+        return [(other, p, ev) for p in other.pending_files() if isinstance(ev := _load_quiet(p), dict)]
+
+    here = reg.root.resolve()
+    for other in reg.in_checkouts():
+        if other.root.resolve() == here:
+            continue                            # written here before the closing
+        for _, path, ev in _while_it_stands(other, pending):
+            named = [a.get("target") for a in ev.get("amends") or [] if isinstance(a, dict)]
+            if qid not in named and not (ev.get("event") == "amend" and ev.get("id") == qid):
+                continue
+            want = slug(str(ev.get("id")))
+            if not any("seq" in e and _event_key(e) == _event_key(ev) for r in reg.in_checkouts()
+                       for _, _, e in _while_it_stands(r, lambda x: _events_under(x, want))):
+                return other, path
+    return None
+
+
+#: What a write is to the record it names, for `_refuse_taken`.
+NEW, ACCEPTS, CLOSES, AMENDS = "new", "accepts", "closes", "amends"
+
+#: The events after which a record is no longer active (`apply`).
+CLOSING = frozenset({"reject", "deprecate", "supersede"})
+
+
+def _refuse_taken(u: Universe, qid: str, write: str) -> None:
+    """Refuse a write that something another checkout holds, and this one has not seen, does not allow (SEL-359, SEL-374).
+    A NEW record: one under the same id. A change of status: another change of it. An amendment: a closing. A closing:
+    also an amendment main has not numbered yet, because the merge order may put the closing first. Two amendments of
+    one record are both kept. Caller holds `_ids_held`."""
     reg = u.register(split_id(qid)[0])
     own = u.get(qid)
     seen = {_event_key(e) for e in own.events} if own else set()
     want = slug(qid)
-    for other in reg.in_checkouts():
-        for name, path in other.written_slugs():
-            if name != want:
+    for checkout in reg.in_checkouts():
+        for other, path, ev in _while_it_stands(checkout, lambda x: _events_under(x, want)):
+            if ev.get("id") != qid or _event_key(ev) in seen:
                 continue
-            ev = _load_quiet(path)
-            if not isinstance(ev, dict) or ev.get("id") != qid or _event_key(ev) in seen:
-                continue
-            if new and event_form(ev) == "DecisionRecord":
+            kind = ev.get("event")
+            if event_form(ev) == "DecisionRecord":
+                if write != NEW:
+                    continue
                 m = re.match(r"^(.*\D)\d+[a-z]?$", split_id(qid)[1])
                 then = f"; the next free one is {next_id(u, m.group(1), reg.repository)}" if m else ""
                 raise RegisterError(f"id {qid} is already taken in {other.root} ({path.name}){then}. Nothing was "
                                     f"written (AD-033-R17)")
-            if not new and event_form(ev) != "DecisionRecord" and ev.get("event") != "amend":
-                raise RegisterError(f"{qid} already has the event `{ev.get('event')}` in {other.root} ({path.name}), which this "
-                                    f"checkout does not hold. Nothing was written (AD-033-R17)")
+            stands_against = {NEW: False, AMENDS: kind in CLOSING}.get(write, kind != "amend")
+            if stands_against:
+                raise RegisterError(f"{qid} already has the event `{kind}` in {other.root} ({path.name}), which this "
+                                    f"checkout does not hold. Nothing was written "
+                                    f"({'AD-033-R18' if write == AMENDS else 'AD-033-R17'})")
+    if write == CLOSES and (held := _amended_elsewhere(reg, qid)):
+        raise RegisterError(f"{qid} is amended in {held[0].root} ({held[1].name}), which main has not numbered: closed "
+                            f"here, it could be amended after its closing. Close it when that branch has merged or its "
+                            f"worktree is removed. Nothing was written (AD-033-R18)")
 
 
 def next_id(u: Universe, prefix: str, repo: Optional[str] = None, width: int = 1) -> str:
@@ -1240,16 +1315,18 @@ def next_id(u: Universe, prefix: str, repo: Optional[str] = None, width: int = 1
     by_name = re.compile(re.escape(slug(f"{repo}:{prefix}0")[:-1]) + r"(\d+)[a-z]?$")
     by_label = re.compile(re.escape(f"{repo}:{prefix}") + r"(\d+)[a-z]?$")
     found: list[str] = []
-    for reg in u.register(repo).in_checkouts():
-        found += [m.group(1) for name, _ in reg.written_slugs() if (m := by_name.match(name))]
-        if repo != u.s.repository:
-            continue
-        for fam in u.s.design_notes:
+
+    def used(reg: Register) -> list[str]:
+        out = [m.group(1) for name, _ in reg.written_slugs() if (m := by_name.match(name))]
+        for fam in u.s.design_notes if repo == u.s.repository else ():
             for p in reg.root.glob(fam["glob"]):
                 if p.is_file():
                     text = p.read_text(encoding="utf-8", errors="replace")
-                    found += [m.group(1) for q in family_labels(u.s, fam, p.relative_to(reg.root).as_posix(), text)
-                              if (m := by_label.match(q))]
+                    out += [m.group(1) for q in family_labels(u.s, fam, p.relative_to(reg.root).as_posix(), text)
+                            if (m := by_label.match(q))]
+        return out
+    for reg in u.register(repo).in_checkouts():
+        found += _while_it_stands(reg, used)
     n = max((int(d) for d in found), default=0) + 1
     return f"{prefix}{n:0{max([width, *map(len, found)])}d}"
 
@@ -1322,10 +1399,13 @@ def create(u: Universe, event: str, record: dict, *, date: str, decided_by: str,
     if data.get("rationale"):
         _rationale_resolves(u, qid, data["rationale"], refuse=True)
     targets = data.get("supersedes") or []
-    with _ids_held(u, [qid, *targets]):
-        _refuse_taken(u, qid, new=True)
+    amended = [a["target"] for a in data.get("amends") or []]
+    with _ids_held(u, [qid, *targets, *amended]):
+        _refuse_taken(u, qid, NEW)
         for t in targets:
-            _refuse_taken(u, t, new=False)
+            _refuse_taken(u, t, CLOSES)
+        for a in amended:
+            _refuse_taken(u, a, AMENDS)
         written = [_write(u, data)]
         for t in targets:
             tr = _base("supersede", t, date=date, decided_by=decided_by, operator_stated=operator_stated,
@@ -1366,7 +1446,7 @@ def transition(u: Universe, event: str, qid: str, *, date: str, decided_by: str,
         raise RegisterError(f"{event} is not a transition")
     _check_shape_or_refuse(data)
     with _ids_held(u, [qid]):
-        _refuse_taken(u, qid, new=False)
+        _refuse_taken(u, qid, CLOSES if event in CLOSING else ACCEPTS)
         return [_write(u, data)]
 
 
@@ -1406,7 +1486,9 @@ def amend(u: Universe, qid: str, *, date: str, decided_by: str, reason: str,
         if "source" in changes:
             data["changes"]["source"] = _source_correction(u, rec, changes["source"])
     _check_shape_or_refuse(data)
-    return [_write(u, data)]
+    with _ids_held(u, [qid]):
+        _refuse_taken(u, qid, AMENDS)
+        return [_write(u, data)]
 
 
 def _source_correction(u: Universe, rec: Record, change: Any) -> dict:

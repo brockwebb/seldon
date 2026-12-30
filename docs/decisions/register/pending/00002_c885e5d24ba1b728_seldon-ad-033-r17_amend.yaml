@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-033-R17
+date: '2026-12-30'
+decided_by: cc:SEL-374
+operator_stated: false
+receipts:
+- docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/review.md
+reason: SEL-374, REVIEW-028 F-02
+amendment:
+  clause: a change of an existing record that another checkout holds
+  text: An amendment, and a new record that names a record in `amends`, is refused at its write when another checkout holds a rejection, deprecation or supersession of that record that this one does not; and such a closing is refused when another checkout holds an amendment of the record that main has not numbered. Two amendments of one record are both kept.
+  by: seldon:AD-033-R18
+written_by: seldon decision 0.1.0
+provisional_id: c885e5d24ba1b72850551e8ab415d008bc310dbe64744649b3db020abce9c4fe

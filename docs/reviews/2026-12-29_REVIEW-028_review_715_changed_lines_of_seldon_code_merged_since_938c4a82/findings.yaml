@@ -28,9 +28,9 @@ findings:
   - L1-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-29_SEL-374_an_amendment_and_a_closing_of_one_record_do_not_pass_each_other_between_checkouts
-  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f02_one_branch_does_not_amend_the_record_another_closes
+  test: tests/test_sel373_an_amendment_and_a_closing_between_checkouts.py::test_f02_one_branch_does_not_amend_the_record_another_closes
 - id: F-03
   severity: minor
   verdict: CONFIRMED
@@ -67,9 +67,9 @@ findings:
   sources:
   - L2-4
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-29_SEL-374_an_amendment_and_a_closing_of_one_record_do_not_pass_each_other_between_checkouts
-  test: docs/reviews/2026-12-29_REVIEW-028_review_715_changed_lines_of_seldon_code_merged_since_938c4a82/red_tests_queued.py::test_f05_a_worktree_removed_while_the_ids_are_read_does_not_end_the_reading
+  test: tests/test_sel373_an_amendment_and_a_closing_between_checkouts.py::test_f05_a_worktree_removed_while_the_ids_are_read_does_not_end_the_reading
 - id: F-06
   severity: note
   verdict: CONFIRMED
