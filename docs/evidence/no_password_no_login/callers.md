@@ -13,17 +13,18 @@ Raised at the first read, it is the handled refusal `database_unavailable`, exit
 
 | Caller | Goes on how | By which exception |
 |---|---|---|
-| Stop hook (`core/stations.py`, `answers_section_reading`) | records that the section could not be read | `Exception` |
+| Stop hook (`core/stations.py`, `answers_section_reading`) | records the section check `unrunnable`; it never holds the session | `Exception` |
 | `dispatch once` | refuses the pass, exit 0, one alarm | `DATABASE_UNAVAILABLE` (`DatabaseUnavailable`, `ServiceUnavailable`) |
 | a finish, and the read before the fast-forward (`dispatch_worktree.py`) | outcome `database_unavailable`, worktree kept | the same pair |
 | the merge round's `foreign_spec_block` | blocks, `foreign_spec_unread` | `Neo4jError`, `DriverError` |
 | `project new`, projections | step refused, nothing written | `DriverError`, `Neo4jError`, `OSError` |
-| `seldon go`, five sections and the moving line | says so in the brief | `Exception` |
-| `gate main`, `events replay-check`, `paper build` units check, portfolio rows, prune rows | says so, goes on | `Exception` |
+| `seldon go`: project state, the moving line | say the graph is unavailable | `Exception` |
+| `seldon go`: agent roles, handoff reconciliation | leave their section out, saying nothing (as today) | `Exception` |
+| `paper build` units check, portfolio rows | say so in their report, go on | `Exception` |
 | cross-project waits (`cross_project.py`) | the wait is not ready | `Exception`, per target |
 | `desktop_commit` (delete, register) | refuses the deletion; lists the file unregistered | `Exception` |
 | `completion_gate.return_owed` | refuses the completion | `Exception` |
-| MCP `seldon_handoff`, `seldon_audit`, `seldon_audit_ingest` | returns the error | `Exception` |
+| `gate main`, `events replay-check`, MCP `seldon_handoff`, `seldon_audit`, `seldon_audit_ingest` | their handler is around the opening only, so a first read that fails gets past it, today and now | `Exception` |
 | every other command | ends with the error | none |
 
 **What changes for them.** Before, a missing password reached these as `AuthError` (a `ClientError`). Every handler above
