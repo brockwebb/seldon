@@ -113,6 +113,18 @@ def test_the_projects_own_hits_keep_their_places(floor: Path):
     assert _ids(R.recall(floor / "mine", cfg, TASK, task_stem=STEM)) == [*before, LOOP]
 
 
+def test_other_repositories_codes_in_commit_subjects_do_not_make_a_file_everyones(floor: Path):
+    """The replay's own finding (ICSP-055): each listed task a commit subject names counted as one more task that
+    changed the file, the file passed `max_tasks_per_file`, and the project's own hits on it went with room to spare."""
+    wishes = [f"ASK-{n:03d}" for n in range(1, SELECTION["max_tasks_per_file"] + 2)]
+    _repo(floor / "asks", {"asks": {f"cc_tasks/2026-01-05_{w}_wish_RESULT.md": f"# RESULT: {w}\n" for w in wishes}})
+    for w in wishes:
+        (floor / "mine" / "src" / "alpha.py").write_text(f"x = '{w}'\n", encoding="utf-8")
+        _git(floor / "mine", "commit", "-qam", f"answers {w}")
+    r = R.recall(floor / "mine", _config(repositories={"asks": "../asks"}), TASK, task_stem=STEM)
+    assert _ids(r) == ["mine:2026-01-02_TASK-002_beta_RESULT", "mine:2026-01-01_TASK-001_alpha_RESULT"]
+
+
 def test_an_absent_repository_is_a_note_and_never_a_failure(floor: Path):
     r = R.recall(floor / "mine", _config(repositories={"gone": "../gone", "builtin": "../builtin"}), TASK,
                  task_stem=STEM)

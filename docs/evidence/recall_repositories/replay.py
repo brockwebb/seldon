@@ -1,7 +1,7 @@
 """SEL-370 step 5: the search before and after `recall.repositories`, read only.
 
     PYTHONPATH=. python docs/evidence/recall_repositories/replay.py > docs/evidence/recall_repositories/replay.json
-    ... replay.py factory,seldon factory > docs/evidence/recall_repositories/replay_control.json
+    ... replay.py factory,seldon none > docs/evidence/recall_repositories/replay_control.json
 
 BEFORE is the base commit's own seldon/core/recall.py on each project's own settings; the two AFTERs are this
 branch's, with the list of three (seldon.yaml) and with every registered repository. The records are read once, then
@@ -31,6 +31,7 @@ BASE = "e24bf0f6"
 #: Whose last tasks are replayed, and from where the questions are asked: two comma lists on the command line.
 PROJECTS = (sys.argv[1] if len(sys.argv) > 1 else "icsp_notebook,squiddy,critical-thinking-ai").split(",")
 ASKERS = (sys.argv[2] if len(sys.argv) > 2 else "icsp_notebook,squiddy").split(",")
+ASKERS = [a for a in ASKERS if a != "none"]
 LAST = 20
 SHARED = yaml.safe_load(Path("seldon.yaml").read_text())
 THREE = SHARED["recall"]["repositories"]

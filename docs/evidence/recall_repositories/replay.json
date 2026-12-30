@@ -743,7 +743,7 @@
       ],
       [
        "icsp_notebook:2026-12-11_ICSP-005_a_conflict_finder_that_reads_as_a_model_reads_researched_first_then_built_and_run_across_the_corpus_RESULT",
-       "ICSP-005 changed tests/reg_battery/grader.py, tests/test_reg_grader_taxonomy.py (+1 more)"
+       "ICSP-005 changed tests/test_reg_grader_taxonomy.py, tests/reg_battery/grader.py (+1 more)"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -777,7 +777,7 @@
       ],
       [
        "icsp_notebook:2026-12-11_ICSP-005_a_conflict_finder_that_reads_as_a_model_reads_researched_first_then_built_and_run_across_the_corpus_RESULT",
-       "ICSP-005 changed tests/reg_battery/grader.py, tests/test_reg_grader_taxonomy.py (+1 more)"
+       "ICSP-005 changed tests/test_reg_grader_taxonomy.py, tests/reg_battery/grader.py (+1 more)"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -811,7 +811,7 @@
       ],
       [
        "icsp_notebook:2026-12-11_ICSP-005_a_conflict_finder_that_reads_as_a_model_reads_researched_first_then_built_and_run_across_the_corpus_RESULT",
-       "ICSP-005 changed tests/reg_battery/grader.py, tests/test_reg_grader_taxonomy.py (+1 more)"
+       "ICSP-005 changed tests/test_reg_grader_taxonomy.py, tests/reg_battery/grader.py (+1 more)"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -965,7 +965,15 @@
       ],
       [
        "icsp_notebook:2026-12-26_ICSP-049_the_judge_makes_the_lean_call_one_pair_a_call_and_its_price_is_set_from_the_trial_RESULT",
-       "ICSP-049 changed kg/conflict_machine_qc.py, docs/runbook_document_admission.md"
+       "ICSP-049 changed kg/conflict_machine_qc.py, docs/runbook_document_admission.md (+1 more)"
+      ],
+      [
+       "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
+       "ICSP-013 was kept on 2026-12-13: session_failed"
+      ],
+      [
+       "icsp_notebook:2026-12-14_ICSP-032_the_false_citation_and_the_unread_framework_citations_are_fixed_by_general_method_as_v7_31_and_the_new_link_counts_are_cut_by_set",
+       "ICSP-032 was kept on 2026-12-14: interrupted"
       ],
       [
        "squiddy:R-431",
@@ -983,7 +991,15 @@
       ],
       [
        "icsp_notebook:2026-12-26_ICSP-049_the_judge_makes_the_lean_call_one_pair_a_call_and_its_price_is_set_from_the_trial_RESULT",
-       "ICSP-049 changed kg/conflict_machine_qc.py, docs/runbook_document_admission.md"
+       "ICSP-049 changed kg/conflict_machine_qc.py, docs/runbook_document_admission.md (+1 more)"
+      ],
+      [
+       "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
+       "ICSP-013 was kept on 2026-12-13: session_failed"
+      ],
+      [
+       "icsp_notebook:2026-12-14_ICSP-032_the_false_citation_and_the_unread_framework_citations_are_fixed_by_general_method_as_v7_31_and_the_new_link_counts_are_cut_by_set",
+       "ICSP-032 was kept on 2026-12-14: interrupted"
       ],
       [
        "squiddy:R-431",
@@ -1047,7 +1063,15 @@
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-018_five_registered_documents_with_no_text_are_each_admitted_or_declined_through_the_manifest_RESULT",
-       "ICSP-018 changed corpus/manifest.yaml, docs/runbook_document_admission.md"
+       "ICSP-018 changed corpus/manifest.yaml, docs/runbook_document_admission.md (+1 more)"
+      ],
+      [
+       "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
+       "ICSP-013 was kept on 2026-12-13: session_failed"
+      ],
+      [
+       "icsp_notebook:2026-12-14_ICSP-032_the_false_citation_and_the_unread_framework_citations_are_fixed_by_general_method_as_v7_31_and_the_new_link_counts_are_cut_by_set",
+       "ICSP-032 was kept on 2026-12-14: interrupted"
       ]
      ],
      "all": [
@@ -1065,7 +1089,15 @@
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-018_five_registered_documents_with_no_text_are_each_admitted_or_declined_through_the_manifest_RESULT",
-       "ICSP-018 changed corpus/manifest.yaml, docs/runbook_document_admission.md"
+       "ICSP-018 changed corpus/manifest.yaml, docs/runbook_document_admission.md (+1 more)"
+      ],
+      [
+       "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
+       "ICSP-013 was kept on 2026-12-13: session_failed"
+      ],
+      [
+       "icsp_notebook:2026-12-14_ICSP-032_the_false_citation_and_the_unread_framework_citations_are_fixed_by_general_method_as_v7_31_and_the_new_link_counts_are_cut_by_set",
+       "ICSP-032 was kept on 2026-12-14: interrupted"
       ]
      ]
     },
@@ -1109,7 +1141,7 @@
       ],
       [
        "icsp_notebook:2026-12-26_ICSP-048_a_trial_of_a_cheaper_judge_call_on_the_subscription_read_against_eia_title15s_721_verdicts_RESULT",
-       "ICSP-048 changed docs/evidence/icsp048/trial.md, docs/evidence/icsp048/call_shapes.md (+1 more)"
+       "ICSP-048 changed docs/evidence/icsp048/call_shapes.md, docs/evidence/icsp048/trial.md (+1 more)"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -1143,15 +1175,15 @@
       ],
       [
        "icsp_notebook:2026-12-26_ICSP-048_a_trial_of_a_cheaper_judge_call_on_the_subscription_read_against_eia_title15s_721_verdicts_RESULT",
-       "ICSP-048 changed docs/evidence/icsp048/trial.md, docs/evidence/icsp048/call_shapes.md"
+       "ICSP-048 changed docs/evidence/icsp048/call_shapes.md, docs/evidence/icsp048/trial.md (+1 more)"
       ],
       [
-       "seldon:AD-037-R6",
-       "shares 4 terms with the task: against, checker, first, record"
+       "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
+       "ICSP-013 was kept on 2026-12-13: session_failed"
       ],
       [
-       "squiddy:DI-183",
-       "shares 4 terms with the task: against, call, first, record"
+       "icsp_notebook:2026-12-14_ICSP-032_the_false_citation_and_the_unread_framework_citations_are_fixed_by_general_method_as_v7_31_and_the_new_link_counts_are_cut_by_set",
+       "ICSP-032 was kept on 2026-12-14: interrupted"
       ]
      ],
      "all": [
@@ -1177,15 +1209,15 @@
       ],
       [
        "icsp_notebook:2026-12-26_ICSP-048_a_trial_of_a_cheaper_judge_call_on_the_subscription_read_against_eia_title15s_721_verdicts_RESULT",
-       "ICSP-048 changed docs/evidence/icsp048/trial.md, docs/evidence/icsp048/call_shapes.md"
+       "ICSP-048 changed docs/evidence/icsp048/call_shapes.md, docs/evidence/icsp048/trial.md (+1 more)"
       ],
       [
-       "arnold:ADR-009",
-       "shares 4 terms with the task: against, call, first, record"
+       "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
+       "ICSP-013 was kept on 2026-12-13: session_failed"
       ],
       [
-       "seldon:AD-037-R6",
-       "shares 4 terms with the task: against, checker, first, record"
+       "icsp_notebook:2026-12-14_ICSP-032_the_false_citation_and_the_unread_framework_citations_are_fixed_by_general_method_as_v7_31_and_the_new_link_counts_are_cut_by_set",
+       "ICSP-032 was kept on 2026-12-14: interrupted"
       ]
      ]
     },
@@ -1551,8 +1583,8 @@
        "the task cites ICSP-019R"
       ],
       [
-       "seldon:2026-10-09_MODEL-001_config_driven_model_selection_RESULT",
-       "MODEL-001 changed kg/conflict_adjudicate.py, kg/config.yaml"
+       "icsp_notebook:2026-12-26_ICSP-047_the_graphs_ledger_is_kept_in_files_github_accepts_before_the_next_paid_run_RESULT",
+       "ICSP-047 changed docs/runbook_document_admission.md, kg/config.yaml"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -1581,8 +1613,8 @@
        "the task cites ICSP-019R"
       ],
       [
-       "seldon:2026-10-09_MODEL-001_config_driven_model_selection_RESULT",
-       "MODEL-001 changed kg/conflict_adjudicate.py, kg/config.yaml"
+       "icsp_notebook:2026-12-26_ICSP-047_the_graphs_ledger_is_kept_in_files_github_accepts_before_the_next_paid_run_RESULT",
+       "ICSP-047 changed docs/runbook_document_admission.md, kg/config.yaml"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -2041,7 +2073,7 @@
       ],
       [
        "icsp_notebook:2026-12-11_ICSP-005_a_conflict_finder_that_reads_as_a_model_reads_researched_first_then_built_and_run_across_the_corpus_RESULT",
-       "ICSP-005 changed kg/run_control.py, kg/conflict_finder.py (+1 more)"
+       "ICSP-005 changed kg/conflict_finder.py, kg/run_control.py (+1 more)"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -2067,7 +2099,7 @@
       ],
       [
        "icsp_notebook:2026-12-11_ICSP-005_a_conflict_finder_that_reads_as_a_model_reads_researched_first_then_built_and_run_across_the_corpus_RESULT",
-       "ICSP-005 changed kg/run_control.py, kg/conflict_finder.py (+1 more)"
+       "ICSP-005 changed kg/conflict_finder.py, kg/run_control.py (+1 more)"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -2101,7 +2133,7 @@
       ],
       [
        "icsp_notebook:2026-12-11_ICSP-005_a_conflict_finder_that_reads_as_a_model_reads_researched_first_then_built_and_run_across_the_corpus_RESULT",
-       "ICSP-005 changed kg/run_control.py, kg/conflict_finder.py (+1 more)"
+       "ICSP-005 changed kg/conflict_finder.py, kg/run_control.py (+1 more)"
       ],
       [
        "icsp_notebook:2026-12-13_ICSP-013_the_new_links_are_read_cold_the_false_ones_are_fixed_by_general_method_a_term_is_counted_once_and_v7_28_is_released",
@@ -4071,7 +4103,7 @@
     },
     {
      "task": "2026-12-29_REVIEW-025-F1_a_forced_work_is_read_again_and_a_work_left_out_whole_is_recorded_as_that",
-     "used": null,
+     "used": [],
      "recorded": [
       "seldon:2026-09-12_ad030_names_supersession_reingest_RESULT",
       "arnold:2026-12-25_the-journal-keeps-what-it-says-it-kept_RESULT",
@@ -5553,7 +5585,7 @@
       ],
       [
        "critical-thinking-ai:2026-12-28_CTAI-211_the_book_installs_its_releases_and_admits_its_lists_of_works_with_squi_RESULT",
-       "CTAI-211 changed tests/test_review012f1.py, tests/test_ctai061.py (+5 more)"
+       "CTAI-211 changed tests/test_review012f1.py, scripts/ctai019/bring_inputs.sh (+5 more)"
       ]
      ],
      "three": [
@@ -5567,7 +5599,7 @@
       ],
       [
        "critical-thinking-ai:2026-12-28_CTAI-211_the_book_installs_its_releases_and_admits_its_lists_of_works_with_squi_RESULT",
-       "CTAI-211 changed tests/test_review012f1.py, tests/test_ctai061.py (+5 more)"
+       "CTAI-211 changed tests/test_review012f1.py, scripts/ctai019/bring_inputs.sh (+5 more)"
       ],
       [
        "factory:F-078",
@@ -5601,7 +5633,7 @@
       ],
       [
        "critical-thinking-ai:2026-12-28_CTAI-211_the_book_installs_its_releases_and_admits_its_lists_of_works_with_squi_RESULT",
-       "CTAI-211 changed tests/test_review012f1.py, tests/test_ctai061.py (+5 more)"
+       "CTAI-211 changed tests/test_review012f1.py, scripts/ctai019/bring_inputs.sh (+5 more)"
       ],
       [
        "factory:F-078",
@@ -6125,7 +6157,7 @@
       ],
       [
        "critical-thinking-ai:2026-11-29_CTAI-036_the_parse_intermediates_and_the_served_export_reach_every_checkout_so_the_full_suite_is_green_on_main_RESULT",
-       "CTAI-036 changed scripts/ctai036/install_release.py, tests/test_ctai036.py (+1 more)"
+       "CTAI-036 changed tests/test_ctai036.py, scripts/ctai036/install_release.py (+1 more)"
       ],
       [
        "critical-thinking-ai:2026-12-23_CTAI-146_a_claim_is_checked_against_the_text_it_was_cut_from_so_an_unmerged_reading_leaves_main_green",
@@ -6159,7 +6191,7 @@
       ],
       [
        "critical-thinking-ai:2026-11-29_CTAI-036_the_parse_intermediates_and_the_served_export_reach_every_checkout_so_the_full_suite_is_green_on_main_RESULT",
-       "CTAI-036 changed scripts/ctai036/install_release.py, tests/test_ctai036.py (+1 more)"
+       "CTAI-036 changed tests/test_ctai036.py, scripts/ctai036/install_release.py (+1 more)"
       ],
       [
        "critical-thinking-ai:2026-12-23_CTAI-146_a_claim_is_checked_against_the_text_it_was_cut_from_so_an_unmerged_reading_leaves_main_green",
@@ -6193,7 +6225,7 @@
       ],
       [
        "critical-thinking-ai:2026-11-29_CTAI-036_the_parse_intermediates_and_the_served_export_reach_every_checkout_so_the_full_suite_is_green_on_main_RESULT",
-       "CTAI-036 changed scripts/ctai036/install_release.py, tests/test_ctai036.py (+1 more)"
+       "CTAI-036 changed tests/test_ctai036.py, scripts/ctai036/install_release.py (+1 more)"
       ],
       [
        "critical-thinking-ai:2026-12-23_CTAI-146_a_claim_is_checked_against_the_text_it_was_cut_from_so_an_unmerged_reading_leaves_main_green",
@@ -6535,7 +6567,7 @@
       ],
       [
        "critical-thinking-ai:2026-12-26_REVIEW-019_review_3178_changed_lines_of_critical-thinking-ai_code_merged_since_5ea5198b_RESULT",
-       "REVIEW-019 changed docs/reports/nine_questions.pdf, docs/reports/nine_questions.html (+2 more)"
+       "REVIEW-019 changed docs/evidence/nine_answers/answers_5_to_9.yaml, scripts/nine_answers/build.py (+2 more)"
       ],
       [
        "critical-thinking-ai:2026-12-02_CTAI-060_the_books_order_of_work_is_written_as_the_first_plan_file_and_its_ready_items_w4_and_w5_are_filed_from_it",
@@ -6573,7 +6605,7 @@
       ],
       [
        "critical-thinking-ai:2026-12-26_REVIEW-019_review_3178_changed_lines_of_critical-thinking-ai_code_merged_since_5ea5198b_RESULT",
-       "REVIEW-019 changed docs/reports/nine_questions.pdf, docs/reports/nine_questions.html (+2 more)"
+       "REVIEW-019 changed docs/evidence/nine_answers/answers_5_to_9.yaml, scripts/nine_answers/build.py (+2 more)"
       ],
       [
        "critical-thinking-ai:2026-12-02_CTAI-060_the_books_order_of_work_is_written_as_the_first_plan_file_and_its_ready_items_w4_and_w5_are_filed_from_it",
@@ -6611,7 +6643,7 @@
       ],
       [
        "critical-thinking-ai:2026-12-26_REVIEW-019_review_3178_changed_lines_of_critical-thinking-ai_code_merged_since_5ea5198b_RESULT",
-       "REVIEW-019 changed docs/reports/nine_questions.pdf, docs/reports/nine_questions.html (+2 more)"
+       "REVIEW-019 changed docs/evidence/nine_answers/answers_5_to_9.yaml, scripts/nine_answers/build.py (+2 more)"
       ],
       [
        "critical-thinking-ai:2026-12-02_CTAI-060_the_books_order_of_work_is_written_as_the_first_plan_file_and_its_ready_items_w4_and_w5_are_filed_from_it",

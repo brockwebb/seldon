@@ -1,0 +1,32 @@
+event: accept
+id: seldon:AD-031-R9
+date: '2026-12-30'
+decided_by: cc:SEL-370
+operator_stated: false
+receipts:
+- docs/evidence/recall_repositories/replay.md
+reason: 'SEL-370: a loop already built in factory was filed twice elsewhere because no project''s search read factory; replayed before and after on 100 tasks'
+kind: decision
+status: accepted
+statement: 'The search reads this repository, then its `decisions.repositories`, then each repository the resolved `recall:` block lists under `repositories` (`{name: path}`, relative to the searching project''s primary checkout). A project that takes the block by `ref:` inherits the list, and a `repositories:` of its own replaces it. A listed repository that is not on the machine is a note; one already read, by name or by place, is not read again'
+source:
+  path: docs/design/AD-031_ADDENDUM_03_which_repositories_the_search_reads.md
+  lines:
+  - 49
+  - 50
+  sha256: 07264b5d2b0e98523256535c235840c5ec71e4619e3cf10af0629c544a2015e3
+  text: |-
+    - **AD-031-R9. The search reads this repository, then its `decisions.repositories`, then each repository the resolved `recall:` block lists under `repositories` (`{name: path}`, relative to the searching project's primary checkout). A project that takes the block by `ref:` inherits the list, and a `repositories:` of its own replaces it. A listed repository that is not on the machine is a note; one already read, by name or by place, is not read again.**
+      seldon.yaml lists factory, seldon and squiddy.
+scope:
+- seldon
+rationale:
+  path: docs/design/AD-031_ADDENDUM_03_which_repositories_the_search_reads.md
+  anchor: AD-031-R9
+consumer:
+- seldon/core/recall.py
+- seldon.yaml
+- tests/test_recall_searches_every_listed_repository.py
+review_only: none
+written_by: seldon decision 0.1.0
+provisional_id: b2eac910b1ca40bc10bcd8415f824f31a0e4f640f475a213af8a1bea7abb9bb8

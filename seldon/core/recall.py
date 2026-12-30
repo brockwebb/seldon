@@ -369,6 +369,11 @@ def _date_of(name: str) -> str:
     return m.group(1) if m else ""
 
 
+def _declared(config: dict) -> dict:
+    """The project's own `decisions.repositories`, `{name: path}` as written."""
+    return ((config or {}).get("decisions") or {}).get("repositories") or {}
+
+
 def repositories(project_dir: Path, config: dict) -> dict:
     """`{name: root}`: this repository, then each sibling `decisions.repositories` names, then each repository the
     resolved `recall:` block lists (`recall.repositories`, SEL-370). A listed repository already in the map, by name or
@@ -387,7 +392,7 @@ def repositories(project_dir: Path, config: dict) -> dict:
     except WT.WorktreeError:
         base = project_dir
     out = {own: project_dir}
-    for name, rel in (block.get("repositories") or {}).items():
+    for name, rel in _declared(config).items():
         p = Path(os.path.expanduser(str(rel)))
         out[name] = p if p.is_absolute() else (base / p).resolve()
     places = {Path(base).resolve(), *(Path(p).resolve() for p in out.values())}
@@ -672,7 +677,7 @@ def recall(project_dir: Path, config: dict, task_text: str, *, task_stem: str = 
         hits = _lexical_hits(query, repos, cands, s, notes)
     else:
         hits = _touch_hits(Path(project_dir), next(iter(repos)), task_text, task_stem, query, cands, s, sel, notes,
-                           as_of)
+                           as_of, frozenset({next(iter(repos)), *_declared(config)}))
     return Recall(query=query, hits=hits, notes=notes, repositories=repos)
 
 
@@ -760,13 +765,11 @@ def _noise(path: str, globs: tuple) -> bool:
     return any(fnmatch.fnmatchcase(path, g) for g in globs)
 
 
-def changes_by_task(root: Path, codes: set, noise: tuple, as_of: Optional[str], own: Iterable[str] = ()) -> dict:
+def changes_by_task(root: Path, codes: set, noise: tuple, as_of: Optional[str]) -> dict:
     """`{task code: {repository-relative file}}`: what each task's commits changed, from `git log` of HEAD.
 
     A commit belongs to the first known task code in its subject (`SEL-055 Part C: ...`, `feat(SEL-054): ...`):
-    the repository's convention, and how a dispatched task's commits reach main. A code in `own` (this repository's
-    tasks) comes before another repository's (SEL-370: `record: FAC-61's filing, SEL-066` is SEL-066's commit,
-    however many repositories' codes are known). Paths matching `noise` (the event
+    the repository's convention, and how a dispatched task's commits reach main. Paths matching `noise` (the event
     store, task files, register records, handoffs) are changed by every task and say nothing about this one.
     """
     args = ["log", "HEAD", "--format=%x1e%s", "--name-only", "--no-renames"]
@@ -776,8 +779,7 @@ def changes_by_task(root: Path, codes: set, noise: tuple, as_of: Optional[str], 
     current = None
     for line in _git_lines(root, *args):
         if line.startswith("\x1e"):
-            named = [m.group(1) for m in CITE_RE.finditer(line[1:]) if m.group(1) in codes]
-            current = next((c for c in named if c in own), named[0] if named else None)
+            current = next((m.group(1) for m in CITE_RE.finditer(line[1:]) if m.group(1) in codes), None)
             continue
         line = line.strip()
         if current and line and not _noise(line, noise):
@@ -822,7 +824,7 @@ def _clip_list(items: list, n: int = 2) -> str:
 
 
 def _touch_hits(root: Path, own_repo: str, task_text: str, task_stem: str, query: str, cands: list, s: Settings,
-                sel: dict, notes: list, as_of: Optional[str]) -> list:
+                sel: dict, notes: list, as_of: Optional[str], history: frozenset) -> list:
     """SEL-060 Part B: hits chosen by what the task will touch and what it cites, before shared words.
 
     In order, each stage adding only what the earlier ones did not: (0) the RESULT of the latest earlier task of the
@@ -832,6 +834,7 @@ def _touch_hits(root: Path, own_repo: str, task_text: str, task_stem: str, query
     whose text names such a file or a cited id; (4) a kept or superseded task of the same code prefix in the last
     `dead_end_days`, with its reason, when it shares a file or `lexical_min_shared_terms` of its kind; (5) lexical
     hits, only of kinds whose threshold is set and only above it. Fewer when few are strong; none is allowed.
+    `history` names this repository and its `decisions.repositories`, whose tasks its commit subjects are read for.
     """
     own_code = task_code(task_stem)
     share = citing_share(root, as_of)
@@ -846,10 +849,13 @@ def _touch_hits(root: Path, own_repo: str, task_text: str, task_stem: str, query
         if code and cands[i].kind in ("result", "worktree_kept", "superseded"):
             by_code.setdefault(code, []).append(i)
     for v in by_code.values():
-        # This repository's own first (SEL-370): `REVIEW-005` is a task of five repositories, and a citation, or a
-        # commit in this one's history, means this one's.
-        v.sort(key=lambda i: (cands[i].repo != own_repo, cands[i].kind != "result", cands[i].id))
-    own_codes = {code for code, idx in by_code.items() if cands[idx[0]].repo == own_repo}
+        # This repository's own first, then its declared siblings' (SEL-370): `REVIEW-005` is a task of five
+        # repositories, and a citation, or a commit in this one's history, means this one's.
+        v.sort(key=lambda i: (cands[i].repo != own_repo, cands[i].repo not in history, cands[i].kind != "result",
+                              cands[i].id))
+    # Whose tasks this repository's commits are read for: a repository only the shared list names adds candidates, never
+    # a count against a file (`max_tasks_per_file`), so stage 2 and stage 4 answer as they did without it (SEL-370).
+    known = {code for code, idx in by_code.items() if cands[idx[0]].repo in history}
     decision_by_local = {}
     for i, c in enumerate(cands):
         if c.kind in ("decision", "catch"):
@@ -893,7 +899,7 @@ def _touch_hits(root: Path, own_repo: str, task_text: str, task_stem: str, query
     # (2) earlier tasks that changed the same files
     try:
         touch = touched(root, task_text, cites, decision_paths)
-        changes = changes_by_task(root, set(by_code), tuple(sel["noise_paths"]), as_of, own_codes) if touch else {}
+        changes = changes_by_task(root, known, tuple(sel["noise_paths"]), as_of) if touch else {}
     except RecallError as exc:
         notes.append(f"file history not read: {exc}")
         touch, changes = {}, {}
