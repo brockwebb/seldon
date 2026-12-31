@@ -13,6 +13,7 @@ stand-in for that person is a step of that window, wrapped to make their one act
 from __future__ import annotations
 
 import sys
+import uuid
 from pathlib import Path
 
 import pytest
@@ -132,6 +133,7 @@ SESSION = ("import json, sys, time; print(json.dumps({'type': 'system', 'subtype
 @pytest.mark.parametrize("where", ["on_spawn", "on_init"])
 def test_a_session_whose_holder_fails_after_the_spawn_is_ended(tmp_path, monkeypatch, where, own_group):
     p = make_project(tmp_path)
+    child = f"child-r17-{uuid.uuid4()}"     # its own: a stop ends every process on the machine that carries it (SEL-387)
     spawned = []
     real = S.subprocess.Popen
 
@@ -144,7 +146,7 @@ def test_a_session_whose_holder_fails_after_the_spawn_is_ended(tmp_path, monkeyp
         raise OSError(28, "No space left on device")
     try:
         with pytest.raises(OSError, match="No space left"):
-            S._run([sys.executable, "-c", SESSION, str(p)], p, tmp_path / "s.log", "child-r17",
+            S._run([sys.executable, "-c", SESSION, str(p)], p, tmp_path / "s.log", child,
                    inspector=(lambda: {}) if own_group else None, inspect_every_s=1.0, **{where: full})
         assert _ended(spawned[-1]), "the session still runs, and no process waits on it"
     finally:

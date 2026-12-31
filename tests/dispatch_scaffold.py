@@ -261,6 +261,9 @@ def build_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
     (p / "cc_tasks").mkdir(parents=True)
     (p / "bin").mkdir()
     git(p, "init", "-q", "-b", "main")
+    # SEL-387: git packs a repository by itself after a commit or a push once it guesses at 100 loose objects, a guess it
+    # makes from one folder of them. `_copy_template` and some tests remove a loose object by its path.
+    git(p, "config", "maintenance.auto", "false")
     git(p, "config", "user.email", "t@t")
     git(p, "config", "user.name", "t")
     ignore = [".seldon/", "logs/", "bin/", ".worktrees/", ".claude/"]
@@ -301,6 +304,7 @@ def build_project(tmp_path: Path, *, dispatch_extra: dict | None = None,
     origin = tmp_path / "origin.git"
     subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True,
                    capture_output=True)
+    git(origin, "config", "maintenance.auto", "false")
     git(p, "remote", "add", "origin", str(origin))
     git(p, "push", "-q", "-u", "origin", "main")
     write_stub(p, {})

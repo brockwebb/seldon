@@ -13,7 +13,7 @@ import pytest
 
 from seldon.core import event_ref as ER
 from seldon.core import events as EV
-from tests.dispatch_scaffold import git
+from tests.dispatch_scaffold import git, make_project
 from tests.test_a_session_stops_only_what_it_started import _why, session  # noqa: F401
 from tests.test_an_ignored_event_store_keeps_its_sessions_lines import _seeded
 from tests.test_sel103_cut_over import _cut
@@ -57,6 +57,23 @@ def test_f04_an_object_git_lacks_makes_the_answer_unknown(tmp_path, lost):
     _lose(p, lost)
     with pytest.raises(EV.EventStoreConfigError):
         EV.cut_over_commit(_runner(p))
+
+
+def test_git_never_packs_a_fixtures_repository_by_itself(tmp_path, monkeypatch):
+    """SEL-387: `_lose` removes an object by its path, and git's own upkeep after a commit or a push could have packed it
+    first. Here git is told to repack every time, and in the foreground, so that a pack is there to be seen. A config file
+    says it, since git does not hand `GIT_CONFIG_COUNT` on to the receiving side of a push."""
+    forced = tmp_path / "forced.gitconfig"
+    forced.write_text("[maintenance]\n\tautoDetach = false\n[maintenance \"geometric-repack\"]\n\tauto = -1\n",
+                      encoding="utf-8")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(forced))
+    p = make_project(tmp_path)
+    git(p, "commit", "-q", "--allow-empty", "-m", "one more")
+    git(p, "push", "-q")
+    sha = _rev(p, "HEAD")
+    for objects in (p / ".git" / "objects", tmp_path / "origin.git" / "objects"):
+        assert (objects / sha[:2] / sha[2:]).is_file(), f"{objects}: the commit is not a loose object"
+        assert list(objects.glob("pack/*.pack")) == [], f"{objects}: git packed it"
 
 
 def _repo(p, *configs):
