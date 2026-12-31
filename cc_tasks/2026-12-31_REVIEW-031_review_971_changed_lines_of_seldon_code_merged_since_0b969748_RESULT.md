@@ -51,7 +51,18 @@ The task passed `part_criteria` (`section_found: True`) and `touches_lint.py`. N
 ## Tests run
 
 The five cases of `red_tests_queued.py` (3 failed, 2 passed, as described) and `tests/test_no_login_is_tried_without_a_password.py` (15 passed). Nothing was fixed, so no
-other test was run.
+other test was run by hand.
+
+## The Stop gate is red on main's own failure
+
+The Stop gate ran 508 tests: 507 passed and 1 failed, `tests/test_moving.py::test_tasks_leaves_future_out_unless_asked`, with `KeyError: 'carries'` at
+`seldon/commands/dispatch.py:198`.
+
+- **It is not this branch's.** The branch changes only `cc_tasks/` and `docs/reviews/`. SEL-386, on `main`, added the column, and the test's hand-written rows lack it.
+- **SEL-388 (`ad837e9b`) holds the repair** and had not launched. It was not made here: this task may not change code outside its three classes, and SEL-388's
+  premise fails once the test is repaired elsewhere, so it would not launch.
+- **This session waited about ten minutes for it** and then ended, because it held a lane that SEL-388 could use.
+- **What is left:** once SEL-388 is on `main`, `seldon dispatch regate be7c70c1`. The review itself is complete; SEL-389 waits on this merge.
 
 ## Departures
 
