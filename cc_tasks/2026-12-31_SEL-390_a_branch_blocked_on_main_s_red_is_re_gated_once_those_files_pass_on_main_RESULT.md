@@ -43,7 +43,7 @@ holds: main's closure stays until a whole run passes.
 - **Tests first:** the five that say "due" failed before the change and pass now. The file has 16 tests, one of them through the dispatcher.
 - **The acceptance tests pass:** 16, 18 and 22, each file in its own process.
 - **The other tests the gate selects for this change:** 346 tests in 16 files, with those of `red_alone`, all pass. Two more files that call the re-gate pass too (41 and 17), and the unused-import check.
-- **The addendum's receipts:** the check was still running when this was committed.
+- **The addendum's receipts:** both saved searches pass `seldon prior-art verify` (ledger event `d5b1dd5e`).
 - **The whole suite was not run,** as the task says.
 
 ## Limits
