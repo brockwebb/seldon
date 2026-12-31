@@ -886,46 +886,98 @@ def _landed_gate(e: dict) -> str | None:
     return ev.get("event_id") or (ev.get("gate") or {}).get("gate_run")
 
 
-def main_reds(events: list, *, is_ancestor, main: str, passed) -> dict:
-    """SEL-339 (Amendment 63.1): the test files main is recorded red on and nothing since has answered, `{file: [red
-    events, oldest first]}`. A red is the base run of a block's two alone runs (`red_alone`, a commit of main), or the
-    scheduled red that holds R39's closure. It is answered, file by file, by what came after it on a commit of main
-    that holds the red's: a passing full gate (`_green_reading`), a base run that passed the file, or a branch that
-    landed on a gate that began after the red and passed the file (`passed(gate_run event)`, a set of files), or that
-    R42 re-gated as the repair of that file. A closure that named no file is the key None."""
+def _answers(events: list, files, *, at: datetime, commit: str, by_id: dict, is_ancestor, main: str, passed) -> dict:
+    """Which of `files`, red on main's `commit` at `at`, something later on main has answered: `{file: the event}`.
+
+    What answers a file is an event after `at` on a commit of main that holds `commit`: a passing full gate
+    (`_green_reading`, every file), a base run that passed the file, or a branch that landed on a gate that began after
+    `at` and passed the file (`passed(gate_run event)`, a set of files), or that R42 re-gated as the repair of that
+    file. `by_id` is the `gate_run` events by their ids."""
+    later = [e for e in events if (_ts(e) or at) > at]
+    green = next((e for e in reversed(later) if _green_reading(e, at, commit, is_ancestor, main)), None)
+    if green is not None:
+        return {f: green for f in files}
+    left, out = set(files), {}
+    for e in later:
+        if not left:
+            break
+        p = e.get("payload") or {}
+        if (e.get("event_type") == EVENT_GATE_RUN and p.get("call_site") == CALL_SITE_RED_ALONE
+                and p.get("commit") == p.get("base") and p.get("outcome") == OUTCOME_PASS):
+            on, ran = p.get("commit"), set(p.get("tests") or [])
+        else:
+            gate = by_id.get(_landed_gate(e))
+            if gate is None:
+                continue
+            on = (p.get("merge") or {}).get("commit")
+            ran = set((p.get(R42_FINISH_KEY) or {}).get("repairs") or {})
+            began = _ts({"timestamp": (gate.get("payload") or {}).get("started_at")})
+            if left - ran and began is not None and began >= at:
+                ran |= passed(gate)
+        if left & ran and on and is_ancestor(on, main) and is_ancestor(commit, on):
+            out.update(dict.fromkeys(left & ran, e))
+            left -= ran
+    return out
+
+
+def _gate_runs_by_id(events: list) -> dict:
+    return {e.get("event_id"): e for e in events if e.get("event_type") == EVENT_GATE_RUN}
+
+
+def _main_reds(events: list, *, is_ancestor, main: str, passed) -> tuple:
+    """`(left, answered)`: the files main is recorded red on, `{file: [red events, oldest first]}`, and those whose red
+    something later answered, `{file: the event that did}`, the last when a file was red more than once."""
     closure = main_red(events)
     reds = [e for e in events if (e is closure) or (
         e.get("event_type") == EVENT_GATE_RUN and (e.get("payload") or {}).get("call_site") == CALL_SITE_RED_ALONE
         and e["payload"].get("commit") == e["payload"].get("base") and _failed_in(e))]
-    by_id = {e.get("event_id"): e for e in events if e.get("event_type") == EVENT_GATE_RUN}
-    out: dict = {}
+    by_id = _gate_runs_by_id(events)
+    left: dict = {}
+    answered: dict = {}
     for red in reds:
         at, commit = _ts(red), (red.get("payload") or {}).get("commit")
         if at is None or not commit or not is_ancestor(commit, main):
             continue
-        later = [e for e in events if (_ts(e) or at) > at]
-        if any(_green_reading(e, at, commit, is_ancestor, main) for e in reversed(later)):
-            continue
-        left = _failed_in(red) or {None}
-        for e in later:
-            p = e.get("payload") or {}
-            if (e.get("event_type") == EVENT_GATE_RUN and p.get("call_site") == CALL_SITE_RED_ALONE
-                    and p.get("commit") == p.get("base") and p.get("outcome") == OUTCOME_PASS):
-                on, files = p.get("commit"), set(p.get("tests") or [])
-            else:
-                gate = by_id.get(_landed_gate(e))
-                if gate is None:
-                    continue
-                on = (p.get("merge") or {}).get("commit")
-                files = set((p.get(R42_FINISH_KEY) or {}).get("repairs") or {})
-                began = _ts({"timestamp": (gate.get("payload") or {}).get("started_at")})
-                if left - files and began is not None and began >= at:
-                    files |= passed(gate)
-            if left & files and on and is_ancestor(on, main) and is_ancestor(commit, on):
-                left -= files
-        for f in left:
-            out.setdefault(f, []).append(red)
-    return out
+        files = _failed_in(red) or {None}
+        got = _answers(events, files, at=at, commit=commit, by_id=by_id, is_ancestor=is_ancestor, main=main,
+                       passed=passed)
+        answered.update(got)
+        for f in files - set(got):
+            left.setdefault(f, []).append(red)
+    return left, answered
+
+
+def main_reds(events: list, *, is_ancestor, main: str, passed) -> dict:
+    """SEL-339 (Amendment 63.1): the test files main is recorded red on and nothing since has answered, `{file: [red
+    events, oldest first]}`. A red is the base run of a block's two alone runs (`red_alone`, a commit of main), or the
+    scheduled red that holds R39's closure. It is answered, file by file, by what came after it (`_answers`). A closure
+    that named no file is the key None."""
+    return _main_reds(events, is_ancestor=is_ancestor, main=main, passed=passed)[0]
+
+
+def reds_answered(events: list, block: dict, *, is_ancestor, main: str, passed) -> dict:
+    """SEL-390 (Amendment 71.1): `{test file: event id of what answered it}` when a block classed main's waits for
+    nothing more, else `{}`.
+
+    That is when every file its own gate failed on has been answered on main since the block (`_answers`), and main is
+    recorded red on no file (`main_reds`). The first is asked by itself because a file only another task's gate met
+    (`RED_BY_OTHER_TASK`) is on no record as main's red. The second, because the next gate runs main's red files too and
+    the re-gate is the only one. The answer names the block's files, and every other file main was red on that was
+    answered after the block. The block's class is `main` alone: what a `flake` or `unshared` red waits for is not
+    known to be a file of main's."""
+    merge = (block.get("payload") or {}).get("merge") or {}
+    failed, base, at = set((merge.get("gate") or {}).get("failed_files") or []), merge.get("base"), _ts(block)
+    if (merge.get("red_class") or {}).get("class") != RED_MAIN or not failed or not base or at is None:
+        return {}
+    own = _answers(events, failed, at=at, commit=base, by_id=_gate_runs_by_id(events), is_ancestor=is_ancestor,
+                   main=main, passed=passed)
+    if failed - set(own):
+        return {}
+    left, answered = _main_reds(events, is_ancestor=is_ancestor, main=main, passed=passed)
+    if left:
+        return {}
+    since = {f: e for f, e in answered.items() if f is not None and _ts(e) > at}
+    return {f: e.get("event_id") for f, e in sorted({**since, **own}.items())}
 
 
 def repairs(events: list, block: dict, *, is_ancestor, main: str, passed) -> dict:
@@ -969,7 +1021,13 @@ def r42_due(events: list, task_id: str, *, is_ancestor, main: str, passed=None) 
 
     SEL-339 (Amendment 63.1): also due, with no green main, when the block's own gate ran and passed every test file
     main is recorded red on (`repairs`, with `passed` as it takes it); the result then has `repairs`, `{test file: the
-    event of the red}`, and no `green`. A block that is not due yet but may become so has `waiting: True`; one that never
+    event of the red}`, and no `green`.
+
+    SEL-390 (Amendment 71.1): also due, for a block classed `main`, with no green main and under a closure too, when each
+    file its own gate failed on, and each main is recorded red on, has been answered on main (`reds_answered`); the
+    result then has `answered`, `{test file: the event that answered it}`, and no `green`.
+
+    A block that is not due yet but may become so has `waiting: True`; one that never
     can has `refused`, a reason code."""
     block = None
     for e in events:
@@ -998,17 +1056,26 @@ def r42_due(events: list, task_id: str, *, is_ancestor, main: str, passed=None) 
                        f"{merge['red_class']['class']}, so the kept branch is re-gated once with no green main "
                        f"(AD-034-R42 as amended by ADDENDUM 63)"}
     red = main_red(events)
+    green = None if red is not None else next(
+        (e for e in events if _green_reading(e, at, base, is_ancestor, main)), None)
+    if green is not None:
+        return {"due": True, "block": block, "green": green,
+                "why": (f"main is green: {green.get('event_type')} {str(green.get('event_id'))[:8]} at "
+                        f"{green.get('timestamp')} passed in full on a main holding the red's base {base[:8]}; the "
+                        f"red was classed {merge['red_class']['class']}"
+                        + (f" (main_red {str(merge.get('main_red'))[:8]})" if merge.get("main_red") else "")
+                        + ", so the kept branch is re-gated once (AD-034-R42 as amended by ADDENDUM 38)")}
+    since = (reds_answered(events, block, is_ancestor=is_ancestor, main=main, passed=passed) if passed is not None
+             else {})
+    if since:
+        named = ", ".join(f"{f} (event {str(eid)[:8]})" for f, eid in since.items())
+        return {"due": True, "block": block, "green": None, "answered": since,
+                "why": f"the red files have passed on main since the block: {named}, and main is recorded red on no other; "
+                       f"the block was classed {RED_MAIN}, so the kept branch is re-gated once with no whole pass on "
+                       f"main (AD-034-R42 as amended by ADDENDUM 71)"}
     if red is not None:
         return {"due": False, "why": f"main is red: scheduled run {str(red.get('event_id'))[:8]} holds the closure",
                 "block": block, "green": None, "waiting": True}
-    for e in events:
-        if _green_reading(e, at, base, is_ancestor, main):
-            return {"due": True, "block": block, "green": e,
-                    "why": (f"main is green: {e.get('event_type')} {str(e.get('event_id'))[:8]} at "
-                            f"{e.get('timestamp')} passed in full on a main holding the red's base {base[:8]}; the "
-                            f"red was classed {merge['red_class']['class']}"
-                            + (f" (main_red {str(merge.get('main_red'))[:8]})" if merge.get("main_red") else "")
-                            + ", so the kept branch is re-gated once (AD-034-R42 as amended by ADDENDUM 38)")}
     return {"due": False, "why": "no passing full gate on main since the block", "block": block, "green": None,
             "waiting": True}
 

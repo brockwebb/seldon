@@ -5640,10 +5640,12 @@ def _ancestry(project_dir: Path):
 def regate_main_red(project_dir, config, driver, database, domain_config, session_id, cfg,
                     run_record: bool = False) -> list:
     """SEL-163 (AD-034-R42 as amended by ADDENDUM 38): re-gate, once, the kept branch of each task blocked
-    `regate_red` on a red that was main's, once main is green (`gate_plan.r42_due`), or at once when the branch holds the
-    repair of main's red (SEL-339, Amendment 63.1).
+    `regate_red` on a red that was main's, once main is green (`gate_plan.r42_due`), at once when the branch holds the
+    repair of main's red (SEL-339, Amendment 63.1), or, for a block classed `main`, once its red files and every other
+    file main was red on have passed on main (SEL-390, Amendment 71.1).
 
-    Each due task gets one `dispatch_main_red_regated` record (the block it answers, the green reading, why), is walked
+    Each due task gets one `dispatch_main_red_regated` record (the block it answers, the green reading or, under
+    `answered`, the event that answered each red file, why), is walked
     `blocked -> in_progress`, and is handed to `_merge`, which rebases onto main and merges only on a gate it runs
     itself (`gate_plan.R42_FINISH_KEY`), or blocks again with a classed red. The record is written first, so a second
     red is never redriven by this rule (factory F-027 item 2). Called with the pass lease held and, since SEL-273, the filing
@@ -5716,8 +5718,9 @@ def regate_main_red(project_dir, config, driver, database, domain_config, sessio
                   "worktree": fin["worktree"], "main": main, "main_red": merge.get("main_red"),
                   "red_class": (merge.get("red_class") or {}).get("class"),
                   "green": (due.get("green") or {}).get("event_id"), "why": due["why"]}
-        if due.get("repairs"):
-            record["repairs"] = due["repairs"]
+        for key in ("repairs", "answered"):
+            if due.get(key):
+                record[key] = due[key]
         S._emit(project_dir, session_id, GP.EVENT_MAIN_RED_REGATED, record)
         out.append(record)
         if not _reopen(project_dir, driver, database, domain_config, session_id, tid):
