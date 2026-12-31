@@ -1,3 +1,4 @@
+seq: 740
 event: amend
 id: seldon:AD-037-R39
 date: '2026-12-30'
@@ -20,3 +21,5 @@ changes:
     text: '- <a id="AD-037-R39"></a>**AD-037-R39. A Part a session leaves undone on purpose is recorded as left, and its block ends when the task that carries it completes.** A dispatched session records it with `seldon dispatch part-left --part <name> --reason <why>`, and `--carried-by <task>` when an open registered task of the same repository does the rest. The record never makes a Part complete. When every Part a merge lacks was left by the session that merged, the block says so and offers no redrive: it names the carrying task, or says that one is owed. A Part is also carried by a task given a `lands` edge to the blocked task after the block, which the `**Lands:**` header writes. A task that carries a Part does not wait for the blocked task. On each pass the dispatcher supersedes the blocked task by its carrying task once every left Part has a completed one, and otherwise keeps the reason true. A carrying task that is withdrawn, superseded or rejected leaves the block standing, and the reason says so. A missing Part that was not recorded as left keeps today''s block and its redrive. The dispatcher touches only a block it wrote and no person has written over.'
 written_by: seldon decision 0.1.0
 provisional_id: 085d3312b629fb23c0e48f5e46205d817273c0e5bc2bfb92b4bb081af49c9a29
+prev_hash: 7b6f322add03f6685f1849eeb119af5385d3da086518190126a478cac75b016d
+record_hash: 9867a6e963377853e172478f326bd900c52d24e3baa9f63a934fd40b3ecc9f04
