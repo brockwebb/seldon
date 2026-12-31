@@ -1,0 +1,11 @@
+# red_tests_queued.py on the merged code (seldon/ as at bfd88544; the functions named are unchanged since f0f92bf2), 2026-12-30.
+# Each case ran in its own process.
+passed  test_f01_a_pass_ends_the_block_once_the_carrying_task_has_completed[1]
+FAILED  test_f01_a_pass_ends_the_block_once_the_carrying_task_has_completed[2]
+        AssertionError: nothing launched (0 open, 0 candidate(s), 0 running) ... assert 'blocked' == 'superseded'
+passed  test_f01_a_pass_lets_the_carrying_task_start_before_the_task_it_comes_after_has_ended[1]
+FAILED  test_f01_a_pass_lets_the_carrying_task_start_before_the_task_it_comes_after_has_ended[2]
+        nothing launched (1 open, 1 candidate(s), 0 running)
+        predecessor_unfinished: c2  cc_tasks/sel386_carrier.md, waits on <the blocked task> (blocked)
+FAILED  test_f02_a_task_filed_for_an_owed_part_does_not_end_a_part_another_open_task_carries
+        AssertionError: what it left undone on purpose is done: Part B by review031_other; Part C by review031_other (AD-037-R39)
