@@ -100,6 +100,13 @@ LIVENESS_SETTING = "liveness_check_timeout"
 NEO4J_LIVENESS_CHECK_IDLE_S = 10.0
 
 
+def no_neo4j_password_message() -> str:
+    """What a command says when no Neo4j password is set: which variables to set, and where."""
+    names = " or ".join(p for _, p in NEO4J_CREDENTIAL_ENV_PAIRS)
+    return (f"no Neo4j password is set, so no login was tried: set {names} in the environment or in "
+            f"the project's .env")
+
+
 def _refuse_without_a_password(_address):
     """The driver's address resolver when no password is set (SEL-371): it raises, so no login is ever sent.
 
@@ -115,9 +122,7 @@ def _refuse_without_a_password(_address):
         def is_retryable(self) -> bool:
             return False
 
-    names = " or ".join(p for _, p in NEO4J_CREDENTIAL_ENV_PAIRS)
-    raise Neo4jPasswordUnset(f"no Neo4j password is set, so no login was tried: set {names} in the environment or in "
-                             f"the project's .env")
+    raise Neo4jPasswordUnset(no_neo4j_password_message())
 
 
 def get_neo4j_driver(config: dict):

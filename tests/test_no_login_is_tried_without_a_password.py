@@ -4,7 +4,8 @@
 
 `get_neo4j_driver` offered the word `password` when none was set. Three wrong logins lock Neo4j for every process on
 the machine for 5 s (SEL-363). Now the first use of the graph raises, naming the variables to set, as a graph that
-cannot be reached raises on its first use, so a caller that warns and goes on still does.
+cannot be reached raises on its first use, so a caller that warns and goes on still does. SEL-383: `seldon ontology` and
+`seldon init`, which made a driver of their own with the same default, use that one.
 
 No test here reaches the live server: `GraphDatabase.driver` is a stand-in, or the address is a listener this file owns.
 """
@@ -14,9 +15,14 @@ import socket
 from unittest.mock import patch
 
 import pytest
+from click.testing import CliRunner
+from neo4j import GraphDatabase
 from neo4j.exceptions import ServiceUnavailable
 
 from seldon.commands import dispatch as S
+from seldon.commands.init import init_command
+from seldon.commands.ontology import _get_neo4j_driver as _ontology_driver
+from seldon.commands.ontology import ontology_group
 from seldon.config import NEO4J_CREDENTIAL_ENV_PAIRS, get_neo4j_driver
 from seldon.core import dispatch as D
 from seldon.core.events import read_events
@@ -89,3 +95,46 @@ def test_a_dispatch_pass_refuses_as_it_does_when_neo4j_is_down(no_credentials, t
     (refused,) = [e["payload"] for e in read_events(p) if e["event_type"] == D.EVENT_REFUSED]
     assert refused["reason"] == "database_unavailable"
     assert "NEO4J_PASSWORD" in refused["error"]
+
+
+@pytest.fixture
+def offered(no_credentials, monkeypatch):
+    """Every login a command offers (SEL-383). The driver is the real one, given an address nothing listens on, and no
+    `.env` is loaded: `ontology ingest` would find this checkout's."""
+    monkeypatch.setenv("NEO4J_URI", NO_NEO4J)
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: False)
+    with patch("neo4j.GraphDatabase.driver", wraps=GraphDatabase.driver) as driver:
+        yield lambda: [(c.args[0], c.kwargs["auth"]) for c in driver.call_args_list]
+
+
+@pytest.mark.parametrize("args", [
+    ["ingest"], ["ingest", "--dry-run"], ["sync"], ["sync", "--dry-run"], ["sync", "--all"], ["list"],
+    ["list", "--master"],
+], ids=" ".join)
+def test_an_ontology_command_ends_with_the_variables_to_set(offered, tmp_path, monkeypatch, args):
+    (tmp_path / "seldon.yaml").write_text(f"neo4j: {{uri: '{NO_NEO4J}', database: d}}\n")
+    monkeypatch.chdir(tmp_path)
+    done = CliRunner().invoke(ontology_group, args)
+    assert [auth for _, auth in offered() if auth] == [], "a login was made up"
+    assert done.exit_code == 1 and isinstance(done.exception, SystemExit), repr(done.exception)
+    (said,) = [line for line in done.output.splitlines() if line.startswith("Error: ")]
+    for name in PASSWORD_VARIABLES:
+        assert name in said
+
+
+def test_init_goes_on_and_its_warning_names_the_variables_to_set(offered, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    done = CliRunner().invoke(init_command, ["no-password-probe"])
+    assert offered() == [(NO_NEO4J, None)], "a login was made up, or the address is not init's own"
+    assert done.exit_code == 0, done.output
+    (warning,) = [line for line in done.output.splitlines() if "Neo4j setup failed" in line]
+    for name in PASSWORD_VARIABLES:
+        assert name in warning
+    assert (tmp_path / "seldon.yaml").is_file()
+    assert "# NEO4J_PASSWORD=\n" in (tmp_path / ".env").read_text(), "the .env it writes suggests a password"
+
+
+def test_an_ontology_command_takes_its_address_from_the_environment(offered, monkeypatch):
+    monkeypatch.setenv(PASSWORD_VARIABLES[0], "given")
+    _ontology_driver().close()
+    assert offered() == [(NO_NEO4J, ("neo4j", "given"))]

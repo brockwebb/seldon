@@ -1,0 +1,60 @@
+FF.F.FF.F.FF...                                                          [100%]
+=================================== FAILURES ===================================
+E   AssertionError: a login was made up
+    assert [('neo4j', 'password')] == []
+
+      Left contains one more item: ('neo4j', 'password')
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/quizzical-painting-hippo/tests/test_no_login_is_tried_without_a_password.py:118: AssertionError: a login was made up
+E   AssertionError: a login was made up
+    assert [('neo4j', 'password')] == []
+
+      Left contains one more item: ('neo4j', 'password')
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/quizzical-painting-hippo/tests/test_no_login_is_tried_without_a_password.py:118: AssertionError: a login was made up
+E   AssertionError: a login was made up, or the address is not init's own
+    assert [('bolt://127... 'password'))] == [('bolt://127.0.0.1:1', None)]
+
+      At index 0 diff: ('bolt://127.0.0.1:1', ('neo4j', 'password')) != ('bolt://127.0.0.1:1', None)
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/quizzical-painting-hippo/tests/test_no_login_is_tried_without_a_password.py:128: AssertionError: a login was made up, or the address is not init's own
+E   AssertionError: a login was made up
+    assert [('neo4j', 'password')] == []
+
+      Left contains one more item: ('neo4j', 'password')
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/quizzical-painting-hippo/tests/test_no_login_is_tried_without_a_password.py:118: AssertionError: a login was made up
+E   AssertionError: a login was made up
+    assert [('neo4j', 'password')] == []
+
+      Left contains one more item: ('neo4j', 'password')
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/quizzical-painting-hippo/tests/test_no_login_is_tried_without_a_password.py:118: AssertionError: a login was made up
+E   AssertionError: a login was made up
+    assert [('neo4j', 'password')] == []
+
+      Left contains one more item: ('neo4j', 'password')
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/quizzical-painting-hippo/tests/test_no_login_is_tried_without_a_password.py:118: AssertionError: a login was made up
+E   AssertionError: a login was made up
+    assert [('neo4j', 'password')] == []
+
+      Left contains one more item: ('neo4j', 'password')
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/quizzical-painting-hippo/tests/test_no_login_is_tried_without_a_password.py:118: AssertionError: a login was made up
+E   AssertionError: a login was made up
+    assert [('neo4j', 'password')] == []
+
+      Left contains one more item: ('neo4j', 'password')
+      Use -v to get more diff
+/Users/brock/GitHub/seldon/.claude/worktrees/quizzical-painting-hippo/tests/test_no_login_is_tried_without_a_password.py:118: AssertionError: a login was made up
+=========================== short test summary info ============================
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_an_ontology_command_ends_with_the_variables_to_set[ingest --dry-run]
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_an_ontology_command_ends_with_the_variables_to_set[sync]
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_init_goes_on_and_its_warning_names_the_variables_to_set
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_an_ontology_command_ends_with_the_variables_to_set[list]
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_an_ontology_command_ends_with_the_variables_to_set[sync --dry-run]
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_an_ontology_command_ends_with_the_variables_to_set[sync --all]
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_an_ontology_command_ends_with_the_variables_to_set[ingest]
+FAILED tests/test_no_login_is_tried_without_a_password.py::test_an_ontology_command_ends_with_the_variables_to_set[list --master]
+8 failed, 7 passed in 8.00s

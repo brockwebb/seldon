@@ -23,7 +23,12 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 import click
 
-from seldon.config import ONTOLOGY_MASTER_DB
+from seldon.config import (
+    ONTOLOGY_MASTER_DB,
+    get_neo4j_driver,
+    no_neo4j_password_message,
+    resolve_neo4j_credentials,
+)
 from seldon.core.events import append_event, make_event
 from seldon.core.projects import DEFAULT_SCAN_DEPTH
 from seldon.core.graph import create_indexes
@@ -105,26 +110,19 @@ def _term_content_hash(term) -> str:
 
 
 def _get_neo4j_driver():
-    """Create a Neo4j driver using env var credentials.
+    """The driver `seldon.config.get_neo4j_driver` makes, at the address in ``NEO4J_URI``.
 
-    Does not require a project config -- credentials always come from
-    environment variables (NEO4J_USERNAME/NEO4J_PASSWORD).
+    Does not require a project config: the master database belongs to no project,
+    so address and credentials both come from the environment.
+
+    Raises:
+        click.ClickException: no password is set. The shared driver would raise
+            on its first use; here nothing goes on without the graph, so the
+            command ends at once with the variables to set (SEL-383).
     """
-    from neo4j import GraphDatabase
-
-    uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-    username = os.getenv("NEO4J_USERNAME") or os.getenv("NEO4J_USER") or "neo4j"
-    password = os.getenv("NEO4J_PASSWORD") or os.getenv("NEO4J_PASS") or "password"
-
-    extra_kwargs = {}
-    try:
-        from neo4j import NotificationMinimumSeverity
-        extra_kwargs["notifications_min_severity"] = NotificationMinimumSeverity.OFF
-        extra_kwargs["warn_notification_severity"] = NotificationMinimumSeverity.OFF
-    except ImportError:
-        pass
-
-    return GraphDatabase.driver(uri, auth=(username, password), **extra_kwargs)
+    if not resolve_neo4j_credentials()[1]:
+        raise click.ClickException(no_neo4j_password_message())
+    return get_neo4j_driver({"neo4j": {"uri": os.getenv("NEO4J_URI", "bolt://localhost:7687")}})
 
 
 def _ensure_master_db(driver) -> None:

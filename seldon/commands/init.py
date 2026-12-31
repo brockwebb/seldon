@@ -8,7 +8,7 @@ from typing import Any, Dict
 import click
 import yaml
 
-from seldon.config import slugify
+from seldon.config import get_neo4j_driver, slugify
 from seldon.core import tracked_dirs
 from seldon.core.graph import create_indexes
 from seldon.core.handoff import (
@@ -168,7 +168,6 @@ def initialize_project(
             without `force`; each is reported on stderr first.
     """
     from dotenv import load_dotenv
-    from neo4j import GraphDatabase
 
     project_dir = Path(project_dir)
     load_dotenv(project_dir / ".env", override=False)
@@ -253,7 +252,7 @@ def initialize_project(
         env_file.write_text(
             "# Neo4j credentials\n"
             "# NEO4J_USERNAME=neo4j\n"
-            "# NEO4J_PASSWORD=password\n"
+            "# NEO4J_PASSWORD=\n"
         )
 
     # 5. .gitignore: credentials out, records in (AD-039). The stanza tracks cc_tasks/ and
@@ -270,21 +269,11 @@ def initialize_project(
         gitignore_findings = []
 
     # 6. Connect to Neo4j and set up project database
-    uri = neo4j_uri
-    username = os.getenv("NEO4J_USERNAME") or os.getenv("NEO4J_USER") or "neo4j"
-    password = os.getenv("NEO4J_PASSWORD") or os.getenv("NEO4J_PASS") or "password"
-
     ontology_status = None
     seeded_count = 0
     try:
-        extra_kwargs = {}
-        try:
-            from neo4j import NotificationMinimumSeverity
-            extra_kwargs["notifications_min_severity"] = NotificationMinimumSeverity.OFF
-            extra_kwargs["warn_notification_severity"] = NotificationMinimumSeverity.OFF
-        except ImportError:
-            pass
-        driver = GraphDatabase.driver(uri, auth=(username, password), **extra_kwargs)
+        # With no password set, the first use below raises, naming the variables to set (SEL-383).
+        driver = get_neo4j_driver({"neo4j": {"uri": neo4j_uri}})
 
         with driver.session(database="system") as session:
             session.run(f"CREATE DATABASE `{database}` IF NOT EXISTS WAIT")

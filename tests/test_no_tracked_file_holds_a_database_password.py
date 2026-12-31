@@ -37,8 +37,6 @@ PLACEHOLDERS = {
     "docs/evidence/sec001/dry_run/config_after.json": {"<redacted>"},
     "docs/plans/2026-03-14-seldon-core-engine-neo4j.md": {"password"},
     "governed/ledger/events.jsonl": {WRONG_ON_PURPOSE},
-    "seldon/commands/init.py": {"password"},
-    "seldon/commands/ontology.py": {"password"},
     "tests/test_artifacts.py": {"password"},
     "tests/test_env_var_fallback.py": {"primary_pass", "fallback_pass"},
     "tests/test_impact.py": {"password"},
