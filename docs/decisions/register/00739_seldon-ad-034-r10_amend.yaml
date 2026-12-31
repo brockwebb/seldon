@@ -1,3 +1,4 @@
+seq: 739
 event: amend
 id: seldon:AD-034-R10
 date: '2026-12-30'
@@ -12,3 +13,5 @@ amendment:
   text: 'A kept task that has no check: line, whose session''s last Stop gate failed on the scoped gate alone, passes the regate and goes to the merge round, which runs that gate.'
 written_by: seldon decision 0.1.0
 provisional_id: 885caa36cfc93c1d1de53ebc2ce3b934469a41c5f365ff9ebb1fb9532d4da912
+prev_hash: 27effd77ce98fee01f23f11c2f4bb1945a6596238cf0e3a115f9baea00b2afb2
+record_hash: 7b6f322add03f6685f1849eeb119af5385d3da086518190126a478cac75b016d

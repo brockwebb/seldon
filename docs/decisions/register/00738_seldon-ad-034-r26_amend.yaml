@@ -1,3 +1,4 @@
+seq: 738
 event: amend
 id: seldon:AD-034-R26
 date: '2026-12-30'
@@ -12,3 +13,5 @@ amendment:
   text: 'A kept branch''s regate of its check: lines is no evidence when the session''s last Stop gate ran the project''s scoped gate and it did not pass; the round then runs its own gate, and a red there is classed (AD-034-R42).'
 written_by: seldon decision 0.1.0
 provisional_id: 0be1eb9f45cbf4f8c4d08afc6ad9ee67a6f39bb1cf881113607c47dff4368839
+prev_hash: 219e5593d0c9b7270dda0516e888588f0e6d27a3546b124dbe5149fed6c7f6b9
+record_hash: 27effd77ce98fee01f23f11c2f4bb1945a6596238cf0e3a115f9baea00b2afb2

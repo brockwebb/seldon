@@ -1,3 +1,4 @@
+seq: 737
 event: amend
 id: seldon:AD-034-R11
 date: '2026-12-30'
@@ -12,3 +13,5 @@ amendment:
   text: A session is also let go with verdict no_progress when two consecutive refused rounds ran the same rows with the same ends (part, command, outcome, exit; for the scoped gate, the files that failed, or its masked output when it names none), on one commit, in a tree read as clean both times, whatever the checks printed. The round's record holds that commit and the rows' fingerprint. A round with uncommitted files, or one whose commit cannot be read, is compared by its output alone.
 written_by: seldon decision 0.1.0
 provisional_id: 288fe54dbec98f676b916ff9bdb108637f9b44fc5b257f6a3e1ce9c4a4218b85
+prev_hash: bfca0f9649efaf878d4ffb81a68aa8e68eff909ab00f24480721e6e81a99279a
+record_hash: 219e5593d0c9b7270dda0516e888588f0e6d27a3546b124dbe5149fed6c7f6b9
