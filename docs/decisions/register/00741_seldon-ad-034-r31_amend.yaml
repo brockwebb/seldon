@@ -1,3 +1,4 @@
+seq: 741
 event: amend
 id: seldon:AD-034-R31
 date: '2026-12-31'
@@ -12,3 +13,5 @@ amendment:
   text: 'A test file that a recorded gate of this branch failed on, and that no later gate of this branch has run and passed, is a candidate of every plan of the branch while it exists in the tree, whatever the gates of other branches did between. It has the place Amendment 62.1 gives a last failure: first inside the budget, and a cause in `owed` when it is left out. What shows that a file was run and passed is a passing gate that ran tests and lists it, a passing full gate, or, for a gate that was red, the rows its runner wrote. A scheduled run and a run of a red''s files alone neither open nor answer one. A branch is known by its name; a checkout on no branch has none. The files that failed in the project''s last recorded gate of a change are candidates as before.'
 written_by: seldon decision 0.1.0
 provisional_id: 67a7f4e9d49353033a04d60f1d8412f013a000b61a0cc79c658f63454aa916a1
+prev_hash: 9867a6e963377853e172478f326bd900c52d24e3baa9f63a934fd40b3ecc9f04
+record_hash: c18f9dba6b894c6faf4ff59c657eacf9bda2203dae5b9e01e2b163d9f913007c
