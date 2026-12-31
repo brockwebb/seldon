@@ -38,4 +38,9 @@ The whole suite was not run. The new tests use an address nothing listens on, so
 
 `tests/test_no_tracked_file_holds_a_database_password.py`: its list allowed the word `password` in `init.py` and `ontology.py`. Both entries are removed, so writing it in again fails that test.
 
+`tests/test_sel290_a_failed_record_a_refused_claim_and_a_dead_supervisor.py`: the Stop gate failed on `test_a_reap_a_later_tick_returns_still_ends_the_session[recorded]` and refused this session once.
+- **Cause:** a fault in the test, not in this change. Every session in the file had the id `child-290`. Since SEL-364 a reap stops every process on the machine that carries the session's id, so a case in one gate worker stopped the session of a case in another. Real session ids are unique, so the dispatcher's code is right.
+- **Shown:** three copies of the test at once, before the fix: 2 of 3 failed the same way (the session ended by SIGTERM with no reap of its own).
+- **Fix:** each session gets an id of its own. Three copies at once, with the file's other tests that share the helper: 3 of 3 passed. The file's remaining 31 tests pass.
+
 **AI use:** a Claude session did this work and wrote this RESULT. No person has reviewed it.

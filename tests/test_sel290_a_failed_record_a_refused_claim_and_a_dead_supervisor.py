@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import signal
 import sys
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -56,6 +57,11 @@ SESSION = ("import pathlib, sys, time\nend = time.monotonic() + 60\n"
            "    if time.monotonic() > end: sys.exit(9)\n")
 
 
+def _child() -> str:
+    """A session id of the test's own: a reap stops every process that carries the id, another gate worker's too."""
+    return f"child-290-{uuid.uuid4()}"
+
+
 def _locked_out(*_a, **_k):
     raise StoreLockTimeout("the event store is locked")
 
@@ -84,7 +90,7 @@ def _run_beside(p, tmp_path, inspector):
             go.write_text("", encoding="utf-8")
         return inspector()
     log = tmp_path / "s.log"
-    code = S._run([sys.executable, "-c", SESSION, str(go)], p, log, "child-290", inspector=tick, inspect_every_s=0.2)
+    code = S._run([sys.executable, "-c", SESSION, str(go)], p, log, _child(), inspector=tick, inspect_every_s=0.2)
     return code, log.read_text(encoding="utf-8"), calls
 
 
@@ -123,7 +129,7 @@ def test_a_reap_a_later_tick_returns_still_ends_the_session(tmp_path, recorded):
         if not recorded:
             _locked_out()
     log = tmp_path / "s.log"
-    code = S._run([sys.executable, "-c", SESSION, str(tmp_path / "never")], p, log, "child-290", inspector=inspector,
+    code = S._run([sys.executable, "-c", SESSION, str(tmp_path / "never")], p, log, _child(), inspector=inspector,
                   inspect_every_s=0.2, on_reap=on_reap)
     assert code == -signal.SIGTERM and reaps == ["SIGTERM"] and len(ticks) == 2
     assert f"EXIT={code}" in log.read_text(encoding="utf-8"), "the finish reads how the session ended"
