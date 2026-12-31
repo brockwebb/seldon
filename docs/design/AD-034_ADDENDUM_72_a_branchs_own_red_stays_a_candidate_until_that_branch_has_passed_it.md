@@ -28,7 +28,7 @@ the branch had been blocked on. No red reached main by it.
   Microsoft's implementation. *Followed:* a red stays selected until it has passed. R31's "last gate" was a stand-in for that, and it is only right
   with one change at a time.
 - **Elbaum, Rothermel and Penix 2014** (`elbaum2014cirts`, factory's held copy, as ADDENDUM 62 quotes it): what failed within a window is chosen,
-  and "a later pass does not take it out". *Departed from in one point:* this branch's own pass does take a file out of this rule. Their window is
+  and, as that addendum reads them, a later pass does not take it out. *Departed from in one point:* this branch's own pass does take a file out of this rule. Their window is
   still applied beside it, as `failed_within_wf`, but only among files that are candidates already.
 - saved receipt: 74d982383e221aa8
 

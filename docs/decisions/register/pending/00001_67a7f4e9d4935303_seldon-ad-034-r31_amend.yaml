@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R31
+date: '2026-12-31'
+decided_by: cc:SEL-391
+operator_stated: false
+receipts:
+- docs/evidence/own_red_stays_a_candidate/replay.md
+- docs/design/AD-034_ADDENDUM_72_a_branchs_own_red_stays_a_candidate_until_that_branch_has_passed_it.md
+reason: 'SEL-391, factory OODA-682: SEL-387R''s Stop gate was red three times on tests/test_moving.py; another lane''s gate passed, and the fourth round passed without the file on an unrepaired branch. Replay of five stores: ten of 1,516 scoped gates passed that way, eight of them the one re-gate of a branch blocked on main''s red; all ten now run the file, for 216 more test-seconds'
+amendment:
+  clause: amendment 62.3, whose failed test files are candidates of every plan ("the project's last recorded gate")
+  text: 'A test file that a recorded gate of this branch failed on, and that no later gate of this branch has run and passed, is a candidate of every plan of the branch while it exists in the tree, whatever the gates of other branches did between. It has the place Amendment 62.1 gives a last failure: first inside the budget, and a cause in `owed` when it is left out. What shows that a file was run and passed is a passing gate that ran tests and lists it, a passing full gate, or, for a gate that was red, the rows its runner wrote. A scheduled run and a run of a red''s files alone neither open nor answer one. A branch is known by its name; a checkout on no branch has none. The files that failed in the project''s last recorded gate of a change are candidates as before.'
+written_by: seldon decision 0.1.0
+provisional_id: 67a7f4e9d49353033a04d60f1d8412f013a000b61a0cc79c658f63454aa916a1
