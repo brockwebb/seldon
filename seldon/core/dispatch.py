@@ -3126,6 +3126,11 @@ def left_block_reason(task_id: str, readings: list) -> str:
     return f"{BLOCK_REASON_PREFIX}{LEFT_OWED if owed else LEFT_CARRIED}{'; '.join(said)}. {tail}"
 
 
+#: SEL-384: a block of one of these two outcomes whose reason goes on to name the model the vendor refused, as
+#: `dispatch_worktree._finish_unmerged` writes it (SEL-373). Every other outcome has its own answer, refused model or not.
+_REFUSED_MODEL = re.compile(rf"(stop_gate_unpassed|session_failed): {models.UNAVAILABLE}: the vendor refused (\S+)")
+
+
 def held_remedy(task_id: str, reason: str | None, source_file: str | None = None, *, merge_reason: str | None = None,
                 evidence_commands=None) -> str:
     """What clears a block, said in the ring itself so the banner alone is enough to act on (SEL-052).
@@ -3138,7 +3143,12 @@ def held_remedy(task_id: str, reason: str | None, source_file: str | None = None
     SEL-232 Part B (AD-034-R67): `merge_reason` is the merge's own reason, read by the caller from the finish that set
     the block (`finish_merge_reasons`), which the stored reason does not carry. For `ungated` a redrive alone launches
     the same checks against the same main and blocks the same way (DIAG-009 section 4), so the remedy names what
-    clears it; every other `merge_blocked` keeps its remedy."""
+    clears it; every other `merge_blocked` keeps its remedy.
+
+    SEL-384: a session whose model the vendor refused is answered by a usable model and a redrive (AD-035 ADDENDUM 05: a
+    launch never falls back to another). The reason does not say whether the refusal came late, with the RESULT already
+    committed, and a redrive of `stop_gate_unpassed` starts again from main; so that outcome's remedy names the regate
+    of the kept branch too (AD-034-R10)."""
     from seldon.core.returns import RETURN_UNFILED
     short = str(task_id)[:8]
     r = reason or ""
@@ -3156,6 +3166,11 @@ def held_remedy(task_id: str, reason: str | None, source_file: str | None = None
     if r.startswith("merge_blocked"):
         return (f"resolve what its merge_blocked Issue names in the kept worktree, then "
                 f"`seldon dispatch redrive {short}`")
+    if refused := _REFUSED_MODEL.match(r):
+        kept = (f"; if its kept branch already holds the committed RESULT, `seldon dispatch regate {short}` takes that "
+                f"up instead, with no session" if refused[1] == "stop_gate_unpassed" else "")
+        return (f"the vendor refused {refused[2]}, so make a usable model available for the task's role (`seldon models "
+                f"show` names each role's model), then `seldon dispatch redrive {short}`{kept}")
     if r.startswith("stop_gate_unpassed"):
         return f"make the RESULT and its checks pass in the kept worktree, then `seldon dispatch regate {short}`"
     if r.startswith(LEFT_CARRIED):
