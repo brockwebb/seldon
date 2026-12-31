@@ -30,7 +30,7 @@ The report's six findings became five rows. Line numbers are those of `f0f92bf2`
 **Severity changed:** L2-1, major to minor. The task that carries the other Part stays on the queue and still runs; what is wrong is an early end and a
 false reason.
 
-**The reviewer's test files.** `tests/test_moving.py` was red on `main` from the same change (SEL-386). The reviewer did not report it, and
+**A red test the reviewer did not report.** `tests/test_moving.py` was red on `main` from the same change (SEL-386). It is not in the report, and
 SEL-388, filed by factory's check-in, repairs it. It is not a row here.
 
 ## Class
@@ -41,4 +41,11 @@ nothing was fixed here.
 ## Findings
 
 <!-- findings-table:begin -->
+| Id | Severity | Verdict | Class | Location | Finding | Disposition |
+|----|----|----|----|----|----|----|
+| F-01 | major | CONFIRMED | other | `seldon/commands/dispatch_worktree.py:347` | The step that ends a block for Parts left on purpose (AD-037-R39) is called by the serial pass only, so in a project at two lanes, seldon, factory and squiddy among them, such a block never ends. A carrying task that comes after the blocked one is refused `predecessor_unfinished`, so each waits on the other, which is the case the ruling was made for. The held notice says there is nothing to do. The steps before the queue is read are written out by hand in both passes, and SEL-155 found another one missing the same way; the ruling's tests run one lane only. | queued: 2026-12-31_SEL-389_a_pass_at_two_lanes_ends_a_block_for_parts_left_on_purpose_and_a_part |
+| F-02 | minor | CONFIRMED | other | `seldon/commands/dispatch_worktree.py:3999` | When one left Part names an open task and another Part is owed, the block asks for a task with a `**Lands:**` header. When that task completes, it is counted for both Parts: the block ends while the named task is still open, and its lasting reason says that a task did a Part which nothing shows it did. | queued: 2026-12-31_SEL-389_a_pass_at_two_lanes_ends_a_block_for_parts_left_on_purpose_and_a_part |
+| F-03 | minor | CONFIRMED | other | `seldon/commands/ontology.py:117` | With no Neo4j password set, `seldon ontology` and `seldon init` (seldon/commands/init.py:275) still offered the word `password`, which SEL-371 had taken out of the shared driver; three wrong logins lock Neo4j for every process. SEL-383 repaired both after the reviewed commit and before this review ran. | wont_fix: nothing is left to fix: SEL-383 (commit a8b0c6b3, on main) gives both commands the shared driver, which refuses without a password. Shown by tests/test_no_login_is_tried_without_a_password.py::test_an_ontology_command_ends_with_the_variables_to_set and ::test_init_goes_on_and_its_warning_names_the_variables_to_set. |
+| F-04 | minor | CONFIRMED | other | `seldon/core/session_loads.py:129` | When a session's start record has one server row without `source`, the finish records only that error, and an undeclared plugin already found in the readable plugin list is not named. | wont_fix: recorded below the work bar (DN-016): no test was added, because the behaviour is what AD-034-R82 asks: the finish records what loaded, or that it could not be read. The reviewer made the record up and saw no real one with such a row; SEL-379 read 602 real ones and every one has the field. |
+| F-05 | minor | CONFIRMED | other | `seldon/commands/dispatch_worktree.py:3999` | When two Parts are owed with no named task, one task with a `**Lands:**` header ends the block when it completes, whether it did one Part or both; the header names no Part. | wont_fix: recorded below the work bar (DN-016): no test was added, because the behaviour is what AD-037-R39 rules: a Part is also carried by a task given a `lands` edge, and the block's own words ask for a task that does the rest, which is all of it. A header that names Parts would be a new decision. |
 <!-- findings-table:end -->
