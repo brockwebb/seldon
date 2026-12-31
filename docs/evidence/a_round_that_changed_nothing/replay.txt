@@ -1,0 +1,94 @@
+  of which match today 25
+  of which match with counts masked 26
+same gate files, same check outputs 29
+sessions with a consecutive pair 41
+('rows differ', 'tree changed') 3
+('rows differ', 'tree same') 1
+('rows differ', 'tree unread') 2
+('rows same', 'tree changed') 18
+('rows same', 'tree same') 41
+('rows same', 'tree unread') 63
+
+repo | task | session | day | verdicts | first round with same rows and same clean tree | same rows, tree unread | finish | pairs (round, rows same, tree, recorded fp same, today same, counts masked)
+  | arnold | ARN-012_the_open_papers_the_first_two_readings_could_not_fetch_are_fetched_and | 0c2c1521 | 2026-12-25 | BN | None | None | stop_gate_unpassed | no_progress
+      2:r/changed/FTC ['test_analytics_tools_read_what_there_is.py', 'test_approval.py', 'test_conftest_cleanup.py', 'test_device_correction.py', 'test_end_to_end.py', 'test_exercise_joins_and_moves.py', 'test_feedback.py', 'test_models.py', 'test_movement_patterns.py', 'test_muscle_lists_used_exercises.py', 'test_neo4j_knowledge.py', 'test_neo4j_preference.py', 'test_neo4j_rule.py', 'test_neo4j_schema.py', 'test_pipeline_e2e.py', 'test_polar_nights.py', 'test_postgres_corrections.py', 'test_postgres_misc_tables.py', 'test_postgres_rule_proposals.py', 'test_postgres_schema.py', 'test_postgres_uuid_array.py', 'test_proposals_approve_reject.py', 'test_proposals_list_show.py', 'test_seed_review.py']
+  | critical-thinking-ai | CTAI-033R_ctai_033s_release_is_cut_from_its_kept_branch | c63a214b | 2026-11-30 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | critical-thinking-ai | REVIEW-002 | 4cd40833 | 2026-11-30 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | critical-thinking-ai | REVIEW-002 | fcbd1d59 | 2026-11-30 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | critical-thinking-ai | CTAI-033R2_ctai_033_lands_with_its_rebase_conflicts_resolved_and_its_release_is_cut | 311cae21 | 2026-11-30 | BBN | None | 3 | stop_gate_unpassed | no_progress
+      2:-/unread/--- 3:r/unread/FTC []
+  | critical-thinking-ai | CTAI-043R_ctai_043_lands_from_its_kept_branch_and_its_re_parse_is_run_to_the_end | 9a1e70c4 | 2026-11-30 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | critical-thinking-ai | CTAI-043R2_ctai_043r_lands_from_its_kept_branch_its_checks_written_to_run_without_a_shell | 98fb3b7c | 2026-12-01 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | critical-thinking-ai | CTAI-043R3_ctai_043r_lands_from_its_kept_branch_koehler_2002s_manifest_entry_taken_from_main | 387a1600 | 2026-12-01 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | critical-thinking-ai | CTAI-060_the_books_order_of_work_is_written_as_the_first_plan_file_and_its_ready_items_w4_and_w5_are_filed_from_it | c5fd5484 | 2026-12-02 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | factory | FAC-55_the_17_planned_needs_whose_task_has_closed_get_a_disposition_that_is_true_today | 6a69ab4c | 2026-11-27 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | factory | FAC-55R_fac_55s_finished_dispositions_reach_main | 873ca54b | 2026-11-28 | BBP | None | None | merged | pass
+      2:-/unread/--- []
+  | factory | FAC-89R_fac89s_held_rows_are_kept_in_the_primary_and_its_work_lands_from_its_kept_branch | 3b4acdf4 | 2026-11-29 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | factory | FAC-167_fac_strs_077s_disposition_points_at_dn012_and_seldon_sel093 | b74fe498 | 2026-12-02 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | factory | OODA-351_the_coordinators_check_in_found_8_changes_that_need_judgment | f6eac194 | 2026-12-09 | BN | None | None | stop_gate_unpassed | no_progress
+      2:r/changed/FTC []
+* | factory | DIAG-028_why_waiting_queue_factory_keeps_waiting_diagnosed_read_only | 20519714 | 2026-12-14 | BBBBBBBBBBBB | 3 | None | stop_gate_unpassed | block
+      2:r/changed/-TC 3:r/same/-TC 4:r/changed/-TC 5:r/same/-TC 6:r/same/-TC 7:r/same/-TC 8:r/same/-TC 9:r/same/-TC 10:r/same/-TC 11:r/same/-TC 12:r/same/-TC ['test_factory_code_selection_coverage_map.py']
+* | factory | OODA-423_the_coordinators_check_in_found_3_changes_that_need_judgment | 31a1bcc0 | 2026-12-14 | BBBBBBBP | 3 | None | merge_blocked | pass
+      2:r/changed/-TC 3:r/same/-TC 4:r/same/-TC 5:r/same/-TC 6:r/same/-TC 7:-/same/--- ['test_factory_code_selection_coverage_map.py']
+* | factory | OODA-518_the_coordinators_check_in_found_1_changes_that_need_judgment | ea81dd65 | 2026-12-22 | BBBN | 3 | None | stop_gate_unpassed | no_progress
+      2:r/changed/--- 3:r/same/--- 4:r/same/FTC ['test_cost_manager.py']
+  | factory | OODA-526_the_coordinators_check_in_found_1_changes_that_need_judgment | a0d704d1 | 2026-12-22 | BBN | 3 | None | stop_gate_unpassed | no_progress
+      2:r/changed/--- 3:r/same/FTC ['test_fac484_opening_brief_size.py']
+  | factory | OODA-530_the_coordinators_check_in_found_1_changes_that_need_judgment | 7312ea67 | 2026-12-22 | BBN | 3 | None | stop_gate_unpassed | no_progress
+      2:r/changed/--- 3:r/same/FTC ['test_fac179_tool_written_files.py']
+  | factory | OODA-534_the_coordinators_check_in_found_3_changes_that_need_judgment | 81d35056 | 2026-12-22 | BN | 2 | None | session_stopped | no_progress
+      2:r/same/FTC []
+  | factory | OODA-606_the_coordinators_check_in_found_8_changes_that_need_judgment | 09ec13dd | 2026-12-26 | BBN | 3 | None | stop_gate_unpassed | no_progress
+      2:r/changed/--- 3:r/same/FTC ['test_a_repository_that_enters_needs_no_row.py']
+  | factory | FAC-670_the_guidance_on_reading_first_is_given_when_his_message_arrives_and_th | ca79dd14 | 2026-12-26 | BN | None | None | stop_gate_unpassed | no_progress
+      2:r/changed/FTC ['test_a_repository_that_enters_needs_no_row.py']
+  | factory | OODA-614_the_coordinators_check_in_found_8_changes_that_need_judgment | 80080070 | 2026-12-26 | BN | 2 | None | stop_gate_unpassed | no_progress
+      2:r/same/FTC []
+  | icsp_notebook | ICSP-019_the_conflict_stage_runs_for_foia_and_eia_title15_and_v7_30_is_released | a8db62a1 | 2026-12-14 | BBBBBBBBBBBBBBBBBBBBBBBBBBB | None | 2 | session_stopped | block
+      2:r/unread/--- 3:r/unread/--- 4:r/unread/--- 5:r/unread/--- 6:r/unread/--- 7:r/unread/--- 8:r/unread/--- 9:r/unread/--- 10:r/unread/--- 11:r/unread/--- 12:r/unread/--- 13:r/unread/--- 14:r/unread/--- 15:r/unread/--- 16:r/unread/--- 17:r/unread/--- 18:r/unread/--- 19:r/unread/--- 20:r/unread/--- 21:r/unread/--- 22:r/unread/--- 23:r/unread/--- 24:r/unread/--- 25:r/unread/--- 26:r/unread/--- 27:r/unread/--- []
+  | seldon | PA-002_receipts_verify_against_the_release_they_name | 175ab9d7 | 2026-10-20 | BBBBBBBBBBBBBBBBBBBBBB | None | 2 | stop_gate_unpassed | block
+      2:r/unread/--- 3:r/unread/--- 4:r/unread/--- 5:r/unread/--- 6:r/unread/--- 7:r/unread/--- 8:r/unread/--- 9:r/unread/--- 10:r/unread/--- 11:r/unread/--- 12:r/unread/--- 13:r/unread/--- 14:r/unread/--- 15:r/unread/--- 16:r/unread/--- 17:r/unread/--- 18:r/unread/--- 19:r/unread/--- 20:r/unread/--- 21:r/unread/--- 22:r/unread/--- []
+  | seldon | SEL-045R_the_finished_gate_work_reaches_main_on_checks_the_stop_gate_reads | e01b343b | 2026-11-24 | BN | None | 2 | classifier_breaker | no_progress
+      2:r/unread/FTC []
+* | seldon | REVIEW-002_review_2864_changed_lines_of_seldon_code_merged_since_078b80d0 | 4cfb8142 | 2026-11-29 | BBBBP | 4 | None | merged | pass
+      2:r/changed/--C 3:r/changed/-TC 4:r/same/-TC ['test_dispatch_parallel.py']
+  | seldon | REVIEW-008_review_2164_changed_lines_of_seldon_code_merged_since_4d5691aa | 2a04e033 | 2026-12-02 | BN | None | None | stop_gate_unpassed | no_progress
+      2:r/changed/FTC []
+  | seldon | DIAG-001_why_idle_slot_exclusive_keeps_waiting_diagnosed_read_only | ee4eafc1 | 2026-12-03 | BBBN | 4 | None | stop_gate_unpassed | no_progress
+      2:-/changed/--- 3:-/changed/--- 4:r/same/FTC ['test_friction001_registration_premises.py']
+  | seldon | DIAG-002_why_queue_not_moving_keeps_waiting_diagnosed_read_only | f20025c9 | 2026-12-03 | BN | None | None | stop_gate_unpassed | no_progress
+      2:r/changed/FTC []
+  | seldon | SEL-182R_before_merge_the_gate_runs_only_what_elbaum_2014_runs_there_and_the_scheduled_run_on_main_runs_everything | e1a09149 | 2026-12-08 | BN | None | None | stop_gate_unpassed | no_progress
+      2:r/changed/FTC []
+  | seldon | REVIEW-031_review_971_changed_lines_of_seldon_code_merged_since_0b969748 | 2af3aed5 | 2026-12-31 | BN | None | None | stop_gate_unpassed | no_progress
+      2:r/changed/FTC ['test_moving.py']
+* | seldon | SEL-387R_sel_387_s_finished_repair_lands_from_its_kept_branch | 4ffff275 | 2026-12-31 | BBBP | 3 | None | merged | pass
+      2:r/changed/--- 3:r/same/--- ['test_moving.py']
+  | squiddy | REVIEW-006 | 85d961e9 | 2026-12-01 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | squiddy | REVIEW-006 | 100a1ee6 | 2026-12-01 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | squiddy | SQ-178_sq174s_relocation_runs_on_the_library_the_archive_root_is_declared_858_recorded_text_paths_are_switched_inside_a_release_and_the_release_is_cut_and_validated | 65181ef9 | 2026-12-03 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | squiddy | SQ-186R_sq186_lands_from_its_kept_branch_its_merge_blocked_by_an_edit_of_its_task_file_on_main | a13c9011 | 2026-12-05 | BN | None | 2 | stop_gate_unpassed | no_progress
+      2:r/unread/FTC []
+  | squiddy | SQ-265_the_library_admits_its_188_cited_works_that_carry_an_identifier_labelled_where_nothing_confirms_them | 98067546 | 2026-12-25 | BN | 2 | None | stop_gate_unpassed | no_progress
+      2:r/same/FTC []
+* | squiddy | REVIEW-015 | 6b67c507 | 2026-12-25 | BBBBBBBBBB | 3 | None | stop_gate_unpassed | block
+      2:r/changed/--- 3:r/same/--- 4:r/same/--- 5:r/same/--- 6:r/same/--- 7:r/same/--- 8:r/same/--- 9:r/same/--- 10:r/same/--- []
+  | squiddy | REVIEW-015 | 87ec6d6f | 2026-12-25 | BN | 2 | None | stop_gate_unpassed | no_progress
+      2:r/same/FTC []
+* | squiddy | SQ-318_filing_60c90e20_is_answered_squiddy_s_own_copy_of_emit_py_keeps_a_gove | ed578dc3 | 2026-12-29 | BBBBBBBBBB | 3 | None | stop_gate_unpassed | block
+      2:-/changed/--- 3:r/same/--- 4:r/same/--- 5:r/same/--- 6:r/same/--- 7:r/same/--- 8:r/same/--- 9:r/same/--- 10:r/same/--- []
