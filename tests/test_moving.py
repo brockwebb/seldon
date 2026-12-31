@@ -6,6 +6,7 @@ count. The fake graph here is a driver whose sessions return fixed rows, so no N
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -62,7 +63,10 @@ class _FakeSession:
         return False
 
     def run(self, query, **params):
-        return _FakeResult(self.rows)
+        # A real row carries every list the query collects, empty when nothing matched. The names are read from the
+        # query, so a new column (SEL-097's `writes_with`, SEL-386's `carries`) needs no change here.
+        lists = re.findall(r"collect\([^()]*\)\s+AS\s+(\w+)", query)
+        return _FakeResult({**{name: [] for name in lists}, **r} for r in self.rows)
 
 
 class _FakeDriver:
@@ -159,8 +163,7 @@ def test_tasks_leaves_future_out_unless_asked(monkeypatch):
     """`_tasks` feeds every count and log line of a pass; a FUTURE row never reaches them. The
     registration commit asks for it, so a FUTURE task file is still committed."""
     from seldon.commands import dispatch as S
-    # The query's row shape: SEL-097 added `writes_with` (AD-034-R48), returned on every row, empty with no edge.
-    rows = [dict(r, predecessors=[], writes_with=[]) for r in ROWS if r["state"] in D.DISPATCHABLE_STATES]
+    rows = [r for r in ROWS if r["state"] in D.DISPATCHABLE_STATES]
     driver = _FakeDriver(rows)
     assert [r["artifact_id"] for r in S._tasks(driver, "fake")] == ["t03", "t04", "t06"]
     assert [r["artifact_id"] for r in S._tasks(driver, "fake", include_future=True)] == [
