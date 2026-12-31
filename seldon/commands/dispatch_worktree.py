@@ -69,8 +69,8 @@ from seldon.core.artifacts import (StateMoved, create_artifact, create_link, pla
                                    update_artifact, walk_to_completed)
 # SEL-328: the reading of a deferred Stop gate is `completion_gate`'s, so that R41 judges a recorded merge by the round's
 # own definition.
-from seldon.core.completion_gate import (DEFERRED_TO_MERGE_ROUND, deferred_full_tier, ruled_short,  # noqa: F401
-                                         stop_gate_record)
+from seldon.core.completion_gate import (DEFERRED_TO_MERGE_ROUND, deferred_full_tier,  # noqa: F401
+                                         only_the_scoped_gate_failed, ruled_short, stop_gate_record)
 
 #: Appended to the CC dispatch line for a worktree session. The protocol's own sentence stays
 #: verbatim (`S.DISPATCH_LINE`); this says what differs when the session is not alone. It is
@@ -5521,7 +5521,8 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
     branch onto main in its worktree, run every `check:` line of the task in that tree with AD-037-R14's path, and
     record `dispatch_regated`. On pass, walk the task `blocked -> in_progress` and hand the branch to `_merge`, which
     re-gates when main changed a file it changed, fast-forwards, completes and sweeps, or blocks it again with a
-    `merge_blocked` Issue. On fail the task stays blocked with the failing checks quoted, and the pass does not run
+    `merge_blocked` Issue. The checks are not that round's evidence when the session's scoped gate was red
+    (`completion_gate.scoped_gate_red`, SEL-392): the round then runs its own gate. On fail the task stays blocked with the failing checks quoted, and the pass does not run
     the same reading again (`_regate_unchanged`); an explicit `task_id` always runs, also over a hold a person set, which
     the pass leaves alone (`redrive.held_by_hand`). Called with the pass lease held and no session in flight. Returns the `dispatch_regated` payloads.
 
@@ -5570,11 +5571,15 @@ def regate(project_dir, config, driver, database, domain_config, session_id, cfg
                     text = (wt / fin["source_file"]).read_text(encoding="utf-8", errors="surrogateescape")
                     res = run_task_checks(project_dir, cfg, wt, branch, text, run=run,
                                           emit=lambda t, p: S._emit(project_dir, session_id, t, p), task_id=tid)
-                    record.update(outcome="pass" if res["passed"] else "fail", checks=res["checks"],
+                    # SEL-392: a task with no `check:` line whose session failed on the scoped gate alone goes to the
+                    # merge round, which runs that gate and classes a red; `no_checks` would leave it to a person.
+                    ok = res["passed"] or (not res["checks"] and only_the_scoped_gate_failed(
+                        stop_gate_record(read_events(project_dir), fin)))
+                    record.update(outcome="pass" if ok else "fail", checks=res["checks"],
                                   failed=[{"command": r["command"], "part": r["part"], "outcome": r["outcome"],
                                            "exit": r.get("exit"), "tail": (r.get("tail") or "")[-300:]}
                                           for r in res["failed"]],
-                                  reason=None if res["passed"] else ("no_checks" if not res["checks"] else "check_failed"))
+                                  reason=None if ok else ("no_checks" if not res["checks"] else "check_failed"))
         except Exception as exc:                                        # noqa: BLE001
             error = _error_text(exc)
             record.update(outcome="fail", reason=REGATE_UNREADABLE, error=error, error_type=type(exc).__name__,

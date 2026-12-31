@@ -2157,6 +2157,49 @@ def round_fingerprint(parts: list, volatile: list | tuple | None = None, tail_ch
     return hashlib.sha256(json.dumps(rows).encode("utf-8")).hexdigest()
 
 
+#: `no_progress.by` of a round let go because it changed nothing, though its checks printed something else (SEL-392).
+BY_UNCHANGED_TREE = "unchanged_tree"
+#: The rounds' rows whose `tail` the gate itself wrote (it names paths, commits or a header): no command's output, so a
+#: difference in one is a difference in the work. The scoped gate's row is read by its failed files instead.
+_OWN_WORDS = ("sections", "tree", "answers", "merges")
+
+
+def rows_fingerprint(parts: list, gate: dict | None, volatile: list | tuple, tail_chars: int) -> str:
+    """SEL-392 (AD-034-R11 as amended, filing de071b38): sha256 over which rows a Stop round ran and how each ended,
+    without what a check printed: part, command, outcome and exit. A random temp root, a shuffled test order or another
+    count of passed tests changes `round_fingerprint` on every run and leaves this one as it was.
+
+    Every row is in it, not the failing ones alone, so a Part recorded since the last round is seen as progress though
+    the tree does not show it. The scoped gate's row is its failed files: its command holds the plan's own counts, which
+    the budget changes from run to run (SEL-387R). A red gate that names no file (a crash, a timeout) is not known to be
+    the same failure twice, so its masked tail stands in, as it does in `round_fingerprint`."""
+    rows = []
+    for part in parts:
+        name = part["part"] or ""
+        rows.append([name, "", None, None, None])
+        for r in part["checks"]:
+            if name == "gate":
+                files = sorted((gate or {}).get("failed_files") or [])
+                said = files if files or r.get("outcome") == "pass" else tail_fingerprint(r.get("tail"), volatile,
+                                                                                          tail_chars)
+                rows.append([name, "", (gate or {}).get("outcome"), r.get("exit"), said])
+            else:
+                rows.append([name, r.get("command") or "", r.get("outcome"), r.get("exit"),
+                             r.get("tail") if name in _OWN_WORDS else None])
+    return hashlib.sha256(json.dumps(sorted(rows, key=json.dumps)).encode("utf-8")).hexdigest()
+
+
+def changed_nothing(before: dict, now: dict) -> bool:
+    """SEL-392: whether the refused round `now` ended as `before` did on a tree the session has not changed since.
+
+    Unchanged is one commit in a tree read as clean both times (`dirt` is an empty list): a commit does not say what an
+    uncommitted file holds, so with one the rounds are compared by their output alone. So are a round an earlier release
+    recorded, which holds no commit, and a tree that is no repository."""
+    return (bool(now.get("commit")) and before.get("commit") == now["commit"]
+            and before.get("dirt") == [] and now.get("dirt") == []
+            and before.get("rows_fingerprint") == now["rows_fingerprint"])
+
+
 def answers_section_reading(project_dir: Path, task_text: str, cwd: Path, source_file: str,
                             task_id: str) -> dict:
     """SEL-124 (AD-036 ADDENDUM 25): whether an answering session's RESULT, in its own tree, holds the `## For
@@ -2285,6 +2328,10 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
       n]}`). LOOP-001 Part A (AD-034 ADDENDUM 04): each refused Stop is a round, a round that repeats its
       predecessor carried no new information, and there is no count and no cap; the finish reads the verdict as
       `stop_gate_unpassed`, so the branch is not merged. The CLI's own refusal cap stays as the backstop.
+    * a check fails, this round's rows ended as the previous refused round's did, and the session has committed nothing
+      since in a clean tree (`changed_nothing`, SEL-392): the same verdict, with `by: unchanged_tree`. What the checks
+      printed does not matter: for a check that shuffles its tests or prints a random path no two outputs are alike.
+      The record holds `commit`, the tree's HEAD, and `rows_fingerprint`.
 
     A check that could not run (`unrunnable`) never blocks: a defective command would hold the session forever.
     The milestone station opens its huddle from this record. Prior art: Claude Code's Stop hook as a completion
@@ -2338,6 +2385,7 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
     """
     from seldon.core import removed_tests as RT
     from seldon.core.dispatch import spend_tokens, parse_headers, HEADER_SPEND
+    from seldon.core.worktree import rev
 
     lp = launch["payload"]
     task_id = lp["task_id"]
@@ -2437,24 +2485,30 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
              and (e.get("payload") or {}).get("child_session_id") == lp.get("child_session_id")]
     refused = [g for g in prior if g.get("verdict") == "block"]
     fingerprint = round_fingerprint(rounds, scfg["no_progress_volatile"], scfg["no_progress_tail_chars"])
+    did = {"commit": rev(Path(cwd), "HEAD"), "dirt": sorted(dirt)[:20] if dirt is not None else None,
+           "rows_fingerprint": rows_fingerprint(rounds, gate, scfg["no_progress_volatile"],
+                                                scfg["no_progress_tail_chars"])}
     rnd, no_progress = len(refused) + 1, None
-    if verdict == "block" and prior and prior[-1].get("verdict") == "block" \
-            and prior[-1].get("fingerprint") == fingerprint:
-        verdict = "no_progress"
-        no_progress = {"rounds": [prior[-1].get("round") or len(refused), rnd]}
+    if verdict == "block" and prior and prior[-1].get("verdict") == "block":
+        same_output = prior[-1].get("fingerprint") == fingerprint
+        if same_output or changed_nothing(prior[-1], did):
+            verdict = "no_progress"
+            no_progress = {"rounds": [prior[-1].get("round") or len(refused), rnd],
+                           **({} if same_output else {"by": BY_UNCHANGED_TREE})}
     record = {"task_id": task_id, "child_session_id": lp.get("child_session_id"), "cwd": str(cwd), "branch": branch,
               # AD-037 ADDENDUM 02: what a check's `seldon` and `pytest` ran as, and the tree they imported; the
               # project's declared interpreter when it declares one (AD-037-R15).
               "interpreter": scfg.get("interpreter") or sys.executable, "path": tree_path(Path(cwd), dict(os.environ)),
               "parts": parts, "failed": [f["command"] for f in failed], "tokens": tokens,
               "look_at": limit["ceiling"], "verdict": verdict, "stop_hook_active": bool(stop_hook_active),
-              "round": rnd, "fingerprint": fingerprint}
+              "round": rnd, "fingerprint": fingerprint, "commit": did["commit"],
+              "rows_fingerprint": did["rows_fingerprint"]}
     if "ceiling_absent" in limit:
         record["ceiling_absent"] = limit["ceiling_absent"]
     if gate is not None:
         record["gate"] = gate
     if dirt is not None:
-        record["dirt"] = sorted(dirt)[:20]
+        record["dirt"] = did["dirt"]
         record["dirt_before"] = (dirt_before or [])[:20]
         record["dirt_by_check"] = [{**w, "paths": w["paths"][:20]} for w in by_check]
     if answers is not None and answers["outcome"] != "skip":
@@ -2487,9 +2541,10 @@ def stop_gate(project_dir: Path, launch: dict, events: list, scfg: dict, cwd: Pa
                              for f in failed)
                   + (f" Merge commits: {merge_commit_refusal(merges, main or 'main')}." if merges else "")
                   + f" Fix the work so the check passes, then end the session again (round {rnd}; {tokens} tokens "
-                    f"used). If it cannot be made to pass, write the RESULT saying why and end: a "
-                    f"round whose check output repeats this one's lets the session go (`no_progress`), and its "
-                    f"branch is NOT merged.")
+                    f"used). If it cannot be made to pass, write the RESULT saying why, commit it and end twice: "
+                    f"when the same rows end as they did in the round before, and you have committed nothing since in "
+                    f"a clean tree (or the checks print the same again), the session is let go (`no_progress`). Its "
+                    f"branch is NOT merged then: the dispatcher gates it again, and merges it only if that passes.")
     if ask:
         reason = " ".join(filter(None, (reason, unrecorded_parts_message(unrecorded))))
     if tell:

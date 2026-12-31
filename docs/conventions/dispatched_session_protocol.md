@@ -96,8 +96,9 @@ huddle (QC-002 Part A, the first one recorded).
   says which.
 - **The Stop hook.** `seldon dispatch stop-gate`, installed per launch, runs the declared Parts' checks in the
   session's tree when it tries to end. While one fails, the end is refused and the failing commands come back as the next
-  instruction. A round whose checks fail exactly as the round before did may end (`no_progress`), and its branch is not
-  merged. A session ending with a RESULT and a declared Part it has not recorded is told once, with each Part's
+  instruction. The session may end (`no_progress`) when a round's output repeats the round before, or when the same rows
+  end the same way and nothing was committed since in a clean tree, whatever they printed (SEL-392). Its branch is not
+  merged then; the next pass gates it again. A session ending with a RESULT and a declared Part it has not recorded is told once, with each Part's
   command (SEL-298, AD-037-R38); its next Stop does not ask again. In the same way it is told once of the tests its
   branch removed or newly skips that neither the task file, an addendum nor the RESULT says by function name (SEL-363; for
   a test file deleted whole, the file's name is enough). That refuses nothing: the finish records what is left as

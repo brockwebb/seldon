@@ -319,6 +319,20 @@ def deferred_plan(stop_gate_record: dict | None) -> bool:
     return plan.get("tier") == GP.TIER_FULL and plan.get("deferred") == DEFERRED_TO_MERGE_ROUND
 
 
+def scoped_gate_red(stop_gate_record: dict | None) -> bool:
+    """SEL-392: whether the session's last Stop gate ran the project's scoped gate and it did not pass (red or timed
+    out). The pass's re-gate of a kept branch runs the task's `check:` lines and not that gate, so without this six
+    branches merged on checks that had never been what failed (docs/evidence/a_round_that_changed_nothing)."""
+    from seldon.core import gate_plan as GP
+    outcome = ((stop_gate_record or {}).get("gate") or {}).get("outcome")
+    return outcome is not None and outcome != GP.OUTCOME_PASS
+
+
+def only_the_scoped_gate_failed(stop_gate_record: dict | None) -> bool:
+    """SEL-392: whether that gate is the one row the last Stop round failed on: no check, no dirt, no missing section."""
+    return scoped_gate_red(stop_gate_record) and len(stop_gate_record.get("failed") or []) == 1
+
+
 def stop_gate_record(events: list, finish: dict) -> dict | None:
     """SEL-132: the payload of the `stop_gate` event the finish's Stop gate reading names (`stop_gate.event_id`,
     SEL-072), or None when the reading names none (recorded before SEL-072, or no Stop gate ran) or the store does not
@@ -337,10 +351,13 @@ def ruled_short(evidence: dict, stop_gate_record: dict | None) -> bool:
     definition the round (`dispatch_worktree.gate_evidence`) and R41 (`merged_finish`, SEL-328) both read.
 
     SEL-132: where the task asked for the full tier, anything but a passing full gate of the tip. SEL-293 (Amendment
-    51.9): for a deferral of any other cause, the session's own checks (`stop_gate`, `kept_regate`)."""
+    51.9): for a deferral of any other cause, the session's own checks (`stop_gate`, `kept_regate`). SEL-392: over a
+    scoped gate that ran and did not pass, the kept branch's re-run checks (`kept_regate`): they are not that gate."""
     from seldon.core import gate_plan as GP
     if deferred_full_tier(stop_gate_record):
         return not GP.full_pass_evidence(evidence)
+    if evidence.get("source") == "kept_regate" and scoped_gate_red(stop_gate_record):
+        return True
     return deferred_plan(stop_gate_record) and evidence.get("source") in ("stop_gate", "kept_regate")
 
 

@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R10
+date: '2026-12-30'
+decided_by: cc:SEL-392
+operator_stated: false
+receipts:
+- docs/evidence/a_round_that_changed_nothing/reading.md
+- docs/evidence/a_round_that_changed_nothing/decision.md
+reason: 'SEL-392: its regate recorded no_checks for ever, so a session let go on main''s red would have waited for a person'
+amendment:
+  clause: 'a kept task with no check: line'
+  text: 'A kept task that has no check: line, whose session''s last Stop gate failed on the scoped gate alone, passes the regate and goes to the merge round, which runs that gate.'
+written_by: seldon decision 0.1.0
+provisional_id: 885caa36cfc93c1d1de53ebc2ce3b934469a41c5f365ff9ebb1fb9532d4da912

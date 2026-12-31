@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R11
+date: '2026-12-30'
+decided_by: cc:SEL-392
+operator_stated: false
+receipts:
+- docs/evidence/a_round_that_changed_nothing/reading.md
+- docs/evidence/a_round_that_changed_nothing/decision.md
+reason: 'SEL-392, filing de071b38: a check that prints a random path, shuffles its tests or counts another selection never repeats its output; four recorded sessions are let go sooner, two of them ran to the CLI''s cap, and none lost work'
+amendment:
+  clause: when a refused round ends the session
+  text: A session is also let go with verdict no_progress when two consecutive refused rounds ran the same rows with the same ends (part, command, outcome, exit; for the scoped gate, the files that failed, or its masked output when it names none), on one commit, in a tree read as clean both times, whatever the checks printed. The round's record holds that commit and the rows' fingerprint. A round with uncommitted files, or one whose commit cannot be read, is compared by its output alone.
+written_by: seldon decision 0.1.0
+provisional_id: 288fe54dbec98f676b916ff9bdb108637f9b44fc5b257f6a3e1ce9c4a4218b85
