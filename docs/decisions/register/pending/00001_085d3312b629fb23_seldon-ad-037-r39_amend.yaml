@@ -1,0 +1,22 @@
+event: amend
+id: seldon:AD-037-R39
+date: '2026-12-30'
+decided_by: cc:SEL-389
+operator_stated: false
+receipts:
+- docs/reviews/2026-12-31_REVIEW-031_review_971_changed_lines_of_seldon_code_merged_since_0b969748/findings.yaml
+- docs/design/AD-037_ADDENDUM_24_a_part_left_on_purpose_is_told_from_one_forgotten.md
+reason: 'SEL-389, REVIEW-031 F-02: with Part B carried by an open task and Part C owed, the task filed for C ended the block and was written down as having done B'
+amendment:
+  clause: a Part is also carried by a task given a `lands` edge to the blocked task after the block
+  text: While the task that a Part's own record names as its carrier is open or done, a `lands` edge says nothing of that Part. When that task has ended undone, or the record names none, a `lands` edge written since the block counts for the Part as before.
+changes:
+  source:
+    path: docs/design/AD-037_ADDENDUM_24_a_part_left_on_purpose_is_told_from_one_forgotten.md
+    lines:
+    - 51
+    - 51
+    sha256: 7a23d18b26a37111278de504f86b706af726bd2ffcee40bf2fe69de39200db48
+    text: '- <a id="AD-037-R39"></a>**AD-037-R39. A Part a session leaves undone on purpose is recorded as left, and its block ends when the task that carries it completes.** A dispatched session records it with `seldon dispatch part-left --part <name> --reason <why>`, and `--carried-by <task>` when an open registered task of the same repository does the rest. The record never makes a Part complete. When every Part a merge lacks was left by the session that merged, the block says so and offers no redrive: it names the carrying task, or says that one is owed. A Part is also carried by a task given a `lands` edge to the blocked task after the block, which the `**Lands:**` header writes. A task that carries a Part does not wait for the blocked task. On each pass the dispatcher supersedes the blocked task by its carrying task once every left Part has a completed one, and otherwise keeps the reason true. A carrying task that is withdrawn, superseded or rejected leaves the block standing, and the reason says so. A missing Part that was not recorded as left keeps today''s block and its redrive. The dispatcher touches only a block it wrote and no person has written over.'
+written_by: seldon decision 0.1.0
+provisional_id: 085d3312b629fb23c0e48f5e46205d817273c0e5bc2bfb92b4bb081af49c9a29

@@ -1,7 +1,7 @@
-"""REVIEW-031: the tests that show the queued findings, red on f0f92bf2. The follow-up task moves them into its own file.
+"""SEL-389 (AD-037-R39; REVIEW-031 F-01, F-02): a pass settles left Parts at one lane and at two, each by its own carrier.
 
-Run from the repository root (they sit outside `tests/`, so its fixtures are named):
-`python -m dotenv -f .env run -- env PYTHONPATH=. python -m pytest -p tests.conftest -p no:cacheprovider <this file>`
+F-01: only the serial pass called `_settle_left`, so at two lanes the block never ended and its carrying task, which came
+after the blocked one, was refused. F-02: a task filed for one owed Part was counted for a Part another open task carries.
 """
 from __future__ import annotations
 
@@ -84,3 +84,12 @@ def test_f02_a_task_filed_for_an_owed_part_does_not_end_a_part_another_open_task
     (row,) = w.settle()
     assert row["ended"] is False and w.prop("state") == "blocked", w.prop("terminal_reason")
     assert w.prop("state", w.carrier) == "proposed"
+
+
+def test_f02_a_linked_task_counts_for_a_part_once_its_named_carrier_has_ended_undone(world):  # noqa: F811
+    w = world
+    w.merged_and_blocked(("B", w.carrier))
+    other = _other(w, "completed")
+    assert w.settle()[0]["ended"] is False, "the named carrier is open, so the edge says nothing of Part B"
+    w.move(w.carrier, "withdrawn", terminal_reason="no longer wanted")
+    assert w.settle() == [{"task_id": w.tid, "ended": True, "by": other}] and w.prop("state") == "superseded"

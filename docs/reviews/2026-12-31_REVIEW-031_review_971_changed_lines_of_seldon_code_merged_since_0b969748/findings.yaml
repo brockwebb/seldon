@@ -16,9 +16,9 @@ findings:
   - L4-1
   - L7-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-31_SEL-389_a_pass_at_two_lanes_ends_a_block_for_parts_left_on_purpose_and_a_part
-  test: docs/reviews/2026-12-31_REVIEW-031_review_971_changed_lines_of_seldon_code_merged_since_0b969748/red_tests_queued.py::test_f01_a_pass_ends_the_block_once_the_carrying_task_has_completed
+  test: tests/test_a_left_part_is_settled_at_every_number_of_lanes.py::test_f01_a_pass_ends_the_block_once_the_carrying_task_has_completed
 - id: F-02
   severity: minor
   verdict: CONFIRMED
@@ -29,9 +29,9 @@ findings:
   sources:
   - L2-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2026-12-31_SEL-389_a_pass_at_two_lanes_ends_a_block_for_parts_left_on_purpose_and_a_part
-  test: docs/reviews/2026-12-31_REVIEW-031_review_971_changed_lines_of_seldon_code_merged_since_0b969748/red_tests_queued.py::test_f02_a_task_filed_for_an_owed_part_does_not_end_a_part_another_open_task_carries
+  test: tests/test_a_left_part_is_settled_at_every_number_of_lanes.py::test_f02_a_task_filed_for_an_owed_part_does_not_end_a_part_another_open_task_carries
 - id: F-03
   severity: minor
   verdict: CONFIRMED

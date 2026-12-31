@@ -2829,6 +2829,42 @@ def pass_stretch(project_dir, cfg, stretch: str):
     return D.in_stretch(D.config_path(project_dir, cfg["lease_file"]), stretch)
 
 
+def _before_the_queue(project_dir, config, driver, database, domain_config, session_id, cfg,
+                      after_reconcile=None):
+    """What a pass does from its sweep to its OODA step, in this order, for the serial pass and the parallel one alike.
+    Returns the reconcile's outcome, which `_unreconciled` reads. Callers hold the lease with no in-place claim in flight.
+
+    One function, because two copies drifted twice: SEL-155 found `_auto_redrive` missing from the parallel pass, and
+    REVIEW-031 F-01 `_settle_left` (SEL-389). `evaluate_queue` and `pass_alarms` were joined for the same reason
+    (AD-038-R46). `after_reconcile` is the parallel pass's own step."""
+    from seldon.commands import dispatch_main_run as MAIN
+    from seldon.commands import dispatch_worktree as W
+    # FRICTION-002 Part B: a merged task's worktree is removed (its branch kept), before the reconcile so
+    # the `worktree_removed` lines are committed in this pass.
+    with pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
+        W.sweep(project_dir, session_id)
+    # SEL-294 (AD-034-R72): what main's child left for a pass to commit, or that it died.
+    MAIN.take_in(project_dir, cfg, session_id)
+    # DISP-002 (AD-034 ADDENDUM 02): a kept tree that holds nothing is removed with its branch, before the
+    # reconcile so its lines are committed in this pass.
+    with pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
+        _sweep_stale_kept(project_dir, driver, database, session_id)
+    # AD-038-R2: a task blocked by one of the dispatcher's own recorded defects goes back on the
+    # queue by itself, before the reconcile so its lines are committed in this pass.
+    _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)
+    _complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg)
+    _settle_left(project_dir, config, driver, database, domain_config, session_id, cfg)
+    # AD-038-R1: before anything reads the tree.
+    done = _reconcile(project_dir, config, cfg, driver, database)
+    if after_reconcile is not None:
+        after_reconcile()
+    # AD-038-R16 (SEL-014R): the OODA knowledge source fires on the board's state, under this pass's lease and
+    # before candidacy, so no successor is evaluated ahead of its predecessor's OODA; its records and any
+    # addendum are committed before the tree is read.
+    _ooda_fire(project_dir, config, cfg, driver, database, session_id)
+    return done
+
+
 def _pass(project_dir, config, driver, database, domain_config, session_id, cfg, lease,
           dry_run, filing=None):
     with pass_stretch(project_dir, cfg, D.STRETCH_OPENING):
@@ -2894,28 +2930,7 @@ def _pass(project_dir, config, driver, database, domain_config, session_id, cfg,
     # checkout. Before the cadence too: it gates creation on a clean tree.
     done = None
     if claim is None and not dry_run:
-        # FRICTION-002 Part B: a merged task's worktree is removed (its branch kept), before the reconcile so
-        # the `worktree_removed` lines are committed in this pass.
-        from seldon.commands import dispatch_worktree as W
-        with pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
-            W.sweep(project_dir, session_id)
-        # SEL-294 (AD-034-R72): what main's child left for a pass to commit, or that it died.
-        from seldon.commands import dispatch_main_run as MAIN
-        MAIN.take_in(project_dir, cfg, session_id)
-        # DISP-002 (AD-034 ADDENDUM 02): a kept tree that holds nothing is removed with its branch, before the
-        # reconcile so its lines are committed in this pass.
-        with pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
-            _sweep_stale_kept(project_dir, driver, database, session_id)
-        # AD-038-R2: a task blocked by one of the dispatcher's own recorded defects goes back on the
-        # queue by itself, before the reconcile so its lines are committed in this pass.
-        _auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)
-        _complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg)
-        _settle_left(project_dir, config, driver, database, domain_config, session_id, cfg)
-        done = _reconcile(project_dir, config, cfg, driver, database)
-        # AD-038-R16 (SEL-014R): the OODA knowledge source fires on the board's state, under this pass's lease and
-        # before candidacy, so no successor is evaluated ahead of its predecessor's OODA; its records and any
-        # addendum are committed before the tree is read.
-        _ooda_fire(project_dir, config, cfg, driver, database, session_id)
+        done = _before_the_queue(project_dir, config, driver, database, domain_config, session_id, cfg)
     tree = D.tree_state(project_dir)
     # Cadence BEFORE candidacy (DN-006 decision 8): a task this pass creates is a task this
     # pass may then launch, so the queue it evaluates is the queue as it stands after the

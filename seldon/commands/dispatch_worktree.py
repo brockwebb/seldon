@@ -332,24 +332,9 @@ def pass_parallel(project_dir, config, driver, database, domain_config, session_
     inplace_claim = inplace[0] if inplace else None
     done = None
     if inplace_claim is None and not dry_run:
-        with S.pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
-            sweep(project_dir, session_id)
-        # SEL-294 (AD-034-R72): the serial pass's step, at the same point.
-        from seldon.commands import dispatch_main_run as MAIN
-        MAIN.take_in(project_dir, cfg, session_id)
-        with S.pass_stretch(project_dir, cfg, D.STRETCH_SWEEP):
-            S._sweep_stale_kept(project_dir, driver, database, session_id)
-        # AD-038-R2: the serial pass's automatic redrive, at the same point. SEL-155 found the parallel pass ran none
-        # (since FRICTION-001 only `_pass` called it), so in a project above one lane, seldon since SEL-181, no stop
-        # the dispatcher answers itself (an interruption, an outage, a usage limit's reset, a satisfied wait) was
-        # answered.
-        S._auto_redrive(project_dir, driver, database, domain_config, session_id, cfg)
-        S._complete_returned(project_dir, config, driver, database, domain_config, session_id, cfg)
-        # AD-038-R1: the serial pass's reconcile, before the shared files and before the tree is read.
-        done = S._reconcile(project_dir, config, cfg, driver, database)
-        _commit_shared(project_dir, cfg)
-        # AD-038-R16 (SEL-014R): the serial pass's OODA knowledge source, at the same point.
-        S._ooda_fire(project_dir, config, cfg, driver, database, session_id)
+        # AD-038-R1, decision 5: the shared append-only files are committed after the reconcile, before the OODAs' records.
+        done = S._before_the_queue(project_dir, config, driver, database, domain_config, session_id, cfg,
+                                   after_reconcile=lambda: _commit_shared(project_dir, cfg))
     exclude = cfg["shared_paths"]
     tree = D.tree_state(project_dir, exclude)
     if cfg.get("cadence"):
@@ -3959,9 +3944,10 @@ def settle_left_parts(project_dir, driver, database, domain_config, session_id) 
     session left on purpose, end the block when the tasks that carry them have completed, else keep its reason true.
 
     A Part is carried by the task its `part_left` record names, or by one registered or linked since the block with a
-    `lands` edge to it (`**Lands:**`). When every missing Part has a completed carrier the task is superseded by it,
-    which hands on any filing still open (SEL-342); it is never completed, because its Parts are not in its merges
-    (SEL-111). A carrier that was withdrawn, superseded or rejected carries nothing, and the reason says so. The edge of
+    `lands` edge to it (`**Lands:**`). SEL-389 (REVIEW-031 F-02): the edge names no Part, so while the task a Part's
+    record names is open or done, an edge says nothing of that Part. When every missing Part has a completed carrier the
+    task is superseded by it, which hands on any filing still open (SEL-342); it is never completed, because its Parts
+    are not in its merges (SEL-111). A carrier that was withdrawn, superseded or rejected carries nothing, and the reason says so. The edge of
     a recorded carrier is written here, so the queue (c2, `finished_first`) and the held notice read one relation.
 
     Only the dispatcher's own block is touched, as in `complete_returned`. Returns `{task_id, ended, by | reason |
@@ -3977,6 +3963,11 @@ def settle_left_parts(project_dir, driver, database, domain_config, session_id) 
             "MATCH (t:ResearchTask {state: 'blocked'}) WHERE t.block_reason STARTS WITH $opening "
             "RETURN t.artifact_id AS id, t.block_reason AS reason ORDER BY t.created_at",
             opening=f"{D.BLOCK_REASON_PREFIX}{D.LEFT_OPENING}")]
+
+    def ended_undone(carrier) -> bool:
+        state = carrier["state"]
+        return state is None or state in F.LANDING_ENDED_STATES and state not in SATISFIED_STATES
+
     out = []
     for row in rows:
         task_id, events = row["id"], read_events(project_dir)
@@ -3993,14 +3984,18 @@ def settle_left_parts(project_dir, driver, database, domain_config, session_id) 
                 found = {r["task_id"]: dict(r) for r in s.run(
                     "MATCH (t:ResearchTask) WHERE t.artifact_id IN $ids RETURN t.artifact_id AS task_id, "
                     "t.name AS name, t.state AS state", ids=sorted(ids))}
+
+            def standing(i, found=found):
+                return found.get(i) or {"task_id": i, "name": None, "state": None}
+
             readings = []
             for m in parts["missing"]:
                 mine = [named[m]] if named[m] else []
-                mine += [i for i in edges if i not in named.values()]
-                carriers = [found.get(i) or {"task_id": i, "name": None, "state": None} for i in mine]
+                if not mine or ended_undone(standing(mine[0])):
+                    mine += [i for i in edges if i not in named.values()]
+                carriers = [standing(i) for i in mine]
                 done = [c for c in carriers if c["state"] in SATISFIED_STATES]
-                gone = [c for c in carriers if c["state"] is None
-                        or c["state"] in F.LANDING_ENDED_STATES and c not in done]
+                gone = [c for c in carriers if ended_undone(c)]
                 readings.append({"part": m, "reason": parts["left"][m]["reason"], "done": done, "gone": gone,
                                  "open": [c for c in carriers if c not in done and c not in gone]})
             unlinked = {c["task_id"] for r in readings for c in r["open"]} - set(edges)

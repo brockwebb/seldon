@@ -58,6 +58,8 @@ In one case the task registered to do the rest came after the blocked task, so e
 - **A Part that waits for an answer is not left.** The answer comes in an addendum, and a redrive then does the Part.
 - **A carrying task launches ahead of other builds,** as every task with a `lands` edge does.
 - **A block can now stand longer than before,** for as long as its carrying task waits. It needs nobody in that time.
+- **Each Part is judged by its own carrier** (2026-12-31, SEL-389, REVIEW-031 F-02; amends R39 in the register). While the task a Part's
+  record names is open or done, a `lands` edge says nothing of that Part; when that task has ended undone, or none was named, the edge counts.
 
 ## 6. What to watch
 
