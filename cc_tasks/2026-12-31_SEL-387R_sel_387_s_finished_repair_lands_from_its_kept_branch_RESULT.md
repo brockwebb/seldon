@@ -41,4 +41,11 @@ The Stop gate ran more tests than the acceptance commands: 233 passed and 1 fail
 - **What is left:** SEL-388 is proposed and both lanes were taken when I looked, one of them by this session. Once it has merged, this branch
   needs its gate run again on the new main. Nothing in it needs to change for that.
 
+### Found on the way: this red gate does not count as a repeat
+
+The Stop gate lets a stuck session go when a round's output repeats the one before. Three rounds ended in the same single failure and none
+counted as a repeat. The budgeted selection ran a different number of tests each time (233, 220 and 235 passed), and the count stands in the
+200 characters that are compared. `no_progress_volatile` in `seldon/core/stations.py` masks pytest's durations and not its counts. I read
+this from the code and the three outputs; I did not test a repair, changed nothing there, and filed no Issue for it.
+
 **AI use:** a Claude session did this work and wrote this RESULT. No person has reviewed it.
