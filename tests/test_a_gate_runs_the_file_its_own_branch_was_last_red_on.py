@@ -153,6 +153,13 @@ def test_a_red_gate_that_passed_this_file_answers_it_by_its_rows_and_not_without
     assert plan(repo, [first, shown, last])["always"]["own_red"] == [OWN]
 
 
+def test_a_gate_of_this_branch_that_was_cut_short_answers_nothing(repo):
+    """factory, 2026-12-14T04:38Z: a Stop gate was cut short and named no file, so the last gate held no red. The next
+    passed without the file, on the commit that had been red on it six times; the merge gate met it 81 s later."""
+    p = plan(repo, [gate(3, MINE, **RED_HERE), gate(2, MINE, tests=[RED, OWN], outcome="timeout")])
+    assert RED in p["tests"] and p["always"]["last_failed"] == []
+
+
 def test_a_red_after_a_pass_counts_again(repo):
     p = plan(repo, [gate(4, MINE, **RED_HERE), gate(3, MINE, tests=[RED]), gate(2, MINE, **RED_HERE),
                     gate(1, OTHER, tests=[OWN])])
