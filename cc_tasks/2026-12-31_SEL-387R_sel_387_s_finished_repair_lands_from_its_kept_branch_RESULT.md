@@ -1,0 +1,30 @@
+# RESULT: SEL-387R, SEL-387's repair is replayed onto main, and the andon test has a session id of its own
+
+**SEL-387's commit is on this branch.** `5b5ca0e4` was cherry-picked as `e1394e5b`. It conflicted only in the sel290 file, where main's
+version (SEL-383's) is kept whole, so that file does not change here.
+**The andon reap test no longer runs as `child-1`.** Its `_run` call has the id `child-andon-<uuid4>`. The `child-1` that another line of
+that file sets as `SELDON_SESSION_ID` is left.
+
+Recall used: none
+**Failure class:** test:seldon:tests/test_sel290_a_failed_record_a_refused_claim_and_a_dead_supervisor.py | seen before: 2 (seldon:, seldon:SEL-387) | cause: as filed | change: removes the cause | sfv: none
+**Addenda to the task:** none. **Date:** 2026-12-30.
+
+## What was seen, and what was not
+
+- **The git half holds after the replay.** `test_git_never_packs_a_fixtures_repository_by_itself` passes. With both `maintenance.auto`
+  lines taken out of `tests/dispatch_scaffold.py` it fails, with a `FileNotFoundError` on a loose object; with them back it passes.
+- **The andon fault was found by reading and has not been seen to fail**, by SEL-387 or here. No test holds that change: two tests under
+  one id again would fail only by chance.
+
+## Checks
+
+| acceptance command | outcome |
+|---|---|
+| sel356, sel290 and andon files | 78 passed, 3 min 25 s |
+| review017 and serial transcript files | 12 passed, 3 min 27 s |
+| `maintenance.auto` in the scaffold | present |
+
+The two test commands ran side by side. The whole suite was not run, as the task says. `seldon/core/own_processes.py`, SEL-387's task file,
+Issue `83aa2288` and SEL-374 were not touched.
+
+**AI use:** a Claude session did this work and wrote this RESULT. No person has reviewed it.
