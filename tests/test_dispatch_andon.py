@@ -12,6 +12,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import time
+import uuid
 
 from click.testing import CliRunner
 
@@ -75,8 +76,9 @@ def test_the_holder_reaps_its_own_session_group_when_the_inspector_says_so(tmp_p
              "import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
              "time.sleep(60)"]
     t0 = time.monotonic()
-    code = cmd._run(child, tmp_path, tmp_path / "s.log", "child-1", inspector=inspector, inspect_every_s=0.2,
-                    on_reap=lambda reap, pid, sig: reaped.append((reap["reason"], sig)))
+    # An id of its own: a stop ends every process on the machine that carries the id (AD-034-R81).
+    code = cmd._run(child, tmp_path, tmp_path / "s.log", f"child-andon-{uuid.uuid4()}", inspector=inspector,
+                    inspect_every_s=0.2, on_reap=lambda reap, pid, sig: reaped.append((reap["reason"], sig)))
     assert time.monotonic() - t0 < 30 and code == -15
     assert reaped == [("band", "SIGTERM")] and len(calls) == 2
     assert "EXIT=-15" in (tmp_path / "s.log").read_text()
