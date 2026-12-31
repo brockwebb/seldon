@@ -511,6 +511,46 @@ def last_failed_files(events: list) -> list:
     return list(p.get("failed_files") or []) if p.get("outcome") != OUTCOME_PASS else []
 
 
+#: SEL-391 (Amendment 72.1): the plan's `always` key for the files of `own_reds`; written only when there are any.
+OWN_RED = "own_red"
+
+
+def own_reds(events: list, branch: str | None, primary: Path) -> list:
+    """SEL-391 (R31 as amended by Amendment 72.1): the test files a gate of `branch` failed on that no later gate of
+    `branch` has run and passed, whatever other branches' gates did between (`last_failed_files` reads the newest gate
+    of any change, so with two lanes another branch's pass emptied it).
+
+    A file is shown to have passed by a passing gate that ran tests and lists it, by a passing whole run, or by the
+    rows a red gate's pytest wrote (`files_passed`, read under `primary`): under `-x` a red gate stops early, so not
+    being named as failed shows nothing. The branch's name is the key, not the task's id: a relaunch starts a new
+    branch, whose tree is not the one that was red, and a kept branch keeps its name (ADDENDUM 72 section 3). `HEAD`
+    names no branch."""
+    if not branch or branch == "HEAD":
+        return []
+    left: set = set()
+    for e in runs(events):
+        p = e.get("payload") or {}
+        if p.get("branch") != branch or p.get("call_site") == CALL_SITE_SCHEDULED:
+            continue
+        if p.get("outcome") != OUTCOME_PASS:
+            if left:
+                left -= files_passed(e, primary)
+            left |= set(p.get("failed_files") or [])
+        elif left and GB.ran_tests(p):
+            left = set() if p.get("tier") == TIER_FULL else left - set(p.get("tests") or [])
+    return sorted(left)
+
+
+def _add_earlier_reds(tree: Path, out: dict, selected: set, events: list, branch: str | None, primary: Path) -> None:
+    """R31: the last gate's failed files, and the branch's own reds still unanswered, that exist in `tree`. Adds to
+    `selected` and writes `always.last_failed` and `always.own_red`; the budget takes both first (Amendment 62.1)."""
+    out["always"]["last_failed"] = [f for f in last_failed_files(events) if (tree / f).is_file()]
+    own = [f for f in own_reds(events, branch, primary) if (tree / f).is_file()]
+    if own:
+        out["always"][OWN_RED] = own
+    selected.update(out["always"]["last_failed"], own)
+
+
 # ================================================================================ SEL-055: the schedule and the closure
 
 #: The dispatcher's finish (`dispatch.EVENT_FINISHED`), named here so this module imports no dispatcher module.
@@ -1744,10 +1784,7 @@ def plan(tree: Path, gcfg: dict, *, base: str, gate_command: str | None, events:
         if named:
             out["always"][GB.NEW_NAMED] = named
         selected |= set(new)
-    for f in last_failed_files(events):
-        if (tree / f).is_file():
-            selected.add(f)
-            out["always"]["last_failed"].append(f)
+    _add_earlier_reds(tree, out, selected, events, branch, primary or tree)
     # SEL-055 (AD-034-R38): no cadence here. The full suite's schedule runs on main (`scheduled_due`), so a task's gate
     # is never promoted to full by the day it happens to merge on (SEL-051 paid two full gates for one RESULT file).
     if closure is not None and not reasons:
@@ -1832,8 +1869,8 @@ def unplanned(tree: Path, base: str, why: str, branch: str | None = None, *, gcf
     out["reasons"] += _requests(full, task_text)
     if out["reasons"]:
         return _whole(out)
-    out["always"]["last_failed"] = [f for f in last_failed_files(events) if (tree / f).is_file()]
-    selected = set(out["always"]["last_failed"])
+    selected: set = set()
+    _add_earlier_reds(tree, out, selected, events, branch, primary or tree)
     if closure is not None:
         _close(tree, out, closure, selected, True, out["owed"].append)
     out["tests"] = sorted(selected)

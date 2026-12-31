@@ -407,8 +407,9 @@ def _must_run(tests: list, changed: list, must: dict) -> list:
 #: AD-034-R56 as amended by Amendment 62.1 (SEL-337): `always` keys whose files run whatever they cost. Everything else is
 #: taken inside the budget.
 WHATEVER_IT_COSTS = ("changed_tests", "deleted_tests", "main_red")
-#: SEL-337: a failure of the last gate, or of any recorded gate within `failure_window_s`, whoever's it was.
-RECENT_RED = ("last_failed", "failed_within_wf")
+#: SEL-337: a failure of the last gate, or of any recorded gate within `failure_window_s`, whoever's it was. SEL-391
+#: (Amendment 72.1): and one of the branch's own that no later gate of the branch has run and passed, however old.
+RECENT_RED = ("last_failed", "own_red", "failed_within_wf")
 #: SEL-329 (Amendment 60.1): the plan's `always` key, and the reason, of a file outside the table that the change itself
 #: names: a declared `source_readers` file whose glob matches a changed path. It comes first in class 4.
 NEW_NAMED = "new_named"
@@ -452,7 +453,7 @@ def apply(p: dict, table, events: list, bcfg: dict, *, now: datetime | None = No
     refused = set(table.refused_rows) if table is not None else set()
     for f in sorted(refused & set(selected)):
         mark(f, ROW_REFUSED)
-    for key in ("changed_tests", "deleted_tests", "last_failed", NEW_NAMED, "not_in_table", "main_red"):
+    for key in ("changed_tests", "deleted_tests", "last_failed", "own_red", NEW_NAMED, "not_in_table", "main_red"):
         for f in always.get(key) or []:
             if f in here and not (key == "not_in_table" and f in refused):
                 mark(f, key)
