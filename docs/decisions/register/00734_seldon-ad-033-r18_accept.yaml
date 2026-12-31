@@ -1,3 +1,4 @@
+seq: 734
 event: accept
 id: seldon:AD-033-R18
 date: '2026-12-30'
@@ -30,3 +31,5 @@ amends:
   clause: a change of an existing record that another checkout holds
 written_by: seldon decision 0.1.0
 provisional_id: 4ee559b0cbd63c05258d82b26c36238d3ea731065a12106ad413888663fc9b07
+prev_hash: 4c58ba6c8609e00c88842f04458eab912086579fbc64a740f777787941603af6
+record_hash: 56aef0c164c39477c42bb5a348f7448010525fb14eef04c5313259801e4f793d
