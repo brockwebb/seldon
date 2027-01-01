@@ -1,3 +1,4 @@
+seq: 742
 event: amend
 id: seldon:AD-034-R31
 date: '2026-12-31'
@@ -12,3 +13,5 @@ amendment:
   text: 'Where Amendment 72.1 says what shows that a file was run and passed, read: in a gate on a tree with no uncommitted files. A gate on a tree with uncommitted files answers no red, whether it passed or was red. A file it failed on is a red of the branch like any other.'
 written_by: seldon decision 0.1.0
 provisional_id: 0d657d7f20e2dbe4ba69b63362bdba2eb296d557032afdc7e69357c45b22e8e6
+prev_hash: c18f9dba6b894c6faf4ff59c657eacf9bda2203dae5b9e01e2b163d9f913007c
+record_hash: ee28d3b15647529763de216540727c5db4261508dc724a174e4543b9ce083f95
