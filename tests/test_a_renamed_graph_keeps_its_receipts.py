@@ -18,7 +18,7 @@ from seldon.core import prior_art as pa
 from tests import test_sel039_own_graphs_first as base
 from tests.test_sel039_own_graphs_first import REF, _config, _graph, _note, _plan, _searched, _settings, machine  # noqa: F401
 
-OLD, NEW = "library", "ai-ml-literature"
+OLD, NEW = "library", "ai-knowledge-base-literature"
 DECLARED = {f"squiddy/{OLD}": NEW}
 ROW = "doc-1#p1"
 
@@ -220,7 +220,7 @@ def test_a_receipt_with_a_former_name_that_a_present_graph_also_has_is_refused_i
     _graph(m["hazbrief"], OLD, served=False)
     [(_g, status, detail)] = _verified(m["hazbrief"], _receipt(OLD))
     assert status == pa.RELEASE_UNAVAILABLE
-    assert "former name of squiddy/ai-ml-literature" in detail and str(m["hazbrief"]) in detail
+    assert f"former name of squiddy/{NEW}" in detail and str(m["hazbrief"]) in detail
     # The present name, and the former one with its repository, still say which one is meant.
     got = _verified(m["hazbrief"], _receipt(NEW) + _receipt(f"squiddy/{OLD}"))
     assert [s for _g, s, _d in got] == [pa.PASS] * 2, got
@@ -229,7 +229,7 @@ def test_a_receipt_with_a_former_name_that_a_present_graph_also_has_is_refused_i
 def test_a_search_that_would_write_such_a_name_is_refused(m):
     _rename(m)
     _graph(m["hazbrief"], OLD)
-    with pytest.raises(pa.PriorArtError, match="former name of squiddy/ai-ml-literature"):
+    with pytest.raises(pa.PriorArtError, match=f"former name of squiddy/{NEW}"):
         cmd.run_search("graphs", "q", project_dir=m["hazbrief"])
 
 
