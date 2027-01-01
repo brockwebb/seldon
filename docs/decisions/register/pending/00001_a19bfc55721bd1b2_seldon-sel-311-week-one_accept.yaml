@@ -1,0 +1,27 @@
+event: accept
+id: seldon:SEL-311-WEEK-ONE
+date: '2027-01-01'
+decided_by: cc:7a9e166f
+operator_stated: false
+receipts:
+- docs/evidence/second_lane/dispatch_status_2027-01-01T0505Z.txt#L10
+reason: 'SEL-311''s dated reading, which seldon:SEL-309-OPT-IN asks for on 2027-01-01. AD-037-R9 as amended (ADDENDUM 10): last 7 days: 115 launch(es), wait median 4.2 h, p80 15.6 h, 15 over 24 h; 113 merged, 5 merge-blocked (4% of finishes); max_parallel: 2.'
+kind: decision
+status: accepted
+statement: 'On 2027-01-01 seldon''s first week at two lanes is read beside the baseline of seldon:SEL-309-OPT-IN, which stands and is not superseded (AD-037-R9 as amended by ADDENDUM 10). The reading, from seldon dispatch status at 2027-01-01T05:05Z: last 7 days: 115 launch(es), wait median 4.2 h, p80 15.6 h, 15 over 24 h; 113 merged, 5 merge-blocked (4% of finishes). The merge-blocked share is 5 of 118 (0.0424), below the bar of 9 of 47 (0.1915); 152.5 of the 168 hours ran after SEL-309 merged, and over those alone it is 5 of 109 (0.0459). One of the five blocks came from the other lane: SEL-387''s rebase conflict with SEL-383, which had changed a test file its Touches did not name. In 11 of 35 overlapping pairs both tasks changed files under seldon/, in every one because a task changed code there while its Touches named none, so nothing that reads Touches could hold them apart (10 of them since SEL-310 put dispatch.one_at_a_time, AD-034-R75, in the planner); in none did the pairing cause a block. dispatch.max_parallel stays 2. Seldon only is named.'
+source:
+  path: docs/evidence/second_lane/week_one.md
+  lines:
+  - 63
+  - 63
+  sha256: 13132c5971a0a7331cb0ff2e4d76f938e93f52cc0962f5a89de7482c29860f19
+  text: 'On 2027-01-01 seldon''s first week at two lanes is read beside the baseline of seldon:SEL-309-OPT-IN, which stands and is not superseded (AD-037-R9 as amended by ADDENDUM 10). The reading, from seldon dispatch status at 2027-01-01T05:05Z: last 7 days: 115 launch(es), wait median 4.2 h, p80 15.6 h, 15 over 24 h; 113 merged, 5 merge-blocked (4% of finishes). The merge-blocked share is 5 of 118 (0.0424), below the bar of 9 of 47 (0.1915); 152.5 of the 168 hours ran after SEL-309 merged, and over those alone it is 5 of 109 (0.0459). One of the five blocks came from the other lane: SEL-387''s rebase conflict with SEL-383, which had changed a test file its Touches did not name. In 11 of 35 overlapping pairs both tasks changed files under seldon/, in every one because a task changed code there while its Touches named none, so nothing that reads Touches could hold them apart (10 of them since SEL-310 put dispatch.one_at_a_time, AD-034-R75, in the planner); in none did the pairing cause a block. dispatch.max_parallel stays 2. Seldon only is named.'
+scope:
+- seldon
+rationale:
+  path: docs/evidence/second_lane/week_one.md
+  anchor: AD-037-R9
+consumer:
+- seldon.yaml
+written_by: seldon decision 0.1.0
+provisional_id: a19bfc55721bd1b259c7906f2de746e5cd31860bc76b70c057d9795c878ef733

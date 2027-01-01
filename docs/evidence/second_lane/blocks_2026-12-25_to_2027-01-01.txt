@@ -1,0 +1,21 @@
+2026-12-26T08:54:51.498925Z  task 50fcaf0c  src=2026-12-25_SEL-314_a_pass_and_a_finish_record_how_long_each_of_their_st
+    reason=regate_red  red_class={'class': 'unclassed', 'files': [], 'evidence': {}, 'why': 'the gate named no failed test file (a timeout, a gate that ran no test, or a crash)'}  files=[]  failed=
+    merge keys=['attempt', 'base', 'evidence_gate', 'files', 'gate', 'reason', 'red_class']
+    session started 2026-12-26 07:06:13.298126+00:00  other tasks running in that interval: none
+2026-12-30T20:53:10.773729Z  task 4cf05bbf  src=2026-12-29_SEL-374_an_amendment_and_a_closing_of_one_record_do_not_pass
+    reason=regate_red  red_class={'class': 'main', 'files': ['tests/test_sel063_part_a.py'], 'by': 'alone_runs', 'records_class': 'main', 'per_file': {'tests/test_sel063_part_a.py': 'main'}, 'flakes': [], 'evidence': {'tests/test_sel063_part_a.py': {'by': 'base_run', 'event_id': '70b1e78b-5755-4588-9520-eb836932db63', 'task_id': '4cf05bbf-97f6-4e2c-95a8-a1435e7411db', 'at': '2026-12-30T20:53:08.283053Z'}}, 'main_red': '70b1e78b-5755-4588-9520-eb836932db63', 'why': "main's red: tests/test_sel063_part_a.py failed alone on the merged tip and alone on main's base e047d8921efe (base run 70b1e78b) (AD-034-R42 as amended by ADDENDUM 40)"}  files=[]  failed=
+    merge keys=['attempt', 'base', 'evidence_gate', 'files', 'gate', 'main_red', 'reason', 'red_alone', 'red_class']
+    session started 2026-12-30 20:21:56.836454+00:00  other tasks running in that interval: ['36576413']
+2026-12-31T01:01:03.371200Z  task a21fdcf8  src=2026-12-31_SEL-387_two_tests_that_fail_by_chance_on_main_no_longer_do_a
+    reason=rebase_conflict  red_class=None  files=['tests/test_sel290_a_failed_record_a_refused_claim_and_a_dead_supervisor.py']  failed=
+    merge keys=['attempt', 'files', 'reason', 'stderr']
+    session started 2026-12-31 00:22:24.673630+00:00  other tasks running in that interval: ['2c276466', 'f25d1a69']
+2026-12-31T01:05:28.910422Z  task 2c276466  src=2026-12-30_SEL-384_the_ring_of_a_task_whose_model_was_refused_says_to_g
+    reason=regate_red  red_class={'class': 'main', 'files': ['tests/test_moving.py'], 'by': 'alone_runs', 'records_class': 'main', 'per_file': {'tests/test_moving.py': 'main'}, 'flakes': [], 'evidence': {'tests/test_moving.py': {'by': 'base_run', 'event_id': 'a7b13978-ca86-47e4-8b70-3a6b439dd0c0', 'task_id': '2c276466-0a0e-46b4-b5e9-5f4f46ee672c', 'at': '2026-12-31T01:05:25.473896Z'}}, 'main_red': 'a7b13978-ca86-47e4-8b70-3a6b439dd0c0', 'why': "main's red: tests/test_moving.py failed alone on the merged tip and alone on main's base 185514390c7d (base run a7b13978) (AD-034-R42 as amended by ADDENDUM 40)"}  files=[]  failed=
+    merge keys=['attempt', 'base', 'evidence_gate', 'files', 'gate', 'main_red', 'reason', 'red_alone', 'red_class']
+    session started 2026-12-31 00:44:26.837157+00:00  other tasks running in that interval: ['a21fdcf8', 'be7c70c1']
+2026-12-31T01:43:00.265650Z  task be7c70c1  src=2026-12-31_REVIEW-031_review_971_changed_lines_of_seldon_code_merged_si
+    reason=regate_red  red_class={'class': 'main', 'files': ['tests/test_moving.py'], 'by': 'alone_runs', 'records_class': 'main', 'per_file': {'tests/test_moving.py': 'main'}, 'flakes': [], 'evidence': {'tests/test_moving.py': {'by': 'base_run', 'event_id': '7af3e020-299e-49e0-92ed-23099a397818', 'task_id': 'be7c70c1-7eff-4c38-909c-f3d8ad0bf969', 'at': '2026-12-31T01:42:57.568154Z'}}, 'main_red': '7af3e020-299e-49e0-92ed-23099a397818', 'why': "main's red: tests/test_moving.py failed alone on the merged tip and alone on main's base 066e2b00cb06 (base run 7af3e020) (AD-034-R42 as amended by ADDENDUM 40)"}  files=[]  failed=
+    merge keys=['attempt', 'base', 'evidence_gate', 'files', 'gate', 'main_red', 'reason', 'red_alone', 'red_class']
+    session started None  other tasks running in that interval: none
+merged 113, merge_blocked 5

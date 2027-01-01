@@ -1,0 +1,59 @@
+launch intervals 106; overlapping pairs 35; both changed seldon/: 11; one did: 21; neither: 3
+hours by number running: {0: 91.8, 1: 44.0, 2: 16.6}
+     12-25 20:41-21:15  DIAG-015_why_the_failure_class_kind_refused_datab [git: 0] | DIAG-014_why_waiting_queue_factory_keeps_waiting_ [git: 0]
+     12-25 21:27-21:51  DIAG-014_why_waiting_queue_factory_keeps_waiting_ [git: 0] | SEL-299_filing_8a235ae6_is_answered_a_governed_sy [git: 1]
+     12-25 22:10-22:33  SEL-301_one_closed_task_without_a_closing_time_no [git: 1] | SEL-300_the_test_that_holds_parallel_dispatch_at_ [git: 0]
+BOTH 12-25 23:02-23:56  REVIEW-020_review_2342_changed_lines_of_seldon_co [git: 3] | SEL-303_a_bounded_gate_keeps_what_the_whole_one_h [git: 6]
+       first: seldon/commands/dispatch_gate.py seldon/commands/dispatch_main_run.py seldon/commands/dispatch_stations.py 
+       second: seldon/commands/dispatch.py seldon/commands/dispatch_worktree.py seldon/core/dispatch.py seldon/core/gate_budget.py seldon/core/gate_plan.py seldon/core/gate_reach.py
+     12-26 00:04-00:31  SEL-304_filing_06eacd88_is_answered_a_path_patter [git: 1] | SEL-308_the_book_is_moved_once_to_the_current_rel [git: 0]
+     12-26 00:36-01:25  SEL-307_filing_cb542863_is_answered_a_task_regist [git: 4] | SEL-308_the_book_is_moved_once_to_the_current_rel [git: 0]
+     12-26 01:33-01:58  SEL-308_the_book_is_moved_once_to_the_current_rel [git: 0] | SEL-310_the_planner_itself_keeps_two_tasks_that_c [git: 3]
+     12-26 03:43-04:23  SEL-312_four_plan_files_stop_carrying_a_literal_n [git: 0] | SEL-313_a_finish_gives_the_dispatch_lock_back_bef [git: 2]
+BOTH 12-26 04:41-06:09  REVIEW-021_review_1382_changed_lines_of_seldon_co [git: 4] | SEL-313_a_finish_gives_the_dispatch_lock_back_bef [git: 2]
+       first: seldon/commands/dispatch_gate.py seldon/commands/dispatch_main_run.py seldon/commands/dispatch_worktree.py seldon/core/kept_events.py 
+       second: seldon/commands/dispatch_worktree.py seldon/core/dispatch.py
+     12-26 09:05-11:11  SEL-315_a_red_main_stops_the_merge_already_under_ [git: 2] | SEL-321_seldon_s_main_is_red_on_three_dispatcher_ [git: 0]
+     12-26 11:14-11:46  SEL-321_seldon_s_main_is_red_on_three_dispatcher_ [git: 0] | SEL-316_a_finish_reads_the_graph_again_after_neo4 [git: 1]
+     12-26 14:12-14:31  REVIEW-022_review_1137_changed_lines_of_seldon_co [git: 0] | SEL-324_the_scoped_gate_runs_its_tests_under_the_ [git: 5]
+     12-27 16:15-16:53  REVIEW-024_review_653_changed_lines_of_seldon_cod [git: 0] | SEL-336_the_session_guard_follows_a_named_link_be [git: 1]
+     12-27 17:28-17:38  SEL-330_the_step_that_takes_a_pass_s_time_is_read [git: 0] | SEL-339_filing_573449b0_is_answered_a_kept_branch [git: 2]
+     12-27 23:12-23:38  SEL-350_what_made_a_factory_pass_take_twice_as_lo [git: 0] | SEL-344_filing_99f90f8b_is_answered_a_redriven_me [git: 5]
+     12-27 23:40-23:43  SEL-344_filing_99f90f8b_is_answered_a_redriven_me [git: 5] | SEL-351_filing_59574dfc_is_answered_the_spec_chec [git: 0]
+BOTH 12-28 00:06-00:43  REVIEW-025_review_1464_changed_lines_of_seldon_co [git: 2] | SEL-345_filings_315b0420_and_b25650cd_are_answere [git: 6]
+       first: seldon/commands/dispatch_worktree.py seldon/core/redrive.py 
+       second: seldon/commands/dispatch_gate.py seldon/commands/dispatch_worktree.py seldon/commands/events.py seldon/commands/gate.py seldon/core/event_ref.py seldon/core/gate_plan.py
+BOTH 12-28 02:29-02:49  SEL-349_filing_78169979_is_answered_a_kept_branch [git: 3] | REVIEW-026_review_519_changed_lines_of_seldon_cod [git: 4]
+       first: seldon/commands/dispatch.py seldon/commands/dispatch_worktree.py seldon/core/worktree.py 
+       second: seldon/commands/dispatch.py seldon/commands/dispatch_worktree.py seldon/core/artifacts.py seldon/core/redrive.py
+BOTH 12-28 03:02-03:11  REVIEW-026_review_519_changed_lines_of_seldon_cod [git: 4] | SEL-352_filing_b37cb90b_is_answered_a_merge_gate_ [git: 2]
+       first: seldon/commands/dispatch.py seldon/commands/dispatch_worktree.py seldon/core/artifacts.py seldon/core/redrive.py 
+       second: seldon/commands/dispatch_worktree.py seldon/core/gate_plan.py
+     12-28 03:40-04:05  SEL-352_filing_b37cb90b_is_answered_a_merge_gate_ [git: 2] | SEL-362_filings_c04cc96e_e8cb6fd1_and_793d0976_ar [git: 0]
+BOTH 12-29 11:26-11:58  REVIEW-027_review_1010_changed_lines_of_seldon_co [git: 3] | SEL-359_two_tasks_that_each_add_a_decision_record [git: 6]
+       first: seldon/commands/dispatch_worktree.py seldon/core/artifacts.py seldon/core/redrive.py 
+       second: seldon/commands/decision.py seldon/commands/dispatch_worktree.py seldon/core/decisions.py seldon/core/dispatch.py seldon/core/recall.py seldon/core/reconcile.py
+     12-29 12:09-12:18  SEL-359_two_tasks_that_each_add_a_decision_record [git: 6] | SEL-369_filing_986eb735_is_answered_a_governed_do [git: 0]
+     12-29 12:25-12:28  SEL-369_filing_986eb735_is_answered_a_governed_do [git: 0] | SEL-360_a_dispatch_block_that_is_no_mapping_is_re [git: 4]
+     12-29 14:51-15:21  REVIEW-028_review_715_changed_lines_of_seldon_cod [git: 0] | SEL-364_a_session_s_end_names_the_runs_it_leaves_ [git: 5]
+BOTH 12-30 13:52-14:07  SEL-365_filing_a7f001dc_is_answered_a_prompt_can_ [git: 2] | REVIEW-029_review_585_changed_lines_of_seldon_cod [git: 3]
+       first: seldon/commands/models.py seldon/models.py 
+       second: seldon/commands/dispatch.py seldon/commands/dispatch_worktree.py seldon/core/own_processes.py
+BOTH 12-30 14:12-14:13  REVIEW-029_review_585_changed_lines_of_seldon_cod [git: 3] | SEL-366_filing_0b1c84f4_is_answered_a_receipt_tha [git: 1]
+       first: seldon/commands/dispatch.py seldon/commands/dispatch_worktree.py seldon/core/own_processes.py 
+       second: seldon/core/prior_art.py
+BOTH 12-30 16:04-16:45  REVIEW-030_review_622_changed_lines_of_seldon_cod [git: 3] | SEL-368_one_bad_setting_one_odd_path_and_one_held [git: 8]
+       first: seldon/commands/dispatch_worktree.py seldon/core/own_processes.py seldon/core/session_loads.py 
+       second: seldon/commands/dispatch_stations.py seldon/commands/dispatch_worktree.py seldon/core/cadence.py seldon/core/dispatch.py seldon/core/gate_plan.py seldon/core/redrive.py seldon/core/removed_tests.py seldon/core/worktree.py
+BOTH 12-30 19:13-20:07  SEL-373_a_finish_names_every_test_that_went_and_t [git: 3] | SEL-381_the_check_for_unused_imports_runs_at_ever [git: 1]
+       first: seldon/commands/dispatch_worktree.py seldon/core/finish_rule.py seldon/core/removed_tests.py 
+       second: seldon/core/gate_budget.py
+BOTH 12-30 20:21-20:32  SEL-381_the_check_for_unused_imports_runs_at_ever [git: 1] | SEL-374_an_amendment_and_a_closing_of_one_record_ [git: 1]
+       first: seldon/core/gate_budget.py 
+       second: seldon/core/decisions.py
+     12-30 21:06-21:28  SEL-385_main_is_red_on_one_test_helper_that_does_ [git: 0] | SEL-375_filing_b77fa2c8_is_answered_what_in_seldo [git: 4]
+     12-31 00:22-00:39  SEL-383_the_ontology_commands_and_seldon_init_off [git: 3] | SEL-387_two_tests_that_fail_by_chance_on_main_no_ [Touches: 0]
+     12-31 00:44-01:01  SEL-387_two_tests_that_fail_by_chance_on_main_no_ [Touches: 0] | SEL-384_the_ring_of_a_task_whose_model_was_refuse [git: 1]
+     12-31 01:04-01:05  SEL-384_the_ring_of_a_task_whose_model_was_refuse [git: 1] | REVIEW-031_review_971_changed_lines_of_seldon_cod [git: 0]
+     12-31 01:06-01:38  REVIEW-031_review_971_changed_lines_of_seldon_cod [git: 0] | SEL-387R_sel_387_s_finished_repair_lands_from_its [git: 0]
+     12-31 01:43-01:51  SEL-388_main_is_red_on_one_test_whose_fake_task_r [git: 0] | SEL-387R_sel_387_s_finished_repair_lands_from_its [git: 0]
