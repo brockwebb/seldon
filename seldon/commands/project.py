@@ -62,7 +62,7 @@ def project_new(path, project_name, template_name, database, force_init, graph, 
     Each step acts only where the project lacks what it produces, so a second run changes nothing and says so.
     Everything written is committed through the hooks. Registers nothing: it prints what to register next.
     Exit 1 when a step refused (the steps before it are kept and committed)."""
-    from seldon.commands.init import initialize_project
+    from seldon.commands.init import DATABASE_DONE, DATABASE_FAILED, finish_database, initialize_project
     from seldon.templates import loader as template_loader
 
     if (enable or no_load or interpreter or standing_band_ref or launchd_label or gate_command) and not dispatch:
@@ -90,13 +90,19 @@ def project_new(path, project_name, template_name, database, force_init, graph, 
         linked = PN.in_linked_worktree(project_dir)
         before = PN.dirty_paths(project_dir)
 
-        # 1. `seldon init`
+        # 1. `seldon init`; with seldon.yaml there, only its database step, and only if that never ran (SEL-397)
         if (project_dir / "seldon.yaml").is_file():
-            steps.append(PN.Step("init", "ok", "seldon.yaml present"))
+            done = finish_database(project_dir)
+            status, said = ("changed", done.detail) if done.status == DATABASE_DONE else ("ok", "seldon.yaml present")
         else:
-            initialize_project(project_dir, project_name or repo_dir.name, template_name, template,
-                               force=force_init, database=database)
-            steps.append(PN.Step("init", "changed", f"seldon init {project_name or repo_dir.name}"))
+            done = initialize_project(project_dir, project_name or repo_dir.name, template_name, template,
+                                      force=force_init, database=database)
+            status, said = "changed", f"seldon init {project_name or repo_dir.name}"
+        if done.status == DATABASE_FAILED:
+            why = " ".join(done.detail.split())    # a driver's message can span lines; a step is one
+            status, said = "refused", (f"seldon.yaml present, its database could not be read or set up: {why}. "
+                                       f"Put that right, then run `seldon project new {project_dir}` again.")
+        steps.append(PN.Step("init", status, said))
 
         # 1b. `.seldon/` in the tracked .gitignore (SEL-020): an existing project may lack it, or carry it only in
         #     .git/info/exclude, which no worktree or clone inherits.

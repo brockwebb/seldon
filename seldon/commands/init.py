@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import shlex
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict
@@ -36,26 +38,30 @@ def _apply_template(
 ) -> int:
     """Seed the graph with the template's bootstrap tasks. Returns count seeded."""
     from seldon.domain.loader import load_domain_config
-    from seldon.core.artifacts import create_artifact
+    from seldon.core.artifacts import commit_writes, plan_artifact
 
     domain_yaml = Path(__file__).parent.parent / "domain" / "research.yaml"
     domain_config = load_domain_config(domain_yaml)
 
     tasks = template.get("bootstrap_tasks", [])
+    writes = []
     for task in tasks:
         props = {"description": task["description"]}
         if task.get("name"):
             props["name"] = task["name"]
-        create_artifact(
+        _, write = plan_artifact(
             project_dir=project_dir,
-            driver=driver,
-            database=database,
             domain_config=domain_config,
             artifact_type="ResearchTask",
             properties=props,
             actor="seldon",
             authority="accepted",
         )
+        writes.append(write)
+    # One ledger write (SEL-397): the log holds every bootstrap task or none, so a step cut off here and run again
+    # neither seeds a task twice nor loses one.
+    if writes:
+        commit_writes(project_dir, driver, database, writes)
     return len(tasks)
 
 
@@ -82,6 +88,135 @@ def _database_has_artifacts(driver, database: str) -> bool:
             "MATCH (n:Artifact) RETURN count(n) AS n LIMIT 1"
         ).single()
     return bool(record and record["n"] > 0)
+
+
+def _database_is_set_up(driver, database: str) -> bool:
+    """True when `database` is in use: it holds the sync point the database step writes last, or any artifact.
+
+    False means it does not exist or holds neither. A graph that cannot be read raises, so "unreachable" is never taken
+    for "never set up" (SEL-397).
+    """
+    from neo4j.exceptions import Neo4jError
+    from seldon.commands.ontology import _is_missing_database_error
+
+    try:
+        with driver.session(database=database) as session:
+            return bool(session.run(
+                "RETURN EXISTS { MATCH (:_SeldonMeta {key: 'sync_point'}) } OR EXISTS { MATCH (:Artifact) } AS used"
+            ).single()["used"])
+    except Neo4jError as exc:
+        if _is_missing_database_error(exc):
+            return False
+        raise
+
+
+class DatabaseNotEmpty(Exception):
+    """A new project's database already holds artifacts, and `--force` was not given."""
+
+
+#: What `finish_database` found and did.
+DATABASE_DONE, DATABASE_PRESENT, DATABASE_FAILED = "done", "present", "failed"
+
+
+@dataclass(frozen=True)
+class DatabaseStep:
+    """The database step's outcome: `done` (it ran), `present` (the database was set up before, nothing was done) or
+    `failed` (`detail` says why)."""
+    status: str
+    detail: str
+    ontology: str | None = None
+
+
+def _set_up_database(
+    project_dir: Path, config: Dict[str, Any], template: Dict[str, Any], force: bool = False,
+) -> DatabaseStep:
+    """Create the project's database, its indexes and the template's tasks, and write the sync point.
+
+    Safe to run again after any failure: each write but the seeding is idempotent, the seeding is one ledger write made
+    only when the event log holds no artifact, and the sync point, which says the step is complete, comes last.
+
+    Raises:
+        DatabaseNotEmpty: the database holds artifacts and `force` is not set.
+        Exception: whatever the driver or the event log raised; the step is then not complete.
+    """
+    from seldon.core.events import read_events
+
+    database = config["neo4j"]["database"]
+    # With no password set, the first use below raises, naming the variables to set (SEL-383).
+    driver = get_neo4j_driver(config)
+    try:
+        with driver.session(database="system") as session:
+            session.run(f"CREATE DATABASE `{database}` IF NOT EXISTS WAIT")
+
+        # Emptiness guard: refuse to attach to a database that already has
+        # artifacts, unless --force is given. Protects against slug collisions
+        # across directories silently sharing a graph.
+        held = _database_has_artifacts(driver, database)
+        if held and not force:
+            raise DatabaseNotEmpty(database)
+
+        with driver.session(database=database) as session:
+            create_indexes(session)
+
+        in_use = any(e["event_type"] == "artifact_created" for e in read_events(project_dir))
+        seeded = 0 if in_use else _apply_template(driver, database, project_dir, template)
+
+        with driver.session(database=database) as session:
+            session.run(
+                "MERGE (m:_SeldonMeta {key: 'sync_point'}) "
+                "ON CREATE SET m.last_event_id = null, m.created_at = $now",
+                now=datetime.now(timezone.utc).isoformat(),
+            )
+
+        ontology = None
+        if "shared_ontology" in config:
+            try:
+                from seldon.commands.ontology import _do_sync
+                result = _do_sync(driver, database, project_dir, config)
+                ontology = f"Shared ontology synced (epoch {result['epoch']}, {result['terms']} terms)."
+            except Exception as e:
+                ontology = f"Warning: ontology sync failed (master may not be populated): {e}"
+    finally:
+        driver.close()
+
+    if in_use:
+        detail = (f"Neo4j database '{database}' ready; no task was seeded, because the event log already holds "
+                  f"artifacts.")
+        if not held:    # never named for a graph that holds artifacts: a rebuild empties it first
+            detail += " Run `seldon rebuild` to put them in the graph."
+    else:
+        detail = (f"Neo4j database '{database}' ready (template '{template['name']}', {seeded} bootstrap task"
+                  f"{'s' if seeded != 1 else ''} seeded).")
+    return DatabaseStep(DATABASE_DONE, detail, ontology)
+
+
+def finish_database(project_dir: Path) -> DatabaseStep:
+    """Run the database step alone for a project whose `seldon.yaml` is there and whose database was never set up
+    (SEL-397), with the address, the database and the template `seldon.yaml` holds.
+
+    A database that was set up is left as it is. One that cannot be read is `failed`, and nothing is written.
+    """
+    from seldon.config import load_project_config
+
+    try:
+        config = load_project_config(project_dir)
+        neo4j = config.get("neo4j") if isinstance(config, dict) else None
+        if not (isinstance(neo4j, dict) and neo4j.get("uri") and neo4j.get("database")):
+            return DatabaseStep(DATABASE_FAILED, "seldon.yaml names no neo4j.uri and neo4j.database")
+        database = neo4j["database"]
+        driver = get_neo4j_driver(config)
+        try:
+            if _database_is_set_up(driver, database):
+                return DatabaseStep(DATABASE_PRESENT, f"Neo4j database '{database}' was set up before")
+        finally:
+            driver.close()
+        template = template_loader.load_template(
+            (config.get("project") or {}).get("template") or DEFAULT_TEMPLATE)
+        return _set_up_database(project_dir, config, template)
+    except DatabaseNotEmpty:    # another process set it up after it was read
+        return DatabaseStep(DATABASE_PRESENT, f"Neo4j database '{database}' was set up before")
+    except Exception as e:
+        return DatabaseStep(DATABASE_FAILED, f"{e}")
 
 
 def _print_templates() -> None:
@@ -121,7 +256,10 @@ def init_command(
     list_templates: bool,
     force: bool,
 ):
-    """Initialize a new Seldon project in the current directory."""
+    """Initialize a new Seldon project in the current directory.
+
+    Run again in a project whose database was never set up (no password was set, or Neo4j was down), it runs the
+    database step alone, with the address, database and template seldon.yaml holds."""
     if list_templates:
         _print_templates()
         return
@@ -154,7 +292,7 @@ def initialize_project(
     template: Dict[str, Any],
     force: bool = False,
     database: str | None = None,
-) -> None:
+) -> DatabaseStep:
     """Write seldon.yaml, the event log, `.seldon/`, `.env` and the .gitignore stanza in
     `project_dir`, then create and seed its Neo4j database. The body of `seldon init`, callable so
     `seldon project new` (SEL-019) composes it rather than re-implementing it.
@@ -163,13 +301,37 @@ def initialize_project(
         database: the Neo4j database name; `seldon-<slug>` when None (the name `seldon init`
             has always written).
 
+    Returns:
+        The database step's outcome. When it is `failed` the files are written, the warning names the command to run
+        again, and the caller decides what that means (`seldon init` ends with exit 0).
+
+    With seldon.yaml already present, only the database step can be left to do: `finish_database` does it when the
+    database was never set up, and the other arguments are not used.
+
     Raises:
-        SystemExit: seldon.yaml already present, no ontology tree, or a non-empty database
-            without `force`; each is reported on stderr first.
+        SystemExit: seldon.yaml already present and its database set up, or not readable; no ontology tree; or a
+            non-empty database without `force`. Each is reported first.
     """
     from dotenv import load_dotenv
 
     project_dir = Path(project_dir)
+    config_path = project_dir / "seldon.yaml"
+    if config_path.exists():
+        step = finish_database(project_dir)
+        if step.status == DATABASE_PRESENT:
+            click.echo("seldon.yaml already exists. Aborting.")
+            click.echo(f"  {step.detail}.")
+            raise SystemExit(1)
+        if step.status == DATABASE_FAILED:
+            click.echo(f"Error: seldon.yaml already exists, and its database could not be read or set up: "
+                       f"{step.detail}", err=True)
+            raise SystemExit(1)
+        click.echo("seldon.yaml already exists; its database was not set up, so only that step was run.")
+        click.echo(f"  {step.detail}")
+        if step.ontology:
+            click.echo(f"  {step.ontology}")
+        return step
+
     load_dotenv(project_dir / ".env", override=False)
     slug = slugify(project_name)
     database = database or f"seldon-{slug}"
@@ -229,11 +391,6 @@ def initialize_project(
             "vocabularies": list(DEFAULT_VOCABULARIES),
             "inheritance": SHARED_ONTOLOGY_INHERITANCE,
         }
-    config_path = project_dir / "seldon.yaml"
-    if config_path.exists():
-        click.echo("seldon.yaml already exists. Aborting.")
-        raise SystemExit(1)
-
     with open(config_path, "w") as f:
         yaml.dump(config, f, default_flow_style=False, allow_unicode=True)
 
@@ -269,70 +426,28 @@ def initialize_project(
         gitignore_findings = []
 
     # 6. Connect to Neo4j and set up project database
-    ontology_status = None
-    seeded_count = 0
     try:
-        # With no password set, the first use below raises, naming the variables to set (SEL-383).
-        driver = get_neo4j_driver({"neo4j": {"uri": neo4j_uri}})
-
-        with driver.session(database="system") as session:
-            session.run(f"CREATE DATABASE `{database}` IF NOT EXISTS WAIT")
-
-        # Emptiness guard: refuse to attach to a database that already has
-        # artifacts, unless --force is given. Protects against slug collisions
-        # across directories silently sharing a graph.
-        if _database_has_artifacts(driver, database) and not force:
-            driver.close()
-            # Roll back the on-disk state we just wrote so the user can retry cleanly.
-            try:
-                config_path.unlink()
-            except OSError:
-                pass
-            click.echo(
-                f"Error: Neo4j database '{database}' already contains artifacts.\n"
-                f"  This usually means another project is using the same database name,\n"
-                f"  or a prior init left state behind. To proceed anyway, rerun with --force.\n"
-                f"  To start fresh, drop the database manually and re-run init.",
-                err=True,
-            )
-            raise SystemExit(1)
-
-        with driver.session(database=database) as session:
-            create_indexes(session)
-            session.run(
-                "MERGE (m:_SeldonMeta {key: 'sync_point'}) "
-                "ON CREATE SET m.last_event_id = null, m.created_at = $now",
-                now=datetime.now(timezone.utc).isoformat(),
-            )
-
-        seeded_count = _apply_template(driver, database, project_dir, template)
-
-        from seldon.config import load_project_config
-        config_loaded = load_project_config(project_dir)
-        if "shared_ontology" in config_loaded:
-            try:
-                from seldon.commands.ontology import _do_sync
-                result = _do_sync(driver, database, project_dir, config_loaded)
-                ontology_status = (
-                    f"Shared ontology synced "
-                    f"(epoch {result['epoch']}, {result['terms']} terms)."
-                )
-            except Exception as e:
-                ontology_status = (
-                    f"Warning: ontology sync failed "
-                    f"(master may not be populated): {e}"
-                )
-
-        driver.close()
-        neo4j_status = (
-            f"Neo4j database '{database}' ready "
-            f"(template '{template_name}', {seeded_count} bootstrap task"
-            f"{'s' if seeded_count != 1 else ''} seeded)."
+        step = _set_up_database(project_dir, config, template, force)
+        neo4j_status = step.detail
+    except DatabaseNotEmpty:
+        # Roll back the on-disk state we just wrote so the user can retry cleanly.
+        try:
+            config_path.unlink()
+        except OSError:
+            pass
+        click.echo(
+            f"Error: Neo4j database '{database}' already contains artifacts.\n"
+            f"  This usually means another project is using the same database name,\n"
+            f"  or a prior init left state behind. To proceed anyway, rerun with --force.\n"
+            f"  To start fresh, drop the database manually and re-run init.",
+            err=True,
         )
-    except SystemExit:
-        raise
+        raise SystemExit(1)
     except Exception as e:
-        neo4j_status = f"Warning: Neo4j setup failed: {e}"
+        step = DatabaseStep(DATABASE_FAILED, f"{e}")
+        neo4j_status = (f"Warning: Neo4j setup failed: {e}\n"
+                        f"  The database was not set up. Once that is put right, run this again in {project_dir}: "
+                        f"seldon init {shlex.quote(project_name)}")
 
     click.echo(f"Initialized Seldon project: {project_name}")
     click.echo(f"  Slug:       {slug}")
@@ -341,8 +456,8 @@ def initialize_project(
     click.echo(f"  Events:     {events_path}")
     click.echo("  Config:     seldon.yaml")
     click.echo(f"  {neo4j_status}")
-    if ontology_status:
-        click.echo(f"  {ontology_status}")
+    if step.ontology:
+        click.echo(f"  {step.ontology}")
     written = [ln for ln in gitignore_added if not ln.startswith("#")]
     if written:
         click.echo(f"  .gitignore: added {', '.join(written)} "
@@ -360,3 +475,4 @@ def initialize_project(
     from seldon.core import decisions as dr
     if dr.register_notice(config) is not None:
         click.echo(f"  WARNING: {dr.NO_REGISTER_NOTICE}; {dr.NO_REGISTER_REMEDY}", err=True)
+    return step

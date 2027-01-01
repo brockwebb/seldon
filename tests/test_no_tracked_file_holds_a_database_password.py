@@ -36,6 +36,9 @@ PLACEHOLDERS = {
     "docs/evidence/sec001/applied/config_after.json": {"<redacted>"},
     "docs/evidence/sec001/dry_run/config_after.json": {"<redacted>"},
     "docs/plans/2026-03-14-seldon-core-engine-neo4j.md": {"password"},
+    "docs/reviews/2026-12-31_REVIEW-031_review_971_changed_lines_of_seldon_code_merged_since_0b969748/reviewer.md": {
+        "password",  # quotes the default SEL-383 took out of the code
+    },
     "governed/ledger/events.jsonl": {WRONG_ON_PURPOSE},
     "tests/test_artifacts.py": {"password"},
     "tests/test_env_var_fallback.py": {"primary_pass", "fallback_pass"},

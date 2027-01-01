@@ -76,9 +76,9 @@ findings:
   - L6-1
   - L4-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-01_SEL-397_a_project_whose_first_init_reached_no_graph_can_be_finished_by_running_i
-  test: docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f06_init_run_again_with_a_password_reaches_the_database_step
+  test: tests/test_a_first_init_with_no_graph_can_be_finished.py::test_f06_init_run_again_with_a_password_reaches_the_database_step
 - id: F-07
   severity: minor
   verdict: CONFIRMED
