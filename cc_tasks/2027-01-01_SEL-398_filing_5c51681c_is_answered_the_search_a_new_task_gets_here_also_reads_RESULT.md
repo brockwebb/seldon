@@ -23,7 +23,7 @@ No squiddy task has been registered since, so this rests on replays, not on a re
 
 ## Filed
 
-- **SEL-382 ADDENDUM 02** (on main). It gives the start of squiddy's window, says the settings are a copy, and asks the reading to count used
+- **SEL-382 ADDENDUM 02** (`fa74cc4e`, on main). It gives the start of squiddy's window, says the settings are a copy, and asks the reading to count used
   records that went out. SEL-382's own count shows only what was named, so it could not see such a loss.
 
 ## Checks
