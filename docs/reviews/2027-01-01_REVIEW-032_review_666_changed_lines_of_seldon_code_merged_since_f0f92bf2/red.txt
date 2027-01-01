@@ -1,0 +1,33 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert 'tests/test_red.py' in ['tests/test_mod.py']
+docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py:29: AssertionError: assert 'tests/test_red.py' in ['tests/test_mod.py']
+E   Failed: DID NOT RAISE <class 'seldon.core.decisions.RegisterError'>
+docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py:39: Failed: DID NOT RAISE <class 'seldon.core.decisions.RegisterError'>
+E   AssertionError: assert False
+docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py:48: AssertionError: assert False
+E   AssertionError: assert False
+docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py:48: AssertionError: assert False
+E   AssertionError: its finish records a merge (commit aaaaaaaaaaaa) on `kept_regate` evidence (regate `rg`), and its Stop gate had deferred the gate to the merge round, so that evidence is short of the gate that was due (SEL-132, AD-034-R26 as amended)
+    assert 'had deferred' not in 'its finish ... as amended)'
+      
+      'had deferred' is contained here:
+        Stop gate had deferred the gate to the merge round, so that evidence is short of the gate that was due (SEL-132, AD-034-R26 as amended)
+      ?           ++++++++++++
+docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py:63: AssertionError: its finish records a merge (commit aaaaaaaaaaaa) on `kept_regate` evidence (regate `rg`), and its Stop gate had deferred the gate to the merge round, so that evidence is short of the gate that was due (SEL-132, AD-034-R26 as amended)
+E   AssertionError: ['  test tests/test_red.py']
+    assert False
+docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py:73: AssertionError: ['  test tests/test_red.py']
+E   AssertionError: seldon.yaml already exists. Aborting.
+      
+    assert ('neo4j', 'given') in [None]
+docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py:83: AssertionError: seldon.yaml already exists. Aborting.
+=========================== short test summary info ============================
+FAILED docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f01_a_pass_on_a_dirty_tree_leaves_the_branchs_red_a_candidate
+FAILED docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f02_a_pending_record_that_cannot_be_read_refuses_a_closing
+FAILED docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f03_a_standing_closure_that_cannot_be_placed_keeps_the_block_waiting[no_commit]
+FAILED docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f03_a_standing_closure_that_cannot_be_placed_keeps_the_block_waiting[not_on_main]
+FAILED docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f04_a_merge_over_a_red_scoped_gate_is_not_said_to_have_deferred_it
+FAILED docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f05_the_printed_plan_names_a_file_taken_for_the_branchs_own_red
+FAILED docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f06_init_run_again_with_a_password_reaches_the_database_step
+7 failed in 2.19s
