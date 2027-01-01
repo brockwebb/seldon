@@ -1,7 +1,7 @@
 event: accept
 id: seldon:SEL-311-WEEK-ONE
 date: '2027-01-01'
-decided_by: cc:7a9e166f
+decided_by: cc:67532fb3
 operator_stated: false
 receipts:
 - docs/evidence/second_lane/dispatch_status_2027-01-01T0505Z.txt#L10
@@ -24,4 +24,4 @@ rationale:
 consumer:
 - seldon.yaml
 written_by: seldon decision 0.1.0
-provisional_id: a19bfc55721bd1b259c7906f2de746e5cd31860bc76b70c057d9795c878ef733
+provisional_id: 1bcf37b2d7189e61a9f590bb4c3b048fc39e8f15d17fd0ba231b4b5f08f1f78c
