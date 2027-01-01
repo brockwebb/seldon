@@ -3,11 +3,13 @@
 **Date:** 2026-12-31. **Status:** Accepted. Decided in the task that builds it, SEL-391
 (`cc_tasks/2026-12-31_SEL-391_a_gate_still_runs_the_test_file_its_own_branch_was_last_red_on_after_a.md`), from factory's
 OODA-682. The operator may override it afterwards.
+**Amended:** 2026-12-31 by SEL-396 (Amendment 72.2, section 6), from REVIEW-032 F-01.
 **Amends:** AD-034-R31 (Amendment 72.1), as Amendment 62.3 left it. No new ruling.
 **Reads, does not amend:** AD-034-R56 as Amendment 62.1 left it (a last failure comes first inside the budget); R26 (nothing merges
 without a gate that passed on the tip it merges); R39 (the Stop gate does not apply main's closure); R42 (a blocked branch's one re-gate).
 **Code:** `seldon/core/gate_plan.py` (`own_reds`, `_add_earlier_reds`); `seldon/core/gate_budget.py` (`RECENT_RED`).
-**Tests:** `tests/test_a_gate_runs_the_file_its_own_branch_was_last_red_on.py`.
+**Tests:** `tests/test_a_gate_runs_the_file_its_own_branch_was_last_red_on.py`; for 72.2,
+`tests/test_a_reading_that_cannot_be_trusted_settles_nothing.py`.
 **Evidence:** `docs/evidence/own_red_stays_a_candidate/replay.md`.
 
 ## 1. What was wrong
@@ -42,6 +44,7 @@ the branch had been blocked on. No red reached main by it.
 - ADDENDUM 62, section 5, accepts that a branch's own red may be left out when it does not fit, and prices the exemption. *Kept:* the files
   come first inside the budget, and never run whatever they cost.
 - ADDENDUM 63 reads a pass from the rows pytest wrote, since a file not named as failed may never have run. *Followed*, for a gate that was red.
+- R34: a gate on a tree with uncommitted files is no merge evidence. *Followed* by Amendment 72.2: it answers no red either.
 - ADDENDA 12, 13 and 62 give no reason against this.
 - saved receipt: 593079b631b5826e
 
@@ -70,3 +73,18 @@ reads the stores, and lists each recorded gate that carries `always.own_red`.
 
 **What would refute it:** one such gate that is not named in `owed` (the reading is wrong); or, among the first ten gates that ran a file for this rule
 alone, three or more red on a fault of main's whose branch then needed a person. That would mean the rule stops work it cannot help.
+
+## 6. A gate on a tree with uncommitted files answers nothing
+
+<a id="AD-034-R31-SEL-396"></a>Amendment 72.2, of AD-034-R31: Where Amendment 72.1 says what shows that a file was run and passed, read: in a gate on a tree with no uncommitted files. A gate on a tree with uncommitted files answers no red, whether it passed or was red. A file it failed on is a red of the branch like any other.
+
+**Why.** Amendment 72.1 took any passing gate. A session can repair a file without committing, pass the gate, and discard the repair; its next
+gate, on a clean tree, then passes without the file, and that pass is merge evidence under R34. REVIEW-032 found it by reading and a made-up case.
+
+**What the record shows.** It has not happened. Of 2,180 gates of changes in five stores, up to 2026-12-31, five ran on a dirty tree, and none of
+them answered a red of its branch. So the amendment changes no past plan.
+
+**The cost** is one more run of a file, when a repair was first gated uncommitted and then committed.
+
+**Where to read it:** `count_dirty_and_unplaced.py` in
+`docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/` lists every such gate.
