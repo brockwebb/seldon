@@ -1,0 +1,2 @@
+2026-12-31, every directory of ~/GitHub with a seldon.yaml, worktrees beside them included (names left out):
+  24 set up
