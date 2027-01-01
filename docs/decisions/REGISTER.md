@@ -2,9 +2,9 @@
 
 # Decision register: seldon
 
-Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 412 records: accepted 387, deprecated 2, proposed 20, superseded 3.
+Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 413 records: accepted 388, deprecated 2, proposed 20, superseded 3.
 
-## Accepted (387)
+## Accepted (388)
 
 - **seldon:AD-011** Paper manuscripts shall cite Seldon Result artifacts by reference (e.g., {{result:NAME:FIELD}}) rather than by literal value, with no manual numbers registry or manual figure/table map maintained; the graph shall serve as the registry. The build step shall resolve all references against the graph, substitute current verified values, validate consistency, and fail loudly on mismatches. The build step shall fail with a clear error if a referenced result does not exist in the graph, if a referenced result is in a stale state, if a referenced result is in a proposed (not yet verified) state, or if [...]
   - source `docs/design/AD-011_database_driven_paper_assembly.md`:9-47; decided by desktop; review only: none
@@ -926,6 +926,8 @@ Baseline DB-1 at `a6422a0e7cfa3184ab870557c46d99d8962f9669`. 412 records: accept
   - source `docs/evidence/filing_rulings_2026_12_18/rulings.md`:93-94; decided by cc:2463a808; consumer seldon.yaml
 - **seldon:SEL-309-OPT-IN** Seldon opts into parallel dispatch again under seldon AD-037-R9 as amended (ADDENDUM 10) and sets dispatch.max_parallel: 2, on his word of 2026-12-24 18:55 EST (about three workers; a task with no dependency uses the other stream) and 2026-12-25 14:03 EST (work that can run side by side is run side by side). Its baseline, from seldon dispatch status at 2026-12-25T19:20Z, at one lane: last 7 days: 40 launch(es), wait median 2.3 h, p80 10.1 h, 0 over 24 h; 38 merged, 9 merge-blocked (19% of finishes). The second slot is for work that changes no code under seldon/ (a diagnosis, a review's reading [...]
   - source `docs/evidence/second_lane/opt_in.md`:54-54; decided by cc:17be7d02; operator-stated; consumer seldon.yaml
+- **seldon:SEL-311-WEEK-ONE** On 2027-01-01 seldon's first week at two lanes is read beside the baseline of seldon:SEL-309-OPT-IN, which stands and is not superseded (AD-037-R9 as amended by ADDENDUM 10). The reading, from seldon dispatch status at 2027-01-01T05:05Z: last 7 days: 115 launch(es), wait median 4.2 h, p80 15.6 h, 15 over 24 h; 113 merged, 5 merge-blocked (4% of finishes). The merge-blocked share is 5 of 118 (0.0424), below the bar of 9 of 47 (0.1915); 152.5 of the 168 hours ran after SEL-309 merged, and over those alone it is 5 of 109 (0.0459). One of the five blocks came from the other lane: SEL-387's rebase  [...]
+  - source `docs/evidence/second_lane/week_one.md`:63-63; decided by cc:67532fb3; consumer seldon.yaml
 - **seldon:phase_c_retirement_list-R1** The Wintermute maintainer shall delete the LightRAG packages from the wintermute .venv and delete the rag_storage/ directory, while retaining any associated source notes for their research value.
   - source `docs/design/evolution_burst_2026-04/phase_c_retirement_list.md`:24-29; decided by desktop; review only: none
 - **seldon:phase_c_retirement_list-R2** The operator shall remove the orphaned claude-mem thedotmack install (v10.5.2), marked .orphaned_at 2026-04-11 by the Claude Code plugin framework update and confirmed known broken, independent of the Phase C adopt-vs-extract decision in which the operator chose Option A to adopt claude-mem, under which a fresh supported claude-mem install will follow as part of the 15% roadmap work.
