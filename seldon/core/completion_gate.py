@@ -346,19 +346,32 @@ def stop_gate_record(events: list, finish: dict) -> dict | None:
     return None
 
 
-def ruled_short(evidence: dict, stop_gate_record: dict | None) -> bool:
-    """Whether a merge's evidence is less than the gate its session's Stop gate deferred to the merge round: the one
-    definition the round (`dispatch_worktree.gate_evidence`) and R41 (`merged_finish`, SEL-328) both read.
+def short_of(evidence: dict, stop_gate_record: dict | None) -> str | None:
+    """What the gate was that a merge's evidence falls short of, in words for a refusal, or None when it does not: the
+    one definition the round (`dispatch_worktree.gate_evidence`) and R41 (`merged_finish`, SEL-328) both read, the first
+    through `ruled_short`. Each cause has its own words (SEL-396): a refusal that named the deferral for all of them was
+    wrong over a red scoped gate.
 
     SEL-132: where the task asked for the full tier, anything but a passing full gate of the tip. SEL-293 (Amendment
     51.9): for a deferral of any other cause, the session's own checks (`stop_gate`, `kept_regate`). SEL-392: over a
     scoped gate that ran and did not pass, the kept branch's re-run checks (`kept_regate`): they are not that gate."""
     from seldon.core import gate_plan as GP
+    deferred = ("its Stop gate had deferred the gate to the merge round, so that evidence is short of the gate that was "
+                "due (SEL-132, AD-034-R26 as amended)")
+    source = evidence.get("source")
     if deferred_full_tier(stop_gate_record):
-        return not GP.full_pass_evidence(evidence)
-    if evidence.get("source") == "kept_regate" and scoped_gate_red(stop_gate_record):
-        return True
-    return deferred_plan(stop_gate_record) and evidence.get("source") in ("stop_gate", "kept_regate")
+        return None if GP.full_pass_evidence(evidence) else deferred
+    if source == "kept_regate" and scoped_gate_red(stop_gate_record):
+        gate = stop_gate_record["gate"]
+        files = ", ".join(gate.get("failed_files") or [])
+        return (f"its session's scoped gate had not passed (`{gate['outcome']}`{f' on {files}' if files else ''}), so "
+                f"the kept branch's re-run checks are short of that gate (SEL-392, AD-034-R26 as amended)")
+    return deferred if deferred_plan(stop_gate_record) and source in ("stop_gate", "kept_regate") else None
+
+
+def ruled_short(evidence: dict, stop_gate_record: dict | None) -> bool:
+    """Whether a merge's evidence is less than the gate that was due (`short_of`)."""
+    return short_of(evidence, stop_gate_record) is not None
 
 
 def blocked_after(events: list, artifact_id: str, finish: dict) -> bool:
@@ -423,9 +436,10 @@ def merged_finish(primary: Path, branch: str, events: list, artifact_id: str) ->
     here, for REVIEW-001 F-03: a scoped gate of main's own tree has no change to select tests by and passes having run
     nothing. That is `completion_evidence`'s case, which keeps it. A merge's gate was planned from the branch's change.
 
-    Still refused, each for its own ruling: evidence since ruled short of the gate that was due (`ruled_short`,
-    SEL-132 and SEL-293), a finish that is not one whose merge carries the task's work (`parts_not_in_merge`), a commit
-    the branch no longer holds, and a task blocked again after that finish (`blocked_after`).
+    Still refused, each for its own ruling: evidence since ruled short of the gate that was due (`short_of`,
+    SEL-132, SEL-293 and SEL-392), a finish that is not one whose merge carries the task's work
+    (`parts_not_in_merge`), a commit the branch no longer holds, and a task blocked again after that finish
+    (`blocked_after`).
 
     `(None, why)` names why a recorded merge does not count; `(None, None)` when the finish records no merge, so the
     caller's refusal is the one it always was. Whether the return is filed is the caller's to ask (`return_owed`)."""
@@ -450,9 +464,9 @@ def merged_finish(primary: Path, branch: str, events: list, artifact_id: str) ->
     source, kind = evidence["source"], evidence_kind(evidence)
     ref = EVIDENCE_SOURCES[source][1](evidence)
     on = f"{where} on `{source}` evidence ({kind} `{ref}`)"
-    if ruled_short(evidence, stop_gate_record(events, payload)):
-        return None, (f"{on}, and its Stop gate had deferred the gate to the merge round, so that evidence is short of "
-                      f"the gate that was due (SEL-132, AD-034-R26 as amended)")
+    short = short_of(evidence, stop_gate_record(events, payload))
+    if short:
+        return None, f"{on}, and {short}"
     if source in ("merge_gate", "regate") and not _dict(evidence.get("gate")).get("ok"):
         return None, f"{on}, which did not pass"
     why = _record_refusal(events, evidence, kind, ref)

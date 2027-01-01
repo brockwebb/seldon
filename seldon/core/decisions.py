@@ -1224,28 +1224,35 @@ def _while_it_stands(reg: Register, read: Callable[[Register], list]) -> list:
             gone.add(str(exc.filename))
 
 
+def _event_or_refuse(reg: Register, path: Path) -> dict:
+    """The event in one listed register file of a checkout: how every look at another checkout reads a file (AD-033-R17,
+    R18).
+
+    Raises:
+        RegisterError: The file holds no mapping, so what it takes or amends is not known."""
+    ev = _load_quiet(path)
+    if not isinstance(ev, dict):
+        raise RegisterError(f"cannot see what {path} in {reg.root} holds: it cannot be read as a record. Nothing was "
+                            f"written")
+    return ev
+
+
 def _events_under(reg: Register, want: str) -> list[tuple[Register, Path, dict]]:
     """Every event of one checkout whose file name carries the id-slug `want`.
 
     Raises:
         RegisterError: Such a file holds no mapping, so what it takes is not known."""
-    out = []
-    for name, path in reg.written_slugs():
-        if name != want:
-            continue
-        ev = _load_quiet(path)
-        if not isinstance(ev, dict):
-            raise RegisterError(f"cannot see what {path} in {reg.root} holds: it cannot be read as a record. Nothing was "
-                                f"written")
-        out.append((reg, path, ev))
-    return out
+    return [(reg, path, _event_or_refuse(reg, path)) for name, path in reg.written_slugs() if name == want]
 
 
 def _amended_elsewhere(reg: Register, qid: str) -> Optional[tuple[Register, Path]]:
     """The first pending record of another checkout that amends `qid`, by its own event or as a new record that names it
-    in `amends`, or None. One the chain already holds is not returned: its place before the closing is settled."""
+    in `amends`, or None. One the chain already holds is not returned: its place before the closing is settled.
+
+    Raises:
+        RegisterError: A pending record of another checkout holds no mapping (SEL-396): it could amend `qid`."""
     def pending(other: Register) -> list:
-        return [(other, p, ev) for p in other.pending_files() if isinstance(ev := _load_quiet(p), dict)]
+        return [(other, p, _event_or_refuse(other, p)) for p in other.pending_files()]
 
     here = reg.root.resolve()
     for other in reg.in_checkouts():

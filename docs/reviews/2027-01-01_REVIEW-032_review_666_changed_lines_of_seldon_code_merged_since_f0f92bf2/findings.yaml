@@ -13,9 +13,9 @@ findings:
   - L2-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-01_SEL-396_a_dirty_pass_an_unreadable_record_or_a_red_that_cannot_be_placed_settles
-  test: docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f01_a_pass_on_a_dirty_tree_leaves_the_branchs_red_a_candidate
+  test: tests/test_a_reading_that_cannot_be_trusted_settles_nothing.py::test_f01_a_pass_on_a_dirty_tree_leaves_the_branchs_red_a_candidate
 - id: F-02
   severity: minor
   verdict: CONFIRMED
@@ -26,9 +26,9 @@ findings:
   - L1-1
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-01_SEL-396_a_dirty_pass_an_unreadable_record_or_a_red_that_cannot_be_placed_settles
-  test: docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f02_a_pending_record_that_cannot_be_read_refuses_a_closing
+  test: tests/test_a_reading_that_cannot_be_trusted_settles_nothing.py::test_f02_a_pending_record_that_cannot_be_read_refuses_a_closing
 - id: F-03
   severity: minor
   verdict: CONFIRMED
@@ -39,9 +39,9 @@ findings:
   - L2-2
   - L4-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-01_SEL-396_a_dirty_pass_an_unreadable_record_or_a_red_that_cannot_be_placed_settles
-  test: docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f03_a_standing_closure_that_cannot_be_placed_keeps_the_block_waiting
+  test: tests/test_a_reading_that_cannot_be_trusted_settles_nothing.py::test_f03_a_standing_closure_that_cannot_be_placed_keeps_the_block_waiting
 - id: F-04
   severity: minor
   verdict: CONFIRMED
@@ -51,9 +51,9 @@ findings:
   sources:
   - L2-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-01_SEL-396_a_dirty_pass_an_unreadable_record_or_a_red_that_cannot_be_placed_settles
-  test: docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f04_a_merge_over_a_red_scoped_gate_is_not_said_to_have_deferred_it
+  test: tests/test_a_reading_that_cannot_be_trusted_settles_nothing.py::test_f04_a_merge_over_a_red_scoped_gate_is_not_said_to_have_deferred_it
 - id: F-05
   severity: note
   verdict: CONFIRMED
@@ -62,9 +62,9 @@ findings:
   sources:
   - L5-3
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-01_SEL-396_a_dirty_pass_an_unreadable_record_or_a_red_that_cannot_be_placed_settles
-  test: docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/red_tests_queued.py::test_f05_the_printed_plan_names_a_file_taken_for_the_branchs_own_red
+  test: tests/test_a_reading_that_cannot_be_trusted_settles_nothing.py::test_f05_the_printed_plan_names_a_file_taken_for_the_branchs_own_red
 - id: F-06
   severity: minor
   verdict: CONFIRMED

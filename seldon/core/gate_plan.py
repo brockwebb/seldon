@@ -524,7 +524,10 @@ def own_reds(events: list, branch: str | None, primary: Path) -> list:
     rows a red gate's pytest wrote (`files_passed`, read under `primary`): under `-x` a red gate stops early, so not
     being named as failed shows nothing. The branch's name is the key, not the task's id: a relaunch starts a new
     branch, whose tree is not the one that was red, and a kept branch keeps its name (ADDENDUM 72 section 3). `HEAD`
-    names no branch."""
+    names no branch.
+
+    SEL-396 (Amendment 72.2): a gate on a tree with uncommitted files answers nothing, passed or red, because the
+    session can discard what made a file pass. What it failed on is a red all the same."""
     if not branch or branch == "HEAD":
         return []
     left: set = set()
@@ -533,10 +536,10 @@ def own_reds(events: list, branch: str | None, primary: Path) -> list:
         if p.get("branch") != branch or p.get("call_site") == CALL_SITE_SCHEDULED:
             continue
         if p.get("outcome") != OUTCOME_PASS:
-            if left:
+            if left and not p.get("dirty"):
                 left -= files_passed(e, primary)
             left |= set(p.get("failed_files") or [])
-        elif left and GB.ran_tests(p):
+        elif left and not p.get("dirty") and GB.ran_tests(p):
             left = set() if p.get("tier") == TIER_FULL else left - set(p.get("tests") or [])
     return sorted(left)
 
@@ -966,7 +969,11 @@ def _gate_runs_by_id(events: list) -> dict:
 
 def _main_reds(events: list, *, is_ancestor, main: str, passed) -> tuple:
     """`(left, answered)`: the files main is recorded red on, `{file: [red events, oldest first]}`, and those whose red
-    something later answered, `{file: the event that did}`, the last when a file was red more than once."""
+    something later answered, `{file: the event that did}`, the last when a file was red more than once.
+
+    SEL-396: the run that holds R39's closure is never passed over. When its commit is missing or not on `main`, or it
+    has no time, nothing can be shown to have answered it, so it is in `left` under None, as a closure that named no file
+    is, and every reader waits."""
     closure = main_red(events)
     reds = [e for e in events if (e is closure) or (
         e.get("event_type") == EVENT_GATE_RUN and (e.get("payload") or {}).get("call_site") == CALL_SITE_RED_ALONE
@@ -977,6 +984,8 @@ def _main_reds(events: list, *, is_ancestor, main: str, passed) -> tuple:
     for red in reds:
         at, commit = _ts(red), (red.get("payload") or {}).get("commit")
         if at is None or not commit or not is_ancestor(commit, main):
+            if red is closure:
+                left.setdefault(None, []).append(red)
             continue
         files = _failed_in(red) or {None}
         got = _answers(events, files, at=at, commit=commit, by_id=by_id, is_ancestor=is_ancestor, main=main,
@@ -991,7 +1000,7 @@ def main_reds(events: list, *, is_ancestor, main: str, passed) -> dict:
     """SEL-339 (Amendment 63.1): the test files main is recorded red on and nothing since has answered, `{file: [red
     events, oldest first]}`. A red is the base run of a block's two alone runs (`red_alone`, a commit of main), or the
     scheduled red that holds R39's closure. It is answered, file by file, by what came after it (`_answers`). A closure
-    that named no file is the key None."""
+    that named no file, or whose commit cannot be placed on `main`, is the key None."""
     return _main_reds(events, is_ancestor=is_ancestor, main=main, passed=passed)[0]
 
 
