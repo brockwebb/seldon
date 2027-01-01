@@ -1,0 +1,41 @@
+form: a copy
+repositories read: squiddy, seldon, arnold, factory
+context settings: {'command': '/opt/anaconda3/bin/python /Users/brock/GitHub/factory/scripts/context_manager.py launch', 'timeout_s': 30.0}
+search settings: {'top_n': 8, 'min_shared_terms': 3, 'max_file_bytes': 2000000, 'headline_chars': 120, 'result_globs': ('cc_tasks/*_RESULT*.md', 'cc_tasks/*_result*.md'), 'failure_terms': ('fail', 'unpassed', 'blocked', 'breaker', 'conflict', 'refus', 'error', 'abandon', 'revert', 'regress', 'wrong'), 'k1': 1.2, 'b': 0.75, 'served_enabled': True, 'served_k': 20, 'rrf_k': 60, 'served_graphs': {'squiddy': 'governed', 'seldon': 'governed', 'arnold': 'governed'}, 'selection': None}
+
+SQ-322, as of 2026-12-30: 8 hits, cpu 37.9 s
+  - result  arnold:2026-12-30_ARN-044_the_video_links_the_exercise_catalog_already_holds_are_kept_and_shown_RESULT  2026-12-30  RESULT: ARN-044, the catalog's video links are kept and shown
+  - result  arnold:2026-12-29_ARN-036_filing_06cbc7f7_is_answered_slosh_pipes_exercise_papers_enter_the_evidence_graph_RESULT  2026-12-29  RESULT: ARN-036, 36 of slosh-pipe's papers are in the evidence graph
+  - result  squiddy:2026-10-12_SQ-012_dn044_library_halts_arnold_resume_ledger_fixtures_RESULT  2026-10-12  SQ-012 RESULT: library halts answered by rule, release cut, SQ-011 finished, ledger rollback by truncation, no byte-c...
+  - result  arnold:2026-12-25_postgres-finishes-the-shutdown-it-was-asked-for-and-starts-again_RESULT  2026-12-25  RESULT: Postgres runs again
+  - result  factory:2026-12-28_FAC-730_filing_1c9fe902_is_answered_a_graph_reached_by_two_paths_is_counted_on_RESULT  2026-12-28  RESULT: FAC-730. A graph with a link beside it is counted once, and the job that renames squiddy's graph is in place...
+  - result  seldon:2026-12-28_SEL-366_filing_0b1c84f4_is_answered_a_receipt_that_names_a_renamed_graph_by_it_RESULT  2026-12-28  RESULT: SEL-366, a receipt that names a renamed graph by its old name still verifies
+  - result  squiddy:2026-10-16_SQ-016R_dn047_resume_in_ledger_order_arnold_closed_RESULT  2026-10-16  SQ-016R RESULT: R-206 shipped and passed (A); arnold still 1 open, for a different reason than DN-047 names (B, stopped)
+  - result  squiddy:2026-12-30_SQ-323_filing_1c9fe902_is_answered_a_graph_reached_by_two_paths_is_counted_on_RESULT  2026-12-30  RESULT: SQ-323, squiddy has nothing left to do before its graph is renamed; the move waits on a pause elsewhere
+  the task used squiddy:2026-12-27_SQ-297_filing_2e2d4615_is_answered_squiddys_library_graph_gets_a_name_for_what_it_holds_RESULT: NOT handed
+  the task used seldon:2026-12-28_SEL-366_filing_0b1c84f4_is_answered_a_receipt_that_names_a_renamed_graph_by_it_RESULT: handed
+  the task used seldon:AD-036-R68: NOT handed
+
+SQ-323, as of 2026-12-30: 8 hits, cpu 37.6 s
+  - result  arnold:2026-12-06_DN-003_is_answered_from_the_record_what_arnold_is_today_layer_by_layer_what_is_kept_rebuilt_or_replaced_and_the_first_thing_built_RESULT  2026-12-06  RESULT: DN-003 answered from the record (task 602ce539)
+  - result  seldon:2026-10-14_QC-002_ad037_r6_four_stations_in_the_dispatcher_RESULT  2026-10-14  QC-002 RESULT: AD-037-R6's four stations in the dispatcher
+  - result  seldon:2026-10-09_SEL-005_standing_dispatcher_for_seldon_and_squiddy_RESULT  2026-10-09  RESULT: SEL-005, the standing dispatcher runs for seldon and squiddy
+  - result  arnold:2026-12-29_ARN-036_filing_06cbc7f7_is_answered_slosh_pipes_exercise_papers_enter_the_evidence_graph_RESULT  2026-12-29  RESULT: ARN-036, 36 of slosh-pipe's papers are in the evidence graph
+  - result  arnold:2026-12-25_new-documents-are-cataloged-by-themselves-and-seldon-verify-has-nothing-to-report_RESULT  2026-12-25  RESULT: new documents are cataloged by themselves, and what `seldon verify` still says is explained
+  - result  squiddy:2026-10-12_SQ-012_dn044_library_halts_arnold_resume_ledger_fixtures_RESULT  2026-10-12  SQ-012 RESULT: library halts answered by rule, release cut, SQ-011 finished, ledger rollback by truncation, no byte-c...
+  - result  seldon:2026-10-17_DESK-002R_desktop_rulings_commit_with_their_register_records_resumed_RESULT  2026-10-17  RESULT: DESK-002R complete. All four Parts merged before their checks, every milestone passed, squiddy's live control...
+  - result  squiddy:2026-12-27_SQ-297_filing_2e2d4615_is_answered_squiddys_library_graph_gets_a_name_for_what_it_holds_RESULT  2026-12-27  RESULT: SQ-297, squiddy's graph `library` will be `ai-ml-literature`; the move is built and rehearsed, and it has not...
+  the task used squiddy:2026-12-27_SQ-297_filing_2e2d4615_is_answered_squiddys_library_graph_gets_a_name_for_what_it_holds_RESULT: handed
+
+SQ-328, as of 2026-12-31: 8 hits, cpu 38.0 s
+  - result  arnold:2026-12-31_ARN-048_filing_2f637440_is_answered_a_work_whose_id_is_a_doi_with_a_slash_brac_RESULT  2026-12-31  RESULT: ARN-048, squiddy's answer works on Arnold's evidence graph
+  - result  arnold:2026-12-29_ARN-036_filing_06cbc7f7_is_answered_slosh_pipes_exercise_papers_enter_the_evidence_graph_RESULT  2026-12-29  RESULT: ARN-036, 36 of slosh-pipe's papers are in the evidence graph
+  - result  squiddy:2026-10-11_SQ-011_admit_judge_bias_literature_s1_s9_by_maintenance_RESULT_ADDENDUM_01  2026-10-11  SQ-011 RESULT ADDENDUM 01: completed by SQ-012 Part B. S1 served; S2 to S9 and the three R-187 works admitted, one ma...
+  - result  squiddy:2026-10-12_SQ-013_dn045_doi_existence_by_handle_reanswer_halts_sweep_arnold_resume_RESULT  2026-10-12  SQ-013 RESULT: a DOI exists when the handle system says so; 11 of 11 truth rows live; the 67 re-answered; one OpenAle...
+  - result  seldon:2026-09-12_ad030_names_supersession_reingest_RESULT  2026-09-12  RESULT: AD-030 names, supersession syntax, incremental re-ingest, constraint backfill
+  - result  factory:2026-12-31_OODA-694_the_coordinators_check_in_found_2_changes_that_need_judgment_RESULT  2026-12-31  RESULT: OODA-694, check-in on 2 changes: the replaced-claim-ids work is finished, and arnold's aged filing now has it...
+  - result  seldon:2026-09-12_ad030_findings_reconcile_RESULT  2026-09-12  RESULT: AD-030 findings reconciliation, ruling patterns, dependency pin, count verification
+  - result  factory:2026-12-31_OODA-695_the_coordinators_check_in_found_1_changes_that_need_judgment_RESULT  2026-12-31  RESULT: OODA-695, check-in on 1 change: arnold has taken in squiddy's fix for DOI ids, and that work is done
+  the task used arnold:2026-12-29_ARN-036_filing_06cbc7f7_is_answered_slosh_pipes_exercise_papers_enter_the_evidence_graph_RESULT: handed
+
+used records not handed: 2
