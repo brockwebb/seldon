@@ -1,0 +1,23 @@
+event: amend
+id: seldon:AD-030-R11
+date: '2027-01-01'
+decided_by: cc:7be24cf2
+operator_stated: false
+receipts:
+- docs/evidence/sel400/replay.md
+reason: 'SEL-400, factory filing f3d0eece: on 2026-12-30 seldon go charged 24 tasks to a Desktop session; 23 were created by coordinator-tick and 1 was a filing. Replayed over factory''s store: 24 before, 0 after; over the 14 days before, no task a Desktop session filed is left out except filings.'
+amendment:
+  clause: which tasks the reading of a session's window counts
+  text: 'SEL-400: a task created by one of the project''s own code actors (handoff.code_actors), and a filing (Kind: filing), are not the session''s decisions and are not counted by check_r9. Any other actor but cc still is, known or not. Registration is unchanged.'
+changes:
+  statement: 'The R9 design-note gate binds every actor except `cc`. Exemption is an allow-list of one, not a deny-list: a task registered by any actor string other than `cc` (`desktop`, an autonomous agent, an unknown value) is gated. The reading of a session''s window, which feeds the notice in `seldon go` and the refusal in `seldon handoff`, counts every task a gated actor created in it, except a task created by an actor the project names in `handoff.code_actors` (empty by default; `desktop` and `human` are refused in it) and a task whose file reads `**Kind:** filing`. A task whose file cannot be read is counted. Registration does not read `handoff.code_actors`.'
+  consumer:
+  - tests/test_cadence_pass.py
+  - tests/test_governed.py
+  - tests/test_handoff.py
+  - tests/test_the_design_note_reading_counts_what_a_desktop_session_decided.py
+  - seldon/commands/cc.py
+  - seldon/commands/go.py
+  - seldon/core/handoff.py
+written_by: seldon decision 0.1.0
+provisional_id: 8d0f11d2b9f90c50f07a4abe75a2e03771d554e1f1b29e8fe11ceb3cab9fbd5a
