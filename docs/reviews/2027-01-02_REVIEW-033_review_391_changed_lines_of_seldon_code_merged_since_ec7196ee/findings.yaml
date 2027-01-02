@@ -46,9 +46,9 @@ findings:
   - L4-3
   - L7-2
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-02_SEL-401_a_gate_on_a_tree_with_uncommitted_files_is_no_proof_that_main_is_green
-  test: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/red_tests_queued.py::test_f03_a_dirty_whole_pass_does_not_make_main_green
+  test: tests/test_a_dirty_whole_pass_says_nothing_of_main.py::test_f03_a_dirty_whole_pass_does_not_make_main_green
 - id: F-04
   severity: minor
   verdict: CONFIRMED

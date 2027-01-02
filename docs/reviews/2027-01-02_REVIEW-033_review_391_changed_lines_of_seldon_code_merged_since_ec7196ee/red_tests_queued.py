@@ -1,18 +1,15 @@
-"""REVIEW-033: the tests that show F-01 to F-04, red on the reviewed code. The follow-up tasks move them into `tests/`.
+"""REVIEW-033: the tests that show F-01, F-02 and F-04, red on the reviewed code. SEL-402 moves them into `tests/`
+(SEL-401 moved F-03's).
 
 `python -m dotenv -f .env run -- env PYTHONPATH=. python -m pytest -p tests.conftest <this file> -q -p no:cacheprovider`
 """
 from __future__ import annotations
 
-from datetime import timedelta
-
 import pytest
 
 from seldon.commands import init as I
-from seldon.core import gate_plan as GP
 from seldon.core import graph as G
 from seldon.core.graph import create_artifact as graph_create_artifact
-from tests import test_a_block_on_mains_red_is_regated_when_the_red_files_pass as R42
 from tests.test_a_first_init_with_no_graph_can_be_finished import (  # noqa: F401
     NO_NEO4J,
     PAPER_TASKS,
@@ -28,7 +25,6 @@ from tests.test_a_first_init_with_no_graph_can_be_finished import (  # noqa: F40
     live_uri,
     unfinished,
 )
-from tests.test_sel055_scheduled_gate import GCFG
 
 
 def _plant_theirs(driver):
@@ -82,35 +78,6 @@ def test_f02_a_graph_short_of_the_log_is_never_called_set_up(
     for _ in range(2):
         again = _init("unfinished-probe")
         assert _tasks(neo4j_driver) == PAPER_TASKS or "seldon rebuild" in again.output, again.output
-
-
-# --------------------------------------------- F-03: a whole pass on a tree with uncommitted files says nothing of main
-
-def _dirty(event: dict) -> dict:
-    event["payload"]["dirty"] = True
-    return event
-
-
-def test_f03_a_dirty_whole_pass_does_not_make_main_green():
-    block = R42._block()
-    assert R42._waits(R42._due(block))
-    assert R42._waits(R42._due([*block, _dirty(R42._whole("d1", R42.LATER, 60))]))
-
-
-def test_f03_a_dirty_whole_pass_does_not_answer_mains_red():
-    red = R42._whole("s1", R42.FIX, 30, (R42.OTHER,))
-    got = GP.main_reds([red, _dirty(R42._whole("d1", R42.LATER, 60))], is_ancestor=R42._anc, main=R42.MAIN,
-                       passed=lambda run: set())
-    assert got.get(R42.OTHER) == [red], got
-
-
-def test_f03_a_dirty_whole_pass_does_not_put_off_the_scheduled_run():
-    last = R42._whole("s1", R42.BASE, 0)
-    now = R42.NOW + timedelta(seconds=GCFG["full_every_s"] + 60)
-    assert GP.scheduled_due([last], GCFG, idle=True, now=now)
-    dirty = _dirty(R42._whole("d1", R42.LATER, 60))
-    dirty["payload"]["call_site"] = "cli"
-    assert GP.scheduled_due([last, dirty], GCFG, idle=True, now=now)
 
 
 # ------------------------------------------- F-04: a forced first init that found no Neo4j can be finished by force

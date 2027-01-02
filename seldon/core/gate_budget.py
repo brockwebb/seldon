@@ -541,12 +541,12 @@ def escapes(events: list, scheduled: dict) -> list:
         return []
     idx = next((i for i, e in enumerate(events) if e is scheduled or
                 (scheduled.get("event_id") and e.get("event_id") == scheduled.get("event_id"))), len(events))
-    from seldon.core.gate_plan import landed_during
+    from seldon.core.gate_plan import clean_pass, landed_during
     window = [e for e in events[:idx] if e.get("event_type") in (_EVENT_GATE_RUN, _EVENT_FINISHED)]
     start, held_out = 0, set()          # the newest green run's place, and the landings before it that it did not hold
     for i, e in enumerate(window):
         p = e.get("payload") or {}
-        if e.get("event_type") == _EVENT_GATE_RUN and p.get("call_site") == _SCHEDULED and p.get("outcome") == _PASS:
+        if e.get("event_type") == _EVENT_GATE_RUN and p.get("call_site") == _SCHEDULED and clean_pass(p):
             start, held_out = i + 1, landed_during(e)
     not_here = landed_during(scheduled)
     landed_after: dict = {}

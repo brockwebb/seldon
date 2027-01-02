@@ -402,7 +402,7 @@ def _record_refusal(events: list, evidence: dict, kind: str, ref: str) -> str | 
         if q is None:
             return f"its gate_run `{ref}` is not in the store"
         full = GP.full_pass_evidence(evidence)
-        if q.get("outcome") != GP.OUTCOME_PASS or q.get("dirty") or (full and q.get("tier") != GP.TIER_FULL):
+        if not GP.clean_pass(q) or (full and q.get("tier") != GP.TIER_FULL):
             return (f"its gate_run `{ref}` is not a passing, clean{', full' if full else ''} gate (tier "
                     f"{q.get('tier')!r}, outcome {q.get('outcome')!r}, dirty {bool(q.get('dirty'))})")
     elif kind == "stop_gate":

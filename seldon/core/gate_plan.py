@@ -491,11 +491,18 @@ def runs(events: list, alone: bool = False) -> list:
             and (alone or (e.get("payload") or {}).get("call_site") != CALL_SITE_RED_ALONE)]
 
 
+def clean_pass(q: dict) -> bool:
+    """SEL-401: whether the `gate_run` payload `q` passed on a tree with no uncommitted files. The one condition for
+    every reader that takes a pass as proof of a commit, or that a red was answered (AD-034-R34, Amendments 72.2 to
+    72.5). A record names the commit its tree stands on, which does not hold what was uncommitted."""
+    return q.get("outcome") == OUTCOME_PASS and not q.get("dirty")
+
+
 def last_full_pass(events: list) -> dict | None:
-    """The newest passing full gate's event, or None."""
+    """The newest full gate that is a `clean_pass`, or None."""
     for e in reversed(runs(events)):
         p = e.get("payload") or {}
-        if p.get("tier") == TIER_FULL and p.get("outcome") == OUTCOME_PASS:
+        if p.get("tier") == TIER_FULL and clean_pass(p):
             return e
     return None
 
@@ -539,7 +546,7 @@ def own_reds(events: list, branch: str | None, primary: Path) -> list:
             if left and not p.get("dirty"):
                 left -= files_passed(e, primary)
             left |= set(p.get("failed_files") or [])
-        elif left and not p.get("dirty") and GB.ran_tests(p):
+        elif left and clean_pass(p) and GB.ran_tests(p):
             left = set() if p.get("tier") == TIER_FULL else left - set(p.get("tests") or [])
     return sorted(left)
 
@@ -602,12 +609,13 @@ def full_pass_evidence(ev: dict) -> bool:
 def _closures(events: list) -> tuple:
     """R39's closures, read once for both questions asked of them: `(reds, ended)`. `reds` are the red scheduled runs of
     the closure that holds, oldest first, empty when main is not red. `ended` is `[(reds, ended_by)]` for each that no
-    longer does, `ended_by` the passing scheduled run or the landing on a passing full gate that ended it."""
+    longer does, `ended_by` the passing scheduled run (a `clean_pass`, SEL-401) or the landing on a passing full gate
+    that ended it."""
     reds, ended = [], []
     for e in events:
         if _scheduled(e) and (e.get("payload") or {}).get("outcome") != OUTCOME_PASS:
             reds.append(e)
-        elif reds and (_scheduled(e) or _merged_on_full_pass(e)):
+        elif reds and ((_scheduled(e) and clean_pass(e.get("payload") or {})) or _merged_on_full_pass(e)):
             ended.append((reds, e))
             reds = []
     return reds, ended
@@ -716,7 +724,8 @@ def scheduled_due(events: list, gcfg: dict | None, *, idle: bool, now: datetime 
 
     Only where the gate is planned (`declared`; elsewhere every gate runs the gate command, R37). The anchor is the
     newest full gate on record: the newest scheduled run, whatever its outcome, or the newest passing full gate at any
-    call site (a task's full gate tested main with the task's change on top). Due on an idle pass (nothing eligible to launch) once
+    call site on a tree with no uncommitted files (a task's full gate tested main with the task's change on top;
+    SEL-401, Amendment 72.3). Due on an idle pass (nothing eligible to launch) once
     `full_every_s` has passed since the anchor, or when no full gate is recorded at all; due on any pass once
     `full_overdue_s` has passed. SEL-293 (Amendment 51.3): also due where a change landed on a gate with `owed` causes
     and no scheduled run has started since (`owed_landings`), on an idle pass, or on any pass once the oldest such
@@ -866,14 +875,17 @@ def red_class(events: list, *, task_id: str | None, failed_files, writes, base: 
 
 
 def _green_reading(e: dict, block_at: datetime, base: str, is_ancestor, main: str) -> bool:
-    """Whether `e`, after the block, is a passing full gate of a tree that holds `base` and is on `main`."""
+    """Whether `e`, after the block, is a passing full gate of a tree that holds `base` and is on `main`.
+
+    A gate on a tree with uncommitted files is not (SEL-401, Amendment 72.5): a session that has not committed has
+    main's commit as its HEAD, and its pass is of that commit with its own repair on top."""
     t = _ts(e)
     if t is None or t <= block_at:
         return False
     p = e.get("payload") or {}
     if e.get("event_type") == EVENT_GATE_RUN:
         commit = p.get("commit")
-        if p.get("tier") != TIER_FULL or p.get("outcome") != OUTCOME_PASS or not commit:
+        if p.get("tier") != TIER_FULL or not clean_pass(p) or not commit:
             return False
     elif e.get("event_type") == _EVENT_FINISHED:
         if not _merged_on_full_pass(e):
@@ -946,7 +958,7 @@ def _answers(events: list, files, *, at: datetime, commit: str, by_id: dict, is_
             break
         p = e.get("payload") or {}
         if (e.get("event_type") == EVENT_GATE_RUN and p.get("call_site") == CALL_SITE_RED_ALONE
-                and p.get("commit") == p.get("base") and p.get("outcome") == OUTCOME_PASS):
+                and p.get("commit") == p.get("base") and clean_pass(p)):
             on, ran = p.get("commit"), set(p.get("tests") or [])
         else:
             gate = by_id.get(_landed_gate(e))
@@ -2304,7 +2316,7 @@ def passing_record(events: list, tree_hash: str) -> dict | None:
     """R34: the newest passing `gate_run` event for `tree_hash`, run on a clean tree, or None."""
     for e in reversed(runs(events)):
         q = e.get("payload") or {}
-        if q.get("tree") == tree_hash and q.get("outcome") == OUTCOME_PASS and not q.get("dirty"):
+        if q.get("tree") == tree_hash and clean_pass(q):
             return e
     return None
 
