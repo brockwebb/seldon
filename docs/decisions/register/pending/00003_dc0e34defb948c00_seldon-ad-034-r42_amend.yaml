@@ -1,0 +1,14 @@
+event: amend
+id: seldon:AD-034-R42
+date: '2027-01-01'
+decided_by: cc:SEL-401
+operator_stated: false
+receipts:
+- docs/design/AD-034_ADDENDUM_72_a_branchs_own_red_stays_a_candidate_until_that_branch_has_passed_it.md#AD-034-R42-SEL-401
+- docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/findings.yaml
+reason: 'REVIEW-033 F-03: a gate''s record names the commit its tree stands on, and a session that has not committed stands on main''s, so its whole pass over an uncommitted repair read as main being green. AD-034-R34 already says a run on a dirty tree is not evidence. In 16 event stores three such passes are on record, none on a commit of main; so no past block or red reads otherwise'
+amendment:
+  clause: amendments 38.1, 63.1 and 71.1, what shows that main is green and what answers a red of main
+  text: A passing full gate shows that main is green, and a passing full gate or a passing base run answers a red of main, only on a tree with no uncommitted files. A block that has only such a gate to wait on goes on waiting.
+written_by: seldon decision 0.1.0
+provisional_id: dc0e34defb948c001c8b63658121488a18e2d31ccbf8bd33f1eb85a353680824

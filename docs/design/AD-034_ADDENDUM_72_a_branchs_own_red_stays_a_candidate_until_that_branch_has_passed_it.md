@@ -3,13 +3,15 @@
 **Date:** 2026-12-31. **Status:** Accepted. Decided in the task that builds it, SEL-391
 (`cc_tasks/2026-12-31_SEL-391_a_gate_still_runs_the_test_file_its_own_branch_was_last_red_on_after_a.md`), from factory's
 OODA-682. The operator may override it afterwards.
-**Amended:** 2026-12-31 by SEL-396 (Amendment 72.2, section 6), from REVIEW-032 F-01.
-**Amends:** AD-034-R31 (Amendment 72.1), as Amendment 62.3 left it. No new ruling.
+**Amended:** 2026-12-31 by SEL-396 (Amendment 72.2, section 6), from REVIEW-032 F-01; 2027-01-01 by SEL-401 (Amendments 72.3 to 72.5,
+section 7), from REVIEW-033 F-03.
+**Amends:** AD-034-R31 (Amendment 72.1), as Amendment 62.3 left it; by section 7 also AD-034-R38, R39 and R42. No new ruling.
 **Reads, does not amend:** AD-034-R56 as Amendment 62.1 left it (a last failure comes first inside the budget); R26 (nothing merges
-without a gate that passed on the tip it merges); R39 (the Stop gate does not apply main's closure); R42 (a blocked branch's one re-gate).
-**Code:** `seldon/core/gate_plan.py` (`own_reds`, `_add_earlier_reds`); `seldon/core/gate_budget.py` (`RECENT_RED`).
+without a gate that passed on the tip it merges); R39 (the Stop gate does not apply main's closure); R42 (a blocked branch's one re-gate). Section 7 amends the last two on another point.
+**Code:** `seldon/core/gate_plan.py` (`own_reds`, `_add_earlier_reds`; for section 7, `clean_pass` and its callers); `seldon/core/gate_budget.py` (`RECENT_RED`).
 **Tests:** `tests/test_a_gate_runs_the_file_its_own_branch_was_last_red_on.py`; for 72.2,
-`tests/test_a_reading_that_cannot_be_trusted_settles_nothing.py`.
+`tests/test_a_reading_that_cannot_be_trusted_settles_nothing.py`; for 72.3 to 72.5,
+`tests/test_a_dirty_whole_pass_says_nothing_of_main.py`.
 **Evidence:** `docs/evidence/own_red_stays_a_candidate/replay.md`.
 
 ## 1. What was wrong
@@ -88,3 +90,32 @@ them answered a red of its branch. So the amendment changes no past plan.
 
 **Where to read it:** `count_dirty_and_unplaced.py` in
 `docs/reviews/2027-01-01_REVIEW-032_review_666_changed_lines_of_seldon_code_merged_since_f0f92bf2/` lists every such gate.
+
+## 7. Nor does it say anything of main
+
+Three other rulings read a passing whole gate as proof, and none said that the tree must hold no uncommitted files.
+
+- <a id="AD-034-R38-SEL-401"></a>Amendment 72.3, of AD-034-R38: The newest passing full gate that the schedule counts from is one on a tree with no uncommitted files. A whole gate on a tree with uncommitted files does not put off the run on main, and `seldon dispatch status` does not count the age from it.
+- <a id="AD-034-R39-SEL-401"></a>Amendment 72.4, of AD-034-R39: The passing scheduled run that ends a closure is one on a tree with no uncommitted files.
+- <a id="AD-034-R42-SEL-401"></a>Amendment 72.5, of AD-034-R42: A passing full gate shows that main is green, and a passing full gate or a passing base run answers a red of main, only on a tree with no uncommitted files. A block that has only such a gate to wait on goes on waiting.
+
+**Why.** A gate's record names the commit its tree stands on. A session that has not committed stands on main's commit, so its whole pass over
+an uncommitted repair read as main being green. That answered main's red and spent a blocked branch's only re-gate on a main that was still red.
+
+**One condition.** Every reader that takes a pass as proof now asks `gate_plan.clean_pass`. Before, each stated the condition for itself, which is
+how two reviews in a row found one without it. 72.4 changes nothing today: the scheduled run uses a detached checkout of main's head, and its plan
+records no uncommitted files. It is written down because the reader now asks.
+
+**What is left as it was.** A red gate on such a tree still opens a red. A landed branch is still read from its finish: the merge round refuses a
+worktree with uncommitted files before it gates.
+
+**What the record shows.** In 16 stores, up to 2027-01-01, three whole passes ran on such a tree, all in hazbrief-mcp. None was on a commit of
+main, so none answered a red or released a branch. Each moved the schedule's anchor, by 27.8, 4.6 and 5.7 hours, until the next clean whole gate 1.8,
+5.4 and 1.0 hours later. No scheduled run was put off by it: the first was before hazbrief-mcp had a schedule, and in the other two cases the older
+anchor was still less than a day old.
+
+**The cost** is one more whole run where a session's own whole gate, run before it committed, would have counted.
+
+**Where to read it:** `count_dirty_whole_passes.py` in
+`docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/` lists every such gate and each reading of main it
+changes.
