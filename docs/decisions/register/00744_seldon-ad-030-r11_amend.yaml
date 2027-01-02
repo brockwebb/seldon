@@ -1,3 +1,4 @@
+seq: 744
 event: amend
 id: seldon:AD-030-R11
 date: '2027-01-01'
@@ -21,3 +22,5 @@ changes:
   - seldon/core/handoff.py
 written_by: seldon decision 0.1.0
 provisional_id: 8d0f11d2b9f90c50f07a4abe75a2e03771d554e1f1b29e8fe11ceb3cab9fbd5a
+prev_hash: 42e25cf56b0521a7b45c575501558b21bd46a4d7e2ba6773adffb26640dbfd19
+record_hash: 4237029425822d57557f6a63d3b3568fce58b2c67066d5dee26d94cec08ec9a2
