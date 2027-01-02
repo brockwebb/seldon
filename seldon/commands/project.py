@@ -62,7 +62,13 @@ def project_new(path, project_name, template_name, database, force_init, graph, 
     Each step acts only where the project lacks what it produces, so a second run changes nothing and says so.
     Everything written is committed through the hooks. Registers nothing: it prints what to register next.
     Exit 1 when a step refused (the steps before it are kept and committed)."""
-    from seldon.commands.init import DATABASE_DONE, DATABASE_FAILED, finish_database, initialize_project
+    from seldon.commands.init import (
+        DATABASE_ANOTHERS,
+        DATABASE_DONE,
+        DATABASE_FAILED,
+        finish_database,
+        initialize_project,
+    )
     from seldon.templates import loader as template_loader
 
     if (enable or no_load or interpreter or standing_band_ref or launchd_label or gate_command) and not dispatch:
@@ -92,8 +98,13 @@ def project_new(path, project_name, template_name, database, force_init, graph, 
 
         # 1. `seldon init`; with seldon.yaml there, only its database step, and only if that never ran (SEL-397)
         if (project_dir / "seldon.yaml").is_file():
-            done = finish_database(project_dir)
-            status, said = ("changed", done.detail) if done.status == DATABASE_DONE else ("ok", "seldon.yaml present")
+            done = finish_database(project_dir, force_init, "--force-init")
+            if done.status == DATABASE_ANOTHERS:
+                # Nothing after this step is run, as on a first init: a commit hook or the dispatcher writes to the graph.
+                steps.append(PN.Step("init", "refused", "seldon.yaml present, its database is another project's"))
+                raise PN.ProjectNewError(done.detail)
+            status, said = (("changed", done.detail) if done.status == DATABASE_DONE
+                            else ("ok", f"seldon.yaml present. {done.detail}"))
         else:
             done = initialize_project(project_dir, project_name or repo_dir.name, template_name, template,
                                       force=force_init, database=database)

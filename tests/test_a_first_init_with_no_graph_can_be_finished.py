@@ -109,14 +109,24 @@ def test_a_project_whose_database_was_set_up_is_refused(unfinished, neo4j_driver
     assert _tasks(neo4j_driver) == _created(unfinished) == PAPER_TASKS
 
 
-@pytest.mark.parametrize("force", [[], ["--force"]], ids=["plain", "force"])
-def test_a_graph_that_holds_artifacts_is_not_changed(unfinished, neo4j_driver, force):
-    """Another project's graph under this name, or one from before the sync point was written."""
+def test_a_graph_that_holds_another_projects_artifacts_is_not_changed(unfinished, neo4j_driver):
+    """`--force`, and the rest of the comparison: `test_a_second_init_knows_whose_graph_it_found.py` (SEL-402)."""
     with neo4j_driver.session(database=TEST_DATABASE) as s:
         graph_create_artifact(s, "ResearchTask", {"artifact_id": "theirs", "state": "proposed"})
-    again = _init("unfinished-probe", *force)
-    assert again.exit_code == 1 and "already exists. Aborting." in again.output, again.output
+    again = _init("unfinished-probe")
+    assert again.exit_code == 1 and "already contains artifacts" in again.output, again.output
+    assert "was set up before" not in again.output
     assert _tasks(neo4j_driver) == 1 and _created(unfinished) == 0
+
+
+@pytest.mark.parametrize("force", [[], ["--force"]], ids=["plain", "force"])
+def test_a_graph_from_before_the_sync_point_was_written_is_this_projects_own(unfinished, neo4j_driver, force):
+    assert _init("unfinished-probe").exit_code == 0
+    with neo4j_driver.session(database=TEST_DATABASE) as s:
+        s.run("MATCH (m:_SeldonMeta) DETACH DELETE m")
+    again = _init("unfinished-probe", *force)
+    assert again.exit_code == 1 and "was set up before" in again.output, again.output
+    assert _tasks(neo4j_driver) == _created(unfinished) == PAPER_TASKS
 
 
 def test_a_log_that_holds_artifacts_is_not_seeded_again(unfinished, neo4j_driver):

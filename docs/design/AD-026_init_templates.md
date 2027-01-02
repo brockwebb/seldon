@@ -59,12 +59,14 @@ A secondary `init` hardening change is bundled with this AD: `init` now verifies
 
 **Negative / migration:**
 
-- Existing `seldon.yaml` files predating this AD have no `project.template` field. This is tolerated — the field is informational, not load-bearing. Old projects continue to work; future re-inits will record the chosen template.
+- Existing `seldon.yaml` files predating this AD have no `project.template` field. This is tolerated: old projects continue to work, and future re-inits will record the chosen template. The field was informational when this AD was written. Since SEL-397 it is read: `seldon init` run again in a project whose database step was never done seeds the tasks of the template named here (`blank` when the field is absent), not of `--template`.
 - Existing project graphs that have the five `SETUP-01..05` artifacts from prior `init` runs still contain them. Retroactive cleanup is a separate follow-up task; out of scope here.
 
 **Defense in depth:**
 
 - The emptiness check catches the slug-collision case where two `seldon init` runs with the same project name write to the same database. It does NOT prevent a user from editing `seldon.yaml` by hand to point at a shared database, but `seldon verify` and `seldon go` both read project-specific paths (`source_file` values under `project_dir`) and would surface anomalies in practice.
+
+- **`init` run again (SEL-397, SEL-402).** With `seldon.yaml` present, the emptiness check becomes a comparison of the graph's artifacts with the project's event log, `OntologyTerm` nodes left out because no log holds them. A graph that holds artifacts, none of them in the log, is another project's: it is refused in the same words, and `--force` overrides. A graph that lacks artifacts the log holds is reported as short of it, and `seldon rebuild` is named only where the graph holds nothing the log lacks. A project whose own database was set up is refused with `--force` too.
 
 ## Alternatives considered
 

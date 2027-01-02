@@ -3,7 +3,7 @@
 **Task:** `cc_tasks/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee.md` (no addenda). **Date:** 2027-01-01.
 **Governing:** factory DN-007 and F-048 (merged code is reviewed by a session that did not write it), DN-016 (the work bar), F-010 (a
 finding is an Issue). **Record:** in this directory: `findings.yaml`; the reviewer's report, `reviewer.md`, verbatim; the tests that show
-F-01 to F-04, `red_tests_queued.py`, and their red run, `red.txt`; the Issues' checkpoint, `issues.jsonl`.
+F-01 to F-04 (moved into `tests/` by SEL-401 and SEL-402; `findings.yaml` names them), and their red run, `red.txt`; the Issues' checkpoint, `issues.jsonl`.
 
 ## What was covered
 

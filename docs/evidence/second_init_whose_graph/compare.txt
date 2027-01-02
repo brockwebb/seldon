@@ -1,0 +1,27 @@
+2027-01-01, every directory of ~/GitHub with a seldon.yaml, worktrees beside them included (names left out).
+The same before the change and after it, line for line.
+  terms 0, graph 14, log 14, both 14, graph not in log 0, log not in graph 0 -> present
+  terms 0, graph 8794, log 8802, both 8794, graph not in log 0, log not in graph 8 -> present
+  terms 109, graph 1387, log 1387, both 1387, graph not in log 0, log not in graph 0 -> present
+  terms 109, graph 1387, log 200, both 200, graph not in log 1187, log not in graph 0 -> present
+  terms 109, graph 1387, log 251, both 251, graph not in log 1136, log not in graph 0 -> present
+  terms 109, graph 1387, log 343, both 343, graph not in log 1044, log not in graph 0 -> present
+  terms 109, graph 1454, log 1454, both 1454, graph not in log 0, log not in graph 0 -> present
+  terms 109, graph 156, log 156, both 156, graph not in log 0, log not in graph 0 -> present
+  terms 109, graph 25, log 25, both 25, graph not in log 0, log not in graph 0 -> present
+  terms 109, graph 3307, log 3307, both 3307, graph not in log 0, log not in graph 0 -> present
+  terms 109, graph 4202, log 4203, both 4202, graph not in log 0, log not in graph 1 -> present
+  terms 109, graph 5014, log 5014, both 5014, graph not in log 0, log not in graph 0 -> present
+  terms 109, graph 7, log 7, both 7, graph not in log 0, log not in graph 0 -> present
+  terms 109, graph 9, log 9, both 9, graph not in log 0, log not in graph 0 -> present
+  terms 111, graph 11210, log 11209, both 11209, graph not in log 1, log not in graph 0 -> present
+  terms 111, graph 118, log 118, both 118, graph not in log 0, log not in graph 0 -> present
+  terms 111, graph 218, log 229, both 218, graph not in log 0, log not in graph 11 -> present
+  terms 111, graph 49, log 49, both 49, graph not in log 0, log not in graph 0 -> present
+  terms 111, graph 5242, log 5244, both 5242, graph not in log 0, log not in graph 2 -> present
+  terms 111, graph 65, log 65, both 65, graph not in log 0, log not in graph 0 -> present
+  terms 111, graph 82, log 82, both 82, graph not in log 0, log not in graph 0 -> present
+  terms 111, graph 82, log 82, both 82, graph not in log 0, log not in graph 0 -> present
+  terms 111, graph 871, log 887, both 871, graph not in log 0, log not in graph 16 -> present
+  terms 111, graph 978, log 978, both 977, graph not in log 1, log not in graph 1 -> present
+  total: 24 present, none refused

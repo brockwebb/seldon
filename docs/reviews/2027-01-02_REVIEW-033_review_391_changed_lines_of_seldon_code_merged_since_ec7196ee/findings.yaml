@@ -15,9 +15,9 @@ findings:
   - L4-1
   - L7-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-02_SEL-402_init_run_again_tells_this_projects_graph_from_another_and_from_a_half_seeded_one
-  test: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/red_tests_queued.py::test_f01_init_run_again_names_another_projects_graph
+  test: tests/test_a_second_init_knows_whose_graph_it_found.py::test_f01_init_run_again_names_another_projects_graph
 - id: F-02
   severity: minor
   verdict: CONFIRMED
@@ -31,9 +31,9 @@ findings:
   - L4-2
   - L7-1
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-02_SEL-402_init_run_again_tells_this_projects_graph_from_another_and_from_a_half_seeded_one
-  test: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/red_tests_queued.py::test_f02_a_graph_short_of_the_log_is_never_called_set_up
+  test: tests/test_a_second_init_knows_whose_graph_it_found.py::test_f02_a_graph_short_of_the_log_is_never_called_set_up
 - id: F-03
   severity: minor
   verdict: CONFIRMED
@@ -58,9 +58,9 @@ findings:
   sources:
   - L2-4
   class: other
-  disposition: queued
+  disposition: fixed
   task: 2027-01-02_SEL-402_init_run_again_tells_this_projects_graph_from_another_and_from_a_half_seeded_one
-  test: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/red_tests_queued.py::test_f04_force_reaches_the_database_step_of_a_second_init
+  test: tests/test_a_second_init_knows_whose_graph_it_found.py::test_f04_force_reaches_the_database_step_of_a_second_init
 - id: F-05
   severity: note
   verdict: CONFIRMED
