@@ -70,6 +70,12 @@ EXEMPT_ACTORS = frozenset({"cc"})
 #: this module must not require.
 DESKTOP_ACTOR = "desktop"
 
+#: The `handoff` key naming a project's own code actors (:func:`code_actors`). No project's actor is named here.
+CODE_ACTORS_KEY = "code_actors"
+
+#: Actors a person decides under, which `handoff.code_actors` may not name: listing one would end the gate.
+PEOPLES_ACTORS = frozenset({DESKTOP_ACTOR, "human"})
+
 
 def actor_is_gated(actor: str | None) -> bool:
     """Whether an actor owes a design note when it files a task (AD-030-R11).
@@ -152,6 +158,31 @@ def handoff_settings(config: dict) -> HandoffSettings:
         session_window_hours=hours,
         require_design_note=bool(require),
     )
+
+
+def code_actors(config: dict) -> frozenset[str]:
+    """Read `handoff.code_actors`: the actors a project's own scheduled code files tasks under (AD-030-R11, SEL-400).
+
+    Separate from :func:`handoff_settings` because registration reads those settings and must not read this list: a
+    listed actor still owes a design reference when it registers a task.
+
+    Args:
+        config: Parsed seldon.yaml.
+
+    Returns:
+        The names, matched exactly against an event's actor. Empty when the key is absent.
+
+    Raises:
+        ValueError: If the value is not a list of non-empty names, or names an actor a person decides under.
+    """
+    value = (config.get("handoff") or {}).get(CODE_ACTORS_KEY, [])
+    if not isinstance(value, list) or not all(isinstance(name, str) and name.strip() for name in value):
+        raise ValueError(f"handoff.{CODE_ACTORS_KEY} must be a list of non-empty actor names, got {value!r}")
+    people = sorted(PEOPLES_ACTORS.intersection(name.strip() for name in value))
+    if people:
+        raise ValueError(f"handoff.{CODE_ACTORS_KEY} names {', '.join(people)}: a person decides under that actor, "
+                         "so its tasks are always counted (AD-030-R11)")
+    return frozenset(value)
 
 
 # ---------------------------------------------------------------------------
@@ -536,15 +567,42 @@ def events_in_window(project_dir: Path, window: SessionWindow) -> list[dict]:
     ]
 
 
-def gated_task_ids(events: Iterable[dict]) -> list[str]:
-    """Return ids of ResearchTasks a gated actor created in these events.
-
-    This is the AD-030-R9 trigger: a session that filed tasks was a design session, whether or not
-    it called itself one. Which actors count is AD-030-R11's allow-list of one — see
-    :func:`actor_is_gated`.
+def _is_filing(project_dir: Path, payload: dict) -> bool:
+    """Whether a created task's file says `**Kind:** filing`: an observation, which designs nothing (AD-036-R17).
 
     Args:
+        project_dir: Project root the event's `source_file` is relative to.
+        payload: Payload of the creating event.
+
+    Returns:
+        False for a task with no file, or whose file cannot be read, so that it is counted and not skipped.
+    """
+    from seldon.core.dispatch import KIND_FILING, kind_of_text
+
+    source = (payload.get("properties") or {}).get("source_file")
+    if not source:
+        return False
+    try:
+        text = (Path(project_dir) / source).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return kind_of_text(text) == KIND_FILING
+
+
+def gated_task_ids(
+    project_dir: Path, events: Iterable[dict], code_actors: frozenset[str] = frozenset()
+) -> list[str]:
+    """Return ids of the ResearchTasks a session filed itself in these events.
+
+    This is the AD-030-R9 trigger: a session that filed tasks was a design session, whether or not
+    it called itself one. Two things filed while it was open are not its decisions (AD-030-R11 as
+    amended by SEL-400): a task created by one of the project's own code actors, and a filing. Any
+    other actor but `cc` counts, known or not — see :func:`actor_is_gated`.
+
+    Args:
+        project_dir: Project root, where the tasks' files are read.
         events: Events already restricted to the window.
+        code_actors: The project's code actors, from :func:`code_actors`.
 
     Returns:
         Artifact ids, in event order.
@@ -553,13 +611,13 @@ def gated_task_ids(events: Iterable[dict]) -> list[str]:
     for event in events:
         if event.get("event_type") != "artifact_created":
             continue
-        if not actor_is_gated(event.get("actor")):
+        if not actor_is_gated(event.get("actor")) or event.get("actor") in code_actors:
             continue
         payload = event.get("payload") or {}
         if payload.get("artifact_type") != "ResearchTask":
             continue
         artifact_id = payload.get("artifact_id")
-        if artifact_id:
+        if artifact_id and not _is_filing(project_dir, payload):
             ids.append(artifact_id)
     return ids
 
@@ -673,7 +731,7 @@ class R9Verdict:
 
     Attributes:
         violated: True when Desktop filed tasks and wrote no design note.
-        gated_task_ids: Ids of the tasks a gated actor created in the window.
+        gated_task_ids: Ids of the tasks counted in the window (:func:`gated_task_ids`).
         design_notes: Design-note files found in the window.
     """
 
@@ -688,12 +746,13 @@ def check_r9(
     events: Iterable[dict],
     driver=None,
     database: Optional[str] = None,
+    code_actors: frozenset[str] = frozenset(),
 ) -> R9Verdict:
     """Evaluate AD-030-R9 over one window.
 
-    The rule fires only when both halves hold: Desktop created at least one
-    ResearchTask, and no design note was written. A Desktop session that filed
-    nothing was not a design session; one that wrote a note discharged the
+    The rule fires only when both halves hold: the session filed at least one
+    ResearchTask itself, and no design note was written. A Desktop session that
+    filed nothing was not a design session; one that wrote a note discharged the
     obligation. See :func:`design_notes_written` for what counts as writing one.
 
     Args:
@@ -702,11 +761,12 @@ def check_r9(
         events: Events already restricted to that window.
         driver: Neo4j driver, so the graph form of the note check can run.
         database: Database name; required when `driver` is given.
+        code_actors: The project's code actors, from :func:`code_actors`.
 
     Returns:
         The verdict, carrying the evidence on both sides.
     """
-    task_ids = gated_task_ids(events)
+    task_ids = gated_task_ids(project_dir, events, code_actors)
     notes = design_notes_written(project_dir, window, driver, database)
     return R9Verdict(
         violated=bool(task_ids) and not notes,
@@ -1230,11 +1290,12 @@ def build_handoff(
     """
     project_dir = Path(project_dir)
     settings = handoff_settings(config)
+    by_code = code_actors(config)
     end = now or datetime.now(timezone.utc)
     window = session_window(project_dir, settings, driver, database, now=end)
     events = events_in_window(project_dir, window)
 
-    verdict = check_r9(project_dir, window, events, driver, database)
+    verdict = check_r9(project_dir, window, events, driver, database, by_code)
     warnings: list[str] = []
     if verdict.violated:
         if settings.require_design_note:

@@ -457,7 +457,8 @@ def _get_r9_notice(project_dir: str) -> Optional[str]:
 
     Returns:
         The notice line with its evidence, or None when there is no violation,
-        no handoff to bound a previous session, or no readable event log.
+        no handoff to bound a previous session, or no readable event log. It says
+        so when `handoff.code_actors` could not be used and every actor was counted.
     """
     from seldon.core.events import DuplicateEventError
     from seldon.core.handoff import (
@@ -465,6 +466,7 @@ def _get_r9_notice(project_dir: str) -> Optional[str]:
         DEFAULT_SESSION_WINDOW_HOURS,
         HandoffSettings,
         check_r9,
+        code_actors,
         events_in_window,
         handoff_settings,
         previous_session_window,
@@ -478,6 +480,15 @@ def _get_r9_notice(project_dir: str) -> Optional[str]:
             session_window_hours=DEFAULT_SESSION_WINDOW_HOURS,
             require_design_note=DEFAULT_REQUIRE_DESIGN_NOTE,
         )
+
+    # A bad list exempts nobody, and the notice says so: orientation renders, the close refuses (SEL-400).
+    by_code, unused_list = frozenset(), ""
+    try:
+        by_code = code_actors(load_project_config(root))
+    except FileNotFoundError:
+        pass  # no seldon.yaml, so no list
+    except ValueError as exc:
+        unused_list = f" Every actor but `cc` was counted, because {exc}."
 
     # AD-030 C7: the node form of the check when a graph is reachable, the filesystem form when
     # it is not. `seldon go` degrades rather than failing on an unreachable database everywhere
@@ -495,7 +506,7 @@ def _get_r9_notice(project_dir: str) -> Optional[str]:
         window = previous_session_window(root, settings)
         if window is None:
             return None
-        verdict = check_r9(root, window, events_in_window(root, window), driver, database)
+        verdict = check_r9(root, window, events_in_window(root, window), driver, database, by_code)
     except (OSError, DuplicateEventError):
         return None
     except Exception:
@@ -504,7 +515,7 @@ def _get_r9_notice(project_dir: str) -> Optional[str]:
             window = previous_session_window(root, settings)
             if window is None:
                 return None
-            verdict = check_r9(root, window, events_in_window(root, window))
+            verdict = check_r9(root, window, events_in_window(root, window), code_actors=by_code)
         except (OSError, DuplicateEventError):
             return None
     finally:
@@ -515,11 +526,14 @@ def _get_r9_notice(project_dir: str) -> Optional[str]:
         return None
 
     ids = ", ".join(f"`{tid[:8]}`" for tid in verdict.gated_task_ids)
+    left_out = "filings"
+    if by_code:
+        left_out += " and tasks filed by code (" + ", ".join(f"`{name}`" for name in sorted(by_code)) + ")"
     return (
         f"**⚠ {R9_PREVIOUS_SESSION_NOTICE}** "
-        f"It created {len(verdict.gated_task_ids)} task(s) ({ids}) and wrote "
+        f"It filed {len(verdict.gated_task_ids)} task(s) itself ({ids}), leaving out {left_out}, and wrote "
         "no file under `docs/design/`. The rulings those tasks implement are "
-        "not addressable; establish them before acting on the tasks."
+        f"not addressable; establish them before acting on the tasks.{unused_list}"
     )
 
 
