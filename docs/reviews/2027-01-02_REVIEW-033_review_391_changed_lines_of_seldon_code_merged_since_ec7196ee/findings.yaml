@@ -1,0 +1,121 @@
+review:
+  repo: seldon
+  task: 2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee
+  review_file: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/review.md
+findings:
+- id: F-01
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/init.py:209
+  summary: When a first init found no Neo4j and another project already has a graph of the same name, init run again, as its own warning asks, says the
+    database "was set up before", and `seldon project new` prints init ok. AD-026 says init refuses that graph in words. This project then writes into the
+    other one, and a `seldon rebuild` here empties that graph. The old code missed it on a second run too, but did not ask for one.
+  sources:
+  - L1-1
+  - L4-1
+  - L7-1
+  class: other
+  disposition: queued
+  task: 2027-01-02_SEL-402_init_run_again_tells_this_projects_graph_from_another_and_from_a_half_seeded_one
+  test: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/red_tests_queued.py::test_f01_init_run_again_names_another_projects_graph
+- id: F-02
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/init.py:180
+  summary: When the connection drops while the template tasks are written to the graph, the log holds all of them and the graph some or none. Later runs
+    of init say the database was set up before and do not name `seldon rebuild`, or name it once only. The docstring calls the step safe to run again after
+    any failure. SEL-397 wrote this down as left as it is.
+  sources:
+  - L2-1
+  - L2-2
+  - L4-2
+  - L7-1
+  class: other
+  disposition: queued
+  task: 2027-01-02_SEL-402_init_run_again_tells_this_projects_graph_from_another_and_from_a_half_seeded_one
+  test: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/red_tests_queued.py::test_f02_a_graph_short_of_the_log_is_never_called_set_up
+- id: F-03
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/core/gate_plan.py:868
+  summary: 'A passing whole gate on a tree with uncommitted files is read as proof that main is green: it answers a red of main, spends a blocked branch''s
+    only automatic re-gate, and puts off the scheduled run. Amendment 72.2 took such a gate out of one reading (`own_reds`); `_green_reading` and `last_full_pass`
+    still take it. The fault is older than this change.'
+  sources:
+  - L2-3
+  - L4-3
+  - L7-2
+  class: other
+  disposition: queued
+  task: 2027-01-02_SEL-401_a_gate_on_a_tree_with_uncommitted_files_is_no_proof_that_main_is_green
+  test: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/red_tests_queued.py::test_f03_a_dirty_whole_pass_does_not_make_main_green
+- id: F-04
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/init.py:449
+  summary: 'A first `seldon init --force` that found no Neo4j cannot be finished by force: the warning leaves `--force` out of the command to run again,
+    and a second run with it drops it without a word and refuses.'
+  sources:
+  - L2-4
+  class: other
+  disposition: queued
+  task: 2027-01-02_SEL-402_init_run_again_tells_this_projects_graph_from_another_and_from_a_half_seeded_one
+  test: docs/reviews/2027-01-02_REVIEW-033_review_391_changed_lines_of_seldon_code_merged_since_ec7196ee/red_tests_queued.py::test_f04_force_reaches_the_database_step_of_a_second_init
+- id: F-05
+  severity: note
+  verdict: CONFIRMED
+  location: seldon/core/decisions.py:1262
+  summary: A pending record of another checkout whose bytes are not UTF-8 stops a closing with a traceback that names no file, and one whose `amends` is
+    a mapping and not a list does not stop it.
+  sources:
+  - L2-5
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): no test was added, because no writer makes such a file: the register commands write UTF-8 and a list.
+    Of 3258 register files in the repositories beside this one, 0 are of either kind. The first case still refuses the closing.'
+- id: F-06
+  severity: note
+  verdict: CONFIRMED
+  location: docs/design/AD-036_ADDENDUM_38_a_receipt_reaches_a_graph_by_its_former_name.md:17
+  summary: The note says squiddy will rename its graph to ai-ml-literature; seldon.yaml now says ai-knowledge-base-literature, and no design note says why.
+  sources:
+  - L5-1
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): no test was added, because a sentence in a note is not shown wrong by a test. The ruling, AD-036-R68,
+    names no graph, and the reason for the new name is in the RESULT of SEL-399 and its commit 7738d34f.'
+- id: F-07
+  severity: note
+  verdict: CONFIRMED
+  location: docs/design/AD-026_init_templates.md:62
+  summary: AD-026 calls the template name in seldon.yaml informational. A second init now seeds the tasks of that template.
+  sources:
+  - L5-2
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): no test was added, because a sentence in a note is not shown wrong by a test. The docstring of `finish_database`
+    says where the template comes from, and SEL-402 reads AD-026 and can amend it.'
+- id: F-08
+  severity: minor
+  verdict: CONFIRMED
+  location: seldon/commands/project.py:96
+  summary: When the init step of `seldon project new --dispatch --enable` is refused because the database could not be set up, the run still loads the plist
+    and sets dispatch.enabled to true.
+  sources:
+  - L7-3
+  class: other
+  disposition: wont_fix
+  evidence: 'recorded below the work bar (DN-016): no test was added, because by reading only. SEL-397 decided that the other steps are still done and committed,
+    the command names the refused step and ends with exit 1, and a second run finishes it. Before that change the step read `changed` and the dispatcher
+    was switched on too.'
+- id: F-09
+  severity: note
+  verdict: CONFIRMED
+  location: README.md:15
+  summary: The README's Install ends at the test suite, with no first project of the reader's own.
+  sources:
+  - L6-1
+  class: other
+  disposition: duplicate
+  evidence: REVIEW-016 F-58 (docs/reviews/2026-12-22_REVIEW-016_review_14948_changed_lines_of_seldon_code_merged_since_25072c8c/findings.yaml), and again
+    in REVIEW-017, 018, 020, 021, 023, 024 and 032.

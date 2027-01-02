@@ -1,0 +1,22 @@
+FFFFFFFFF                                                                [100%]
+E   AssertionError: Initialized Seldon project: forced-probe
+E     Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 1)) (reason [Errno 61] Connection refused)
+E   assert ('Neo4j setup failed' in "Initialized Seldon project: forced-probe\n  Slug:       forced-probe\n  Template:   blank\n  Database:   seldon-force...epository: <this repository's name>`; then record rulings with `seldon decision propose|accept --from <record.yaml>`\n" and '--force' in "Initi
+E   AssertionError: seldon.yaml already exists. Aborting.
+E   assert (2 == 5 or 'seldon rebuild' in "seldon.yaml already exists. Aborting.\n  Neo4j database 'seldon-test-p74335' was set up before.\n")
+E   AssertionError: assert None
+E   assert False
+E   AssertionError: project new: <tmp>/test_f01_project_new_refuses_a0/newproj
+E     next:
+E   assert 'ok' == 'refused'
+E     - refused
+E     + ok
+E   AssertionError: seldon.yaml already exists. Aborting.
+E   assert 1 == 0
+E   AssertionError: {}
+E   assert None == [{'event_id': 's1', 'event_type': 'gate_run', 'payload': {'call_site': 'scheduled', 'commit': 'bbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbb', 'failed_files': ['tests/test_other.py'], 'outcome': 'fail', ...}, 'timestamp': '2026-12-30T21:23:00Z'}]
+E   AssertionError: seldon.yaml already exists. Aborting.
+E   assert (0 == 5 or 'seldon rebuild' in "seldon.yaml already exists. Aborting.\n  Neo4j database 'seldon-test-p74335' was set up before.\n")
+E   AssertionError: seldon.yaml already exists. Aborting.
+E   assert ('already contains artifacts' in "seldon.yaml already exists. Aborting.\n  Neo4j database 'seldon-test-p74335' was set up before.\n")
+9 failed in 27.67s
