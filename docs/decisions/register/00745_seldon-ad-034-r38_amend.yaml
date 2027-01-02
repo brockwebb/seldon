@@ -1,3 +1,4 @@
+seq: 745
 event: amend
 id: seldon:AD-034-R38
 date: '2027-01-01'
@@ -12,3 +13,5 @@ amendment:
   text: The newest passing full gate that the schedule counts from is one on a tree with no uncommitted files. A whole gate on a tree with uncommitted files does not put off the run on main, and `seldon dispatch status` does not count the age from it.
 written_by: seldon decision 0.1.0
 provisional_id: e8886cc09b6acc281a9d89d5b21063abf17b23d12e662682b4f48254bc59f076
+prev_hash: 4237029425822d57557f6a63d3b3568fce58b2c67066d5dee26d94cec08ec9a2
+record_hash: 57a8d38b637675cc3ee1e665afae6a7d3b67e87b371184b5f8d0a9279d2dbfbe

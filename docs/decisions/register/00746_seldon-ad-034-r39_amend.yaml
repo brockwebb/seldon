@@ -1,3 +1,4 @@
+seq: 746
 event: amend
 id: seldon:AD-034-R39
 date: '2027-01-01'
@@ -12,3 +13,5 @@ amendment:
   text: The passing scheduled run that ends a closure is one on a tree with no uncommitted files.
 written_by: seldon decision 0.1.0
 provisional_id: ad491fa977466ed59e990216e578caca8465ada8d2a4919e8207d1c11fb862b7
+prev_hash: 57a8d38b637675cc3ee1e665afae6a7d3b67e87b371184b5f8d0a9279d2dbfbe
+record_hash: 6f943ea4abae56a8ef18582d43fdd22c9077007464f69c93fb35c25d897cdb3b
